@@ -1,3 +1,5 @@
+import dev.keel.buildlogic.appIdentity
+import dev.keel.buildlogic.appProperties
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import java.util.Properties
 
@@ -13,11 +15,41 @@ licensee {
 }
 
 // The project's modules that go into the app: `app.modules=:feature:orders:api, :feature:orders:impl` in
-// project.properties (`-Pkeel.app.modules=` does the same from the command line, to test combinations).
+// project.properties (`-Pkeel.app.modules=` does the same from the command line, to test combinations). Another app of
+// the project (apps/<app>-*) says its own in apps/<app>-shared/app.properties; without it, the project's.
 val ownModules: List<String> = run {
-    val own = Properties().apply { rootProject.file("project.properties").takeIf { it.exists() }?.reader()?.use(::load) }
-    (providers.gradleProperty("keel.app.modules").orNull.orEmpty() + "," + own.getProperty("app.modules").orEmpty())
+    val project = Properties().apply { rootProject.file("project.properties").takeIf { it.exists() }?.reader()?.use(::load) }
+    val app = appProperties().getProperty("app.modules") ?: project.getProperty("app.modules").orEmpty()
+    (providers.gradleProperty("keel.app.modules").orNull.orEmpty() + "," + app)
         .split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+}
+
+// Who this app is (identity.properties and, if it has one, apps/<app>-shared/app.properties): `installThisApp()`, which
+// each entry point calls first, so that the name, the id and the colors are this app's (AppIdentity).
+abstract class GenerateThisApp : DefaultTask() {
+    @get:Input abstract val values: ListProperty<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val (name, id, color, accent) = values.get().map { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
+        outputDir.file("dev/keel/app/ThisApp.kt").get().asFile.apply { parentFile.mkdirs() }.writeText(
+            """
+            |package dev.keel.app
+            |
+            |import dev.keel.foundation.common.AppIdentity
+            |
+            |/** Makes AppIdentity this app's. Generated from identity.properties and apps/<app>-shared/app.properties. */
+            |fun installThisApp() = AppIdentity.install(AppIdentity.App($name, $id, $color, $accent))
+            |""".trimMargin(),
+        )
+    }
+}
+
+val generateThisApp = tasks.register<GenerateThisApp>("generateThisApp") {
+    val identity = appIdentity()
+    values.set(listOf(identity.name, identity.id, identity.brandColor, identity.brandAccent))
+    outputDir.set(layout.buildDirectory.dir("generated/thisApp"))
 }
 
 kotlin {
@@ -27,6 +59,10 @@ kotlin {
             baseName = "KeelApp"
             isStatic = true
         }
+    }
+
+    sourceSets.commonMain {
+        kotlin.srcDir(generateThisApp)
     }
 
     sourceSets.commonMain.dependencies {

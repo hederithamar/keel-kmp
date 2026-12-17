@@ -282,6 +282,19 @@ If you need to change something in the base, change it in the base and pull it: 
 </details>
 
 <details>
+<summary><b>📱 Another app from the same code</b></summary>
+
+```bash
+python3 -I tools/new_app.py shop --name "Shop" --id com.example.shop --color "#3A2D6B"
+```
+
+Another app in the stores, with its own name, id, colors and features, that shares the accounts, the server and the
+version. It copies the base's app to `apps/shop-*` (and an iOS target, `Shop`, in the same Xcode project); what sets
+it apart goes in `apps/shop-shared/app.properties`. [The recipe](docs/recipes.md#another-app-from-the-same-code).
+
+</details>
+
+<details>
 <summary><b>🧱 A new feature</b></summary>
 
 ```bash

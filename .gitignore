@@ -28,8 +28,9 @@ CLAUDE.local.md
 
 # iOS: what tools/ios.sh generates (XcodeGen and ./gradlew syncIosVersion) and each person's signing team.
 iosApp/*.xcodeproj/
-iosApp/Identity.xcconfig
+iosApp/Identity*.xcconfig
+iosApp/Apps.yml
 iosApp/Local.xcconfig
-iosApp/App/Info.plist
-iosApp/App/App.entitlements
+iosApp/*/Info.plist
+iosApp/*/App.entitlements
 iosApp/build/

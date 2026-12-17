@@ -17,7 +17,7 @@ keel.firebase.projectId=
 keel.firebase.androidAppId=
 keel.firebase.androidApiKey=
 keel.firebase.senderId=
-# iOS has no keys here: download GoogleService-Info.plist and put it in iosApp/App/ (it does not enter the repository either).
+# iOS has no keys here: download GoogleService-Info.plist and put it in iosApp/App/ (another app of the project: iosApp/<Target>/; it does not enter the repository either).
 
 # --- Screens the server builds ---
 # Where the screens' JSON files are downloaded from (Firebase Hosting), with a trailing slash. Empty = the bundled ones.

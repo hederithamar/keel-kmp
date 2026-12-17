@@ -24,6 +24,8 @@ import java.awt.GraphicsEnvironment
 import kotlinx.coroutines.launch
 
 fun main() {
+    // Before anything else: the name, the id and the colors are this app's (AppIdentity).
+    dev.keel.app.installThisApp()
     // The debug menu: `./gradlew :apps:app-desktop:run -Dkeel.debug=true` does not reach the app; it is requested with the
     // environment variable KEEL_DEBUG=1.
     dev.keel.foundation.common.DebugOverrides.enabled = System.getenv("KEEL_DEBUG") == "1"

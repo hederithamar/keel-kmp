@@ -12,4 +12,8 @@ fun installFirebase(
     log: (String) -> Unit,
     recordError: (String, String, List<String>) -> Unit,
     setKey: (String, String) -> Unit,
-) = IosFirebase.install(IosFirebase(logEvent, log, recordError, setKey))
+) {
+    // The first Kotlin that iOS runs: the name, the id and the colors are this app's (AppIdentity).
+    installThisApp()
+    IosFirebase.install(IosFirebase(logEvent, log, recordError, setKey))
+}

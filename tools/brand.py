@@ -5,7 +5,8 @@
     python3 -I tools/brand.py --check   # fails if what is generated is not up to date (for CI; it does not check the images)
 
 The icons that are images (desktop and iOS) are only drawn on macOS (it uses swift, sips and iconutil); on another
-system they are skipped and it says so. The colors come from identity.properties.
+system they are skipped and it says so. The colors come from identity.properties and, for each of the project's
+other apps, from its apps/<app>-shared/app.properties: every app gets the same logo in its own colors.
 """
 import hashlib
 import pathlib
@@ -17,12 +18,11 @@ import tempfile
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from apps import apps  # noqa: E402
 SOURCE = ROOT / "config" / "brand.toml"
 IDENTITY = ROOT / "identity.properties"
 KOTLIN = ROOT / "foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/BrandMarkShapes.kt"
-RES = ROOT / "apps/app-android/src/main/res"
-ICONS = ROOT / "apps/app-desktop/icons"
-IOS = ROOT / "iosApp/App/Assets.xcassets"
 DUSK = "#1B1D22"  # the theme's dark surface (KeelPalette.Dusk): the launch screen at night
 NOTE = "Generated from config/brand.toml (python3 -I tools/brand.py): do not edit by hand."
 PLATE = "M27 0H93A27 27 0 0 1 120 27V93A27 27 0 0 1 93 120H27A27 27 0 0 1 0 93V27A27 27 0 0 1 27 0Z"
@@ -94,11 +94,9 @@ def android(shapes, what, side, scale, shift, color, plate) -> str:
     )
 
 
-def brand_colors():
-    values = dict(
-        line.split("=", 1) for line in IDENTITY.read_text(encoding="utf-8").splitlines()
-        if "=" in line and not line.lstrip().startswith("#")
-    )
+def brand_colors(app=None):
+    """The colors of an app (the project's if none is given)."""
+    values = app.values if app else next(a for a in apps() if a.name == "app").values
     return values["brand.color"].strip(), values["brand.accent"].strip()
 
 
@@ -130,9 +128,10 @@ def warn(shapes) -> None:
         print("WARNING: the project still has " + what)
 
 
-def ios_text(shapes) -> dict:
+def ios_text(shapes, app) -> dict:
     """The iOS parts that are text: the launch logo (the size of the one on the splash, 84 pt) and its background color."""
-    brand, accent = brand_colors()
+    brand, accent = brand_colors(app)
+    ios = app.ios / "Assets.xcassets"
     marks = "".join(f'<path d="{d}" fill="{accent}" fill-opacity="{num(a)}"/>' for d, a in shapes)
     mark = f'<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="15 15 90 90">{marks}</svg>\n'
 
@@ -141,7 +140,7 @@ def ios_text(shapes) -> dict:
         parts = ", ".join(f'"{k}" : "0x{value[i:i + 2]}"' for k, i in (("red", 1), ("green", 3), ("blue", 5)))
         return f'    {{ {look}"color" : {{ "color-space" : "srgb", "components" : {{ {parts}, "alpha" : "1.000" }} }}, "idiom" : "universal" }}'
     colorset = '{\n  "colors" : [\n' + color(brand) + ",\n" + color(DUSK, dark=True) + '\n  ],\n  "info" : { "author" : "xcode", "version" : 1 }\n}\n'
-    return {IOS / "LaunchMark.imageset/LaunchMark.svg": mark, IOS / "LaunchBackground.colorset/Contents.json": colorset}
+    return {ios / "LaunchMark.imageset/LaunchMark.svg": mark, ios / "LaunchBackground.colorset/Contents.json": colorset}
 
 
 def render(svg: str, png: pathlib.Path, work: pathlib.Path) -> None:
@@ -150,19 +149,25 @@ def render(svg: str, png: pathlib.Path, work: pathlib.Path) -> None:
     subprocess.run(["swift", str(ROOT / "tools" / "brand_png.swift"), str(source), str(png)], check=True)
 
 
-def images(shapes) -> str:
+def images(shapes, app) -> str:
     """The icons that are images: the desktop one (the brand box with the margin macOS asks for, 100 of 1024) and
     the iOS one (the full box, with no corners or transparency: iOS crops them)."""
     if sys.platform != "darwin" or not all(shutil.which(tool) for tool in ("swift", "sips", "iconutil")):
         return "the desktop and iOS icons were not drawn (macOS with swift, sips and iconutil is needed)"
-    brand, accent = brand_colors()
+    brand, accent = brand_colors(app)
+    icons, ios = app.desktop / "icons", app.ios / "Assets.xcassets"
     margin = 120 * 100 / 824
     box = f"{-margin:.3f} {-margin:.3f} {120 + 2 * margin:.3f} {120 + 2 * margin:.3f}"
     marks = "".join(f'<path d="{d}" fill="{accent}" fill-opacity="{num(a)}"/>' for d, a in shapes)
     head = '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox='
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
-        png = ICONS / "keel.png"
+        drawn = []
+        if icons.exists():
+            drawn.append(f"{icons.relative_to(ROOT)}/keel.png and keel.icns")
+        else:
+            icons = work
+        png = icons / "keel.png"
         render(f'{head}"{box}"><path d="{PLATE}" fill="{brand}"/>{marks}</svg>', png, work)
         iconset = work / "keel.iconset"
         iconset.mkdir()
@@ -170,17 +175,23 @@ def images(shapes) -> str:
             for factor, suffix in ((1, ""), (2, "@2x")):
                 target = iconset / f"icon_{side}x{side}{suffix}.png"
                 subprocess.run(["sips", "-z", str(side * factor), str(side * factor), str(png), "--out", str(target)], check=True, capture_output=True)
-        subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(ICONS / "keel.icns")], check=True)
-        render(f'{head}"0 0 120 120"><rect width="120" height="120" fill="{brand}"/>{marks}</svg>', IOS / "AppIcon.appiconset/AppIcon-1024.png", work)
-    return "icons: apps/app-desktop/icons/keel.png and keel.icns, and the iOS one (AppIcon-1024.png)"
+        subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(icons / "keel.icns")], check=True)
+        if (ios / "AppIcon.appiconset").exists():
+            render(f'{head}"0 0 120 120"><rect width="120" height="120" fill="{brand}"/>{marks}</svg>', ios / "AppIcon.appiconset/AppIcon-1024.png", work)
+            drawn.append(f"{ios.relative_to(ROOT)}/AppIcon.appiconset/AppIcon-1024.png")
+    return f"icons of {app.name}: " + (", ".join(drawn) or "none (it has no desktop or iOS folder)")
 
 
 def main() -> None:
     shapes = load()
     files = {KOTLIN: kotlin(shapes)}
-    for name, *rest in ANDROID:
-        files[RES / name] = android(shapes, *rest)
-    files.update(ios_text(shapes))
+    for app in apps():
+        # The Android icons take the colors from the app's resources (keel_brand, keel_splash_mark): the same files.
+        if app.android.exists():
+            for name, *rest in ANDROID:
+                files[app.android / "src/main/res" / name] = android(shapes, *rest)
+        if (app.ios / "Assets.xcassets").exists():
+            files.update(ios_text(shapes, app))
     if "--check" in sys.argv:
         stale = [str(p.relative_to(ROOT)) for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         if stale:
@@ -192,8 +203,9 @@ def main() -> None:
         return
     for path, text in files.items():
         path.write_text(text, encoding="utf-8")
-    print(f"brand: {len(shapes)} shapes → BrandMarkShapes.kt, {len(ANDROID)} Android icons and the iOS launch screen")
-    print(images(shapes))
+    print(f"brand: {len(shapes)} shapes → BrandMarkShapes.kt, the Android icons and the iOS launch screen of {len(apps())} app(s)")
+    for app in apps():
+        print(images(shapes, app))
     warn(shapes)
 
 

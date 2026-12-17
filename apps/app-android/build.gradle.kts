@@ -1,6 +1,7 @@
 import dev.keel.buildlogic.KeelEnvironment
 import dev.keel.buildlogic.buildNumber
-import dev.keel.buildlogic.identity
+import dev.keel.buildlogic.appIdentity
+import dev.keel.buildlogic.appName
 import dev.keel.buildlogic.keelEnvironment
 import dev.keel.buildlogic.keelPropertyValue
 
@@ -18,9 +19,15 @@ licensee {
 /** A `-P` or local.properties value, for the environment in use (empty if absent). See build-logic › Environment.kt. */
 fun localProperty(key: String): String = keelPropertyValue(key)
 
+/**
+ * Like [localProperty], for what each app of the project registers apart in Firebase (its Android app id and key):
+ * `<key>.<app>` if this app has its own (keel.firebase.androidAppId.shop), else the project's.
+ */
+fun appProperty(key: String): String = localProperty("$key.${appName()}").ifBlank { localProperty(key) }
+
 // Test or production. The test one is another app on the phone: another package and another name.
-// The name and id come from identity.properties (root).
-val identity = identity()
+// The name, id and colors: identity.properties (root) and, for another app of the project, apps/<app>-shared/app.properties.
+val identity = appIdentity()
 val environment = keelEnvironment()
 val testEnvironment = environment == KeelEnvironment.DEV
 
@@ -37,8 +44,8 @@ android {
         resValue("color", "keel_brand", identity.brandColor)
         resValue("color", "keel_splash", identity.brandColor)
         resValue("color", "keel_splash_mark", identity.brandAccent)
-        resValue("string", "google_app_id", localProperty("keel.firebase.androidAppId"))
-        resValue("string", "google_api_key", localProperty("keel.firebase.androidApiKey"))
+        resValue("string", "google_app_id", appProperty("keel.firebase.androidAppId"))
+        resValue("string", "google_api_key", appProperty("keel.firebase.androidApiKey"))
         resValue("string", "gcm_defaultSenderId", localProperty("keel.firebase.senderId"))
         resValue("string", "project_id", localProperty("keel.firebase.projectId"))
     }
@@ -110,7 +117,7 @@ val releaseRequired = listOf(
     // Without signing, Play does not accept the .aab.
     "keel.release.storeFile", "keel.release.storePassword", "keel.release.keyAlias", "keel.release.keyPassword",
 )
-val releaseMissing = releaseRequired.filter { localProperty(it).isBlank() }
+val releaseMissing = releaseRequired.filter { appProperty(it).isBlank() }
 val releaseLogsNetwork = localProperty("keel.logNetwork") == "true"
 // Without git (a zip) or with a shallow clone the build number comes out 1 or very low and Play rejects the upload.
 val releaseVersionCode = buildNumber()
@@ -127,7 +134,7 @@ tasks.matching { it.name.startsWith("pre") && it.name.endsWith("ReleaseBuild") }
         if (code <= 1) throw GradleException("Release with versionCode $code: build from a full git clone (git rev-list --count HEAD)")
         if (missing.isNotEmpty()) throw GradleException("Release without configuration in local.properties (Firebase or signing): ${missing.joinToString()}")
         if (logs) throw GradleException("Release with keel.logNetwork=true: remove it from local.properties")
-        if (sample) throw GradleException("Release with the base's sample id: set your app's in identity.properties")
+        if (sample) throw GradleException("Release with the base's sample id: set your app's in identity.properties (or apps/<app>-shared/app.properties)")
     }
 }
 

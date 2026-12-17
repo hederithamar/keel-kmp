@@ -34,9 +34,19 @@ class ProviderSdkOutsideItsModule(config: Config) : Rule(
     }
 }
 
-/** The provider prefix [name] belongs to if the file [path] is not one of its places; otherwise, `null`. */
+/**
+ * The provider prefix [name] belongs to if the file [path] is not one of its places; otherwise, `null`. A place may
+ * carry a star for any name inside one folder (`apps/<star>-android`: the Android entry point of every app).
+ */
 internal fun providerOutOfPlace(name: String, path: String, allowed: Map<String, List<String>>): String? {
     val provider = allowed.keys.filter { name == it || name.startsWith("$it.") }.maxByOrNull { it.length } ?: return null
     val normal = path.replace('\\', '/')
-    return provider.takeIf { allowed.getValue(provider).none { it in normal } }
+    return provider.takeIf { allowed.getValue(provider).none { place -> inPlace(normal, place) } }
 }
+
+private fun inPlace(path: String, place: String): Boolean =
+    if ('*' !in place) {
+        place in path
+    } else {
+        Regex(place.split('*').joinToString("[^/]*") { Regex.escape(it) }).containsMatchIn(path)
+    }

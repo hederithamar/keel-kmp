@@ -39,7 +39,7 @@ class KeelRulesTest {
         assertEquals(mapOf("Button" to "KeelButton"), pairs(listOf("Button = KeelButton", "noEquals")))
     }
 
-    private val firebase = mapOf("com.google.firebase" to listOf("/foundation/analytics/", "/apps/app-android/"))
+    private val firebase = mapOf("com.google.firebase" to listOf("/foundation/analytics/", "/apps/*-android/"))
 
     @Test
     fun aProviderSdkOutsideItsModuleIsMarked() {
@@ -50,6 +50,15 @@ class KeelRulesTest {
     fun inItsModuleTheProviderSdkIsFine() {
         val file = "/repo/foundation/analytics/src/androidMain/kotlin/FirebaseAnalyticsTracker.android.kt"
         assertNull(providerOutOfPlace("com.google.firebase.analytics.FirebaseAnalytics", file, firebase))
+    }
+
+    @Test
+    fun aStarStandsForAnyNameInsideOneFolder() {
+        val firebaseImport = "com.google.firebase.appcheck.FirebaseAppCheck"
+        assertNull(providerOutOfPlace(firebaseImport, "/repo/apps/app-android/src/main/kotlin/AppCheckSetup.kt", firebase))
+        assertNull(providerOutOfPlace(firebaseImport, "/repo/apps/shop-mx-android/src/main/kotlin/AppCheckSetup.kt", firebase))
+        assertEquals("com.google.firebase", providerOutOfPlace(firebaseImport, "/repo/apps/shop-shared/src/commonMain/kotlin/A.kt", firebase))
+        assertEquals("com.google.firebase", providerOutOfPlace(firebaseImport, "/repo/apps/x/y-android/A.kt", firebase))
     }
 
     @Test

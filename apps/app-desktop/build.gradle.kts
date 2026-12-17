@@ -33,8 +33,16 @@ tasks.withType<Test>().configureEach {
 
 }
 
-// The project's identity (identity.properties at the root): this module does not apply a `keel.*` plugin, so it reads it here.
-val identity = Properties().apply { rootProject.file("identity.properties").inputStream().use { load(it) } }
+// The project's identity (identity.properties at the root) with what this app changes (apps/<app>-shared/app.properties,
+// if another app of the project): this module does not apply a `keel.*` plugin, so it reads them here.
+val identity = Properties().apply {
+    rootProject.file("identity.properties").inputStream().use { load(it) }
+    val app = name.removeSuffix("-desktop")
+    rootProject.file("apps/$app-shared/app.properties").takeIf { it.exists() }?.inputStream()?.use { stream ->
+        val own = Properties().apply { load(stream) }
+        for (key in listOf("app.name", "app.id")) own.getProperty(key)?.let { setProperty(key, it) }
+    }
+}
 
 // The app version (identity.properties › app.version). macOS does not accept 0.x packages: meanwhile, 1.0.0.
 val desktopPackageVersion: String = identity.getProperty("app.version").trim().let { if (it.startsWith("0.")) "1.0.0" else it }

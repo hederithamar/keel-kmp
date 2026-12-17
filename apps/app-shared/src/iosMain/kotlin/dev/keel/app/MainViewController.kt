@@ -26,6 +26,7 @@ private val appGraph by lazy { createAppGraph() }
  * background bounces endlessly (Profile › Your name).
  */
 fun MainViewController(): UIViewController {
+    installThisApp()
     // Debug only: automated tests sign in or out with an account through launch arguments
     // (`-keel.debug.email …`), which iOS leaves in NSUserDefaults (DebugLogin).
     if (Platform.isDebugBinary) {

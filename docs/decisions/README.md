@@ -19,3 +19,4 @@ deleted: it is marked **Replaced by NNN** and the new one says why.
 | [009](009-project-code-in-its-own-files.md) | Project code goes in files the base doesn't ship | In force |
 | [010](010-changing-a-role.md) | Someone's role is changed only where they already have another | In force |
 | [011](011-the-base-lives-in-foundation.md) | The base's modules live in `foundation/`; `core/` is the project's | In force |
+| [012](012-several-apps-from-the-same-code.md) | Several apps from the same code, each with its identity | In force |

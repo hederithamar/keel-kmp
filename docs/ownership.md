@@ -18,6 +18,7 @@ They can't conflict: the base doesn't have these files (or created them once and
 | `gradle/project.versions.toml` | Your libraries: used as `projectLibs.something` in the `build.gradle.kts` files |
 | `feature/<yours>/` | Your features (`python3 -I tools/new_feature.py`) |
 | `core/<yours>/` | Your shared modules: what several of your features use ([decision 011](decisions/011-the-base-lives-in-foundation.md)) |
+| `apps/<yours>-*/`, `iosApp/<Yours>/` | Your other apps, with their `app.properties` (`python3 -I tools/new_app.py`, [decision 012](decisions/012-several-apps-from-the-same-code.md)) |
 | `config/texts/project/` | Your texts, your languages and whatever you change about a base text |
 | `backend/firebase/rules/90-project.rules` | The rules for your collections |
 | `tools/templates/project/` | Your templates for new features |
@@ -63,8 +64,8 @@ It comes from your configuration. If it conflicts on update, the tool takes eith
 | --- | --- | --- |
 | `Permissions.kt`, `RoleCatalog.kt`, `31-catalog.rules`, `catalog.json` | `config/roles.toml` | `tools/roles.py` |
 | `backend/firebase/firestore.rules` | `backend/firebase/rules/*.rules` | `tools/rules.py` |
-| `Texts.kt`, `texts.json`, `locales_config.xml`, `iosApp/App/*.lproj` | `config/texts/` | `tools/texts.py` |
-| `BrandMarkShapes.kt`, the Android, iOS and desktop icons | `config/brand.toml` and `identity.properties` | `tools/brand.py` |
+| `Texts.kt`, `texts.json`, `locales_config.xml`, `iosApp/Shared/*.lproj` | `config/texts/` | `tools/texts.py` |
+| `BrandMarkShapes.kt`, the Android, iOS and desktop icons of every app | `config/brand.toml`, `identity.properties` and each `app.properties` | `tools/brand.py` |
 | `KeelPlans.kt`, `plans.json` | `config/plans.toml` | `tools/plans.py` |
 | `docs/components/` | Each component's KDoc and signature | `tools/components.py` |
 | The catalog snapshots (`foundation/designsystem/src/jvmTest/snapshots`) | Your colors and the components | `KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` |

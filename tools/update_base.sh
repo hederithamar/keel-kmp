@@ -28,8 +28,8 @@ apps/app-desktop/icons
 iosApp/App/Assets.xcassets
 foundation/common/src/commonMain/kotlin/dev/keel/foundation/common/Texts.kt
 apps/app-android/src/main/res/xml/locales_config.xml
-iosApp/App/en.lproj
-iosApp/App/es.lproj
+iosApp/Shared/en.lproj
+iosApp/Shared/es.lproj
 foundation/designsystem/src/jvmTest/snapshots"
 python3 -I tools/migrations.py before "base-$1"
 if ! git merge --no-ff --no-commit "base-$1"; then

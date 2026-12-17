@@ -59,7 +59,9 @@ def leftovers(project: pathlib.Path) -> list:
         except UnicodeDecodeError:
             continue  # an image or a database
         for number, line in enumerate(lines, 1):
-            code = not line.startswith(("package ", "import "))
+            # A package or an import, also inside a template that generates Kotlin (`|package dev.keel.app`), is code
+            # structure, not the id.
+            code = not line.strip().lstrip("|").startswith(("package ", "import "))
             if code and (BASE_ID.search(line) or BASE_NAME.search(line)):
                 found.append(f"{name}:{number}: {line.strip()[:90]}")
     return found
@@ -163,20 +165,40 @@ def main() -> None:
         screens.write_text(code, encoding="utf-8")
         check("the feature is connected to the app in the project's files",
               "ordersScreen(onBack" in code and 'screen<OrdersRoute>("orders")' in code and ":feature:orders:impl" in own_file.read_text(encoding="utf-8"))
+
+        # --- Another app from the same code ---
+        run(sys.executable, "-I", "tools/new_app.py", "kids", "--name", "Kids", "--id", "com.example.kids", "--color", "#3a2d6b", cwd=project)
+        kids = (project / "apps/kids-shared/app.properties").read_text(encoding="utf-8")
+        check("another app gets its folders and says only what sets it apart",
+              all((project / f).exists() for f in ("apps/kids-shared/build.gradle.kts", "apps/kids-android/build.gradle.kts", "iosApp/Kids/Assets.xcassets"))
+              and "app.name=Kids" in kids and "app.id=com.example.kids" in kids and "brand.color=#3A2D6B" in kids and "app.version" not in kids)
+        check("its Android entry point uses its own graph", "projects.apps.kidsShared" in (project / "apps/kids-android/build.gradle.kts").read_text(encoding="utf-8"))
+        listed = run(sys.executable, "-I", "tools/apps.py", cwd=project).stdout
+        check("the project lists both apps, the base's first", listed.splitlines()[0].startswith("app: Tienda Sól 2") and "kids: Kids (com.example.kids), iOS target Kids" in listed, listed)
+        run(sys.executable, "-I", "tools/apps.py", "--xcode", cwd=project)
+        check("iOS gets a target for it", "  Kids:\n    templates: [KeelApp]" in (project / "iosApp/Apps.yml").read_text(encoding="utf-8"))
+        check("its icons are up to date", run(sys.executable, "-I", "tools/brand.py", "--check", cwd=project, ok=False).returncode == 0)
+        check("a repeated app or id is rejected",
+              run(sys.executable, "-I", "tools/new_app.py", "kids", "--name", "K", "--id", "com.example.k2", cwd=project, ok=False).returncode != 0
+              and run(sys.executable, "-I", "tools/new_app.py", "kids2", "--name", "K", "--id", "com.example.kids", cwd=project, ok=False).returncode != 0)
         if "--thorough" in sys.argv:
+            kids_build = subprocess.run(["./gradlew", ":apps:kids-android:assembleDebug", ":apps:kids-desktop:compileKotlin", "-q"], cwd=project,
+                                        capture_output=True, text=True, env={**os.environ, **ENV, "KEEL_INSIDE_SETUP": "1"})
+            check("the other app builds on Android and desktop", kids_build.returncode == 0, kids_build.stderr[-3000:])
             # The expensive part: the freshly created project, with its optional modules and its feature connected,
             # passes its own full verification (tests, Android, iOS and desktop). It takes as long as compiling
             # everything from scratch.
             inside = {**os.environ, **ENV, "KEEL_INSIDE_SETUP": "1"}
             # What the setup tells whoever creates the project: with other colors, the catalog snapshots are recorded again.
             print("   thorough: recording the catalog snapshots with the project's brand…", flush=True)
-            subprocess.run(["./gradlew", ":foundation:designsystem:jvmTest", "--tests", "*CatalogSnapshotTest*", "-q"], cwd=project,
-                           capture_output=True, text=True, env={**inside, "KEEL_SNAPSHOTS_RECORD": "1"})
+            recorded = subprocess.run(["./gradlew", ":foundation:designsystem:jvmTest", "--tests", "*CatalogSnapshotTest*", "-q"], cwd=project,
+                                      capture_output=True, text=True, env={**inside, "KEEL_SNAPSHOTS_RECORD": "1"})
+            check("the catalog snapshots are recorded with the project's brand", recorded.returncode == 0, (recorded.stdout + recorded.stderr)[-3000:])
             print("   thorough: tools/verify.sh inside the freshly created project…", flush=True)
             done = subprocess.run(["tools/verify.sh"], cwd=project, capture_output=True, text=True, env=inside)
-            failed = sorted({f"{path.relative_to(project).parts[0]}/{path.relative_to(project).parts[1]}: {case}"
+            failed = sorted({f"{path.relative_to(project).parts[0]}/{path.relative_to(project).parts[1]}: {case} — {why[:400]}"
                              for path in project.glob("**/build/test-results/**/*.xml")
-                             for case in re.findall(r'<testcase name="([^"]+)"[^>]*>\s*<(?:failure|error)', path.read_text(encoding="utf-8", errors="replace"))})
+                             for case, why in re.findall(r'<testcase name="([^"]+)"[^>]*>\s*<(?:failure|error) message="([^"]*)"', path.read_text(encoding="utf-8", errors="replace"))})
             tail = "\n".join((done.stdout + done.stderr).splitlines()[-40:] + ["Tests that failed:"] + failed)
             check("the freshly created project passes its own verification", done.returncode == 0 and "All passed." in done.stdout, tail)
         run("git", "add", "-A", cwd=project)

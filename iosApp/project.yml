@@ -1,7 +1,13 @@
 # The Xcode project is generated with XcodeGen (so there are no conflicts in .pbxproj): `tools/ios.sh` builds it.
 # The app's name, id and version are not written here: they come from identity.properties and gradle.properties
 # (Identity.xcconfig, which `./gradlew syncIosVersion` writes). The icon and the launch screen come from config/brand.toml.
+#
+# Each app of the project is a target made from the KeelApp template: the base's is `App` (below); the others
+# (tools/new_app.py) are listed by tools/apps.py in Apps.yml, generated. They share the Swift code (iosApp/Shared) and
+# each one has its folder (iosApp/<Target>: icons, launch screen, its GoogleService-Info.plist) and its Identity xcconfig.
 name: iosApp
+include:
+  - Apps.yml
 options:
   deploymentTarget:
     iOS: "15.0"
@@ -9,20 +15,24 @@ settings:
   base:
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 # Firebase through Swift Package Manager. Kotlin does not call it directly: iOSApp.swift connects it (installFirebase,
-# installPush, installAppCheck). Without GoogleService-Info.plist in iosApp/App, it does not start and the app runs with
+# installPush, installAppCheck). Without GoogleService-Info.plist in iosApp/<Target>, it does not start and the app runs with
 # the fake backend.
 packages:
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
     from: "13.2.0"
-targets:
-  App:
+targetTemplates:
+  KeelApp:
     type: application
     platform: iOS
     sources:
-      - App
+      # The Swift code, the privacy manifest and the system texts: the same for every app.
+      - Shared
+      # This app's: its icons, its launch screen and, if it has one, its GoogleService-Info.plist.
+      - path: ${target_name}
+        excludes: [Info.plist, App.entitlements]
     info:
-      path: App/Info.plist
+      path: ${target_name}/Info.plist
       properties:
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
         # The name iOS shows in its notices; without it the target's would show.
@@ -61,20 +71,20 @@ targets:
             CFBundleURLSchemes:
               - $(APP_BUNDLE_ID)
         # foundation:scan reads QR codes with the camera. If your app does not scan, remove the module and this text.
-        # The text, in each language, comes from config/texts/system.toml (App/<language>.lproj/InfoPlist.strings).
+        # The text, in each language, comes from config/texts/system.toml (Shared/<language>.lproj/InfoPlist.strings).
         NSCameraUsageDescription: To scan a QR code. The image is not saved or sent anywhere.
         CFBundleDevelopmentRegion: en
     # "Continue with Apple", push notifications and App Check. XcodeGen generates the file.
     entitlements:
-      path: App/App.entitlements
+      path: ${target_name}/App.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
         # Xcode changes them to "production" when exporting for the App Store.
         aps-environment: development
         com.apple.developer.devicecheck.appattest-environment: development
     configFiles:
-      Debug: Identity.xcconfig
-      Release: Identity.xcconfig
+      Debug: ${xcconfig}
+      Release: ${xcconfig}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
@@ -82,7 +92,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../apps/app-shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../apps/${shared}/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
         OTHER_LDFLAGS: "$(inherited) -framework KeelApp"
     dependencies:
       - package: Firebase
@@ -98,7 +108,7 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           cd "$SRCROOT/.."
-          ./gradlew :apps:app-shared:embedAndSignAppleFrameworkForXcode
+          ./gradlew :apps:${shared}:embedAndSignAppleFrameworkForXcode
     postBuildScripts:
       # Uploads the symbols (dSYM) to Crashlytics. Only in Release and with GoogleService-Info.plist.
       - name: Crashlytics (symbols)
@@ -115,3 +125,11 @@ targets:
             echo "warning: no GoogleService-Info.plist: symbols are not uploaded to Crashlytics"; exit 0
           fi
           "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
+
+targets:
+  # The base's app. The project's others, in Apps.yml.
+  App:
+    templates: [KeelApp]
+    templateAttributes:
+      shared: app-shared
+      xcconfig: Identity.xcconfig

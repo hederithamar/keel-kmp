@@ -114,6 +114,22 @@ A field in `DebugOverrides` (`foundation/common`), whoever reads it in its repos
 `feature/profile/impl/.../debug/DebugStep.kt`. If the automated tests want it too, a `keel.debug.*` argument in
 `DebugLogin.request`.
 
+## Another app from the same code
+
+For an app with its own name, id, colors and features that shares the accounts, the server and the version:
+
+1. `python3 -I tools/new_app.py shop --name "Shop" --id com.example.shop` (`--color` and `--accent` for its colors).
+   It copies the base's app to `apps/shop-*` and `iosApp/Shop`, and paints its icons.
+2. What it carries: `app.modules` in `apps/shop-shared/app.properties` (your features), and its home and screens in
+   `apps/shop-shared` (`KeelApp.kt`, `AppScreens.kt`): the copy is yours, change it.
+3. Register it as another app: in Firebase (an Android app and an iOS app with `com.example.shop`; its
+   `GoogleService-Info.plist` goes in `iosApp/Shop/`, and on Android `keel.firebase.androidAppId.shop` and
+   `keel.firebase.androidApiKey.shop` in local.properties) and in the stores.
+4. Try it: `./gradlew :apps:shop-android:installDebug` and `tools/ios.sh run shop`.
+
+The version is the same for every app ([decision 012](decisions/012-several-apps-from-the-same-code.md)).
+`python3 -I tools/apps.py` lists them.
+
 ## Cut a version
 
 1. In the base only: give `CHANGELOG.md` a `## X.Y.Z` section (rename "Unreleased"). A project skips this.

@@ -42,6 +42,9 @@ The first version: what the base brings.
 - The base's modules live in `foundation/`; your shared modules go in `core/` and your features in `feature/`
   ([who owns each file](docs/ownership.md)). Your choices go in files the base doesn't touch (`project.properties`,
   `ProjectScreens.kt`, `gradle/project.versions.toml`).
+- **Several apps from the same code**: `tools/new_app.py` makes another one (`apps/<app>-*`, an iOS target of the
+  same Xcode project) with its own name, id, colors and modules in `apps/<app>-shared/app.properties`, the same
+  accounts and server, and the same version ([decision 012](docs/decisions/012-several-apps-from-the-same-code.md)).
 - `tools/new_feature.py`, `tools/doctor.sh` and the full verification, `tools/verify.sh`.
 
 **Quality**

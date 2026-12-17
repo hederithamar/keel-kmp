@@ -31,7 +31,7 @@ import tomllib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "config/texts"
 OUTPUT = ROOT / "foundation/common/src/commonMain/kotlin/dev/keel/foundation/common/Texts.kt"
-IOS = ROOT / "iosApp/App"
+IOS = ROOT / "iosApp/Shared"
 ANDROID_LOCALES = ROOT / "apps/app-android/src/main/res/xml/locales_config.xml"
 # What iOS says on the app's behalf (Info.plist) and which text it comes from: "section.key".
 PLIST = {"NSCameraUsageDescription": "system.cameraUsage"}

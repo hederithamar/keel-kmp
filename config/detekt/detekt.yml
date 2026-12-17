@@ -163,6 +163,6 @@ keel:
   ProviderSdkOutsideItsModule:
     active: true
     providers:
-      - 'com.google.firebase=/foundation/analytics/,/foundation/notifications/,/apps/app-android/'
+      - 'com.google.firebase=/foundation/analytics/,/foundation/notifications/,/apps/*-android/'
       - 'dev.gitlive.firebase=/foundation/data/'
       - 'com.revenuecat=/extras/revenuecat/'

@@ -25,7 +25,7 @@ struct iOSApp: App {
     }
 
     /// Firebase only if the app carries GoogleService-Info.plist (it does not go in the repository: it is downloaded from the Firebase
-    /// console and placed in iosApp/App/). Without it, the app runs with the fake backend and analytics go to the log.
+    /// console and placed in iosApp/App/, or iosApp/<Target>/ for another app of the project). Without it, the app runs with the fake backend and analytics go to the log.
     private static func startFirebase() {
         guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
         // App Check: the provider goes before configure().

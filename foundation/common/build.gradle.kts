@@ -89,18 +89,24 @@ abstract class GenerateKeelBuildConfig : DefaultTask() {
             """
             |package dev.keel.foundation.common
             |
+            |import kotlin.concurrent.Volatile
+            |
             |/**
             | * The project identity: who this app is. Generated from `identity.properties` (root). Do not edit: it is
             | * changed there.
+            | *
+            | * The name, the id and the colors are the app's: in a project with several apps, each one installs its own when
+            | * it starts (`installThisApp()`, generated from `apps/<app>-shared/app.properties`). Until then, and in tests,
+            | * they are the project's.
             | */
             |object AppIdentity {
             |    /** What the app is called. */
-            |    const val NAME: String = ${literal(identityName.get())}
+            |    val NAME: String get() = app.name
             |    /** Its unique id (package on Android, bundle on iOS and Mac); also the scheme of its links. */
-            |    const val ID: String = ${literal(identityId.get())}
+            |    val ID: String get() = app.id
             |    /** The brand background and what stands out over it, as `#RRGGBB`. */
-            |    const val BRAND_COLOR: String = ${literal(identityBrandColor.get())}
-            |    const val BRAND_ACCENT: String = ${literal(identityBrandAccent.get())}
+            |    val BRAND_COLOR: String get() = app.brandColor
+            |    val BRAND_ACCENT: String get() = app.brandAccent
             |    /** The public site, with a trailing slash. */
             |    const val SITE_URL: String = ${literal(identitySite.get())}
             |    const val CONTACT_EMAIL: String = ${literal(identityContactEmail.get())}
@@ -109,6 +115,25 @@ abstract class GenerateKeelBuildConfig : DefaultTask() {
             |    const val OWNER_ADDRESS: String = ${literal(identityOwnerAddress.get())}
             |    /** The app's time zone, in hours from UTC. */
             |    const val UTC_OFFSET_HOURS: Int = ${identityUtcOffsetHours.get()}
+            |
+            |    /** What sets an app apart from the others of the same project. */
+            |    class App(val name: String, val id: String, val brandColor: String, val brandAccent: String)
+            |
+            |    /** The project's, as `identity.properties` says. */
+            |    val PROJECT: App = App(
+            |        ${literal(identityName.get())},
+            |        ${literal(identityId.get())},
+            |        ${literal(identityBrandColor.get())},
+            |        ${literal(identityBrandAccent.get())},
+            |    )
+            |
+            |    @Volatile
+            |    private var app: App = PROJECT
+            |
+            |    /** Called by the app as the very first thing it does (`installThisApp()`); before anything reads [NAME]. */
+            |    fun install(app: App) {
+            |        this.app = app
+            |    }
             |}
             |""".trimMargin(),
         )

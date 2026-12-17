@@ -7,8 +7,12 @@ import java.util.Properties
 /**
  * The project's identity (`identity.properties` at the root): name, id, version, colors, site, contact and time zone. It is the
  * only place where it is stated; the build hands it out (Android, desktop and `AppIdentity` in foundation:common).
+ *
+ * A project with several apps (`apps/<app>-*`) gives each one what sets it apart in `apps/<app>-shared/app.properties`
+ * (`app.name`, `app.id`, `brand.color`, `brand.accent`); what it leaves out comes from `identity.properties`. The
+ * version is the same for every app.
  */
-class Identity(private val values: Properties) {
+class Identity(private val values: Properties, private val file: String = "identity.properties") {
     val name: String get() = required("app.name")
     val id: String get() = required("app.id")
     /** The app's version, in SemVer (1.0.0). */
@@ -24,17 +28,17 @@ class Identity(private val values: Properties) {
     val ownerAddress: String get() = values.getProperty("app.ownerAddress").orEmpty().trim()
     val utcOffsetHours: Int
         get() = required("app.utcOffsetHours").toIntOrNull()?.takeIf { it in -12..14 }
-            ?: throw GradleException("identity.properties: app.utcOffsetHours goes from -12 to 14")
+            ?: throw GradleException("$file: app.utcOffsetHours goes from -12 to 14")
 
     private fun color(key: String): String = required(key).uppercase().takeIf { Regex("^#[0-9A-F]{6}$").matches(it) }
-        ?: throw GradleException("identity.properties: $key must be a color like #1E2128")
+        ?: throw GradleException("$file: $key must be a color like #1E2128")
 
     private fun required(key: String): String = values.getProperty(key)?.trim()?.ifBlank { null }
-        ?: throw GradleException("identity.properties: $key is missing")
+        ?: throw GradleException("$file: $key is missing")
 
     init {
         if (!Regex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$").matches(id)) {
-            throw GradleException("identity.properties: app.id must be like \"com.company.app\" (lowercase, with a dot)")
+            throw GradleException("$file: app.id must be like \"com.company.app\" (lowercase, with a dot)")
         }
     }
 }
@@ -45,3 +49,31 @@ fun Project.identity(): Identity {
         ?: throw GradleException("identity.properties is missing at the project root")
     return Identity(Properties().apply { load(text.reader()) })
 }
+
+/** The app a module of `apps/` belongs to (`:apps:shop-android` → `shop`), or null if it is not one of an app's. */
+fun Project.appName(): String? =
+    Regex("^:apps:(.+)-(shared|android|desktop|web)$").find(path)?.groupValues?.get(1)
+
+/** What `apps/<app>-shared/app.properties` says (empty if the app has no such file, like the base's `app`). */
+fun Project.appProperties(app: String? = appName()): Properties = Properties().apply {
+    if (app == null) return@apply
+    val text = providers.fileContents(rootProject.layout.projectDirectory.file("apps/$app-shared/app.properties")).asText.orNull
+    if (text != null) load(text.reader())
+}
+
+/**
+ * The identity of this module's app: the project's (`identity.properties`) with what `apps/<app>-shared/app.properties`
+ * changes. Outside `apps/`, the project's.
+ */
+fun Project.appIdentity(): Identity {
+    val app = appName() ?: return identity()
+    val own = appProperties(app)
+    if (own.isEmpty) return identity()
+    val merged = Properties().apply {
+        val base = providers.fileContents(rootProject.layout.projectDirectory.file("identity.properties")).asText.get()
+        load(base.reader())
+        for (key in listOf("app.name", "app.id", "brand.color", "brand.accent")) own.getProperty(key)?.let { setProperty(key, it) }
+    }
+    return Identity(merged, "apps/$app-shared/app.properties")
+}
+

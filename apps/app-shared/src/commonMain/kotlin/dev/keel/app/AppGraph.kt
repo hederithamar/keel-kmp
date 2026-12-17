@@ -27,5 +27,7 @@ interface AppGraph : ShellGraph {
  * ([debug]); see the `createAppGraph` of androidMain, iosMain and jvmMain. In a test one, the backend can be the demo
  * one even if the version carries keys (Profile › Debug, [forThisStart]).
  */
-fun createAppGraph(secureStore: SecureStore, config: AppConfig = AppConfig(), debug: Boolean = false): AppGraph =
-    createGraphFactory<AppGraph.Factory>().create(config.forThisStart(secureStore, debug), secureStore)
+fun createAppGraph(secureStore: SecureStore, config: AppConfig = AppConfig(), debug: Boolean = false): AppGraph {
+    installThisApp()
+    return createGraphFactory<AppGraph.Factory>().create(config.forThisStart(secureStore, debug), secureStore)
+}
