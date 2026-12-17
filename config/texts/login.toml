@@ -1,0 +1,10 @@
+# The sign-in screen (feature/login).
+title = { en = "Good to see you", es = "Qué bueno verte" }
+subtitle = { en = "Sign in to your account to continue.", es = "Entra con tu cuenta para continuar." }
+orWithEmail = { en = "or with your email", es = "o con tu correo" }
+passwordEmpty = { en = "Enter your password", es = "Ingresa tu contraseña" }
+submit = { en = "Sign in", es = "Entrar" }
+createAccount = { en = "No account? Create one", es = "¿No tienes cuenta? Crea una" }
+privacyLead = { en = "What we do with your data: ", es = "Qué hacemos con tus datos: " }
+explore = { en = "Explore without an account", es = "Explorar sin cuenta" }
+demoHint = { en = "Demo: {email} / {password}", es = "Demo: {email} / {password}" }

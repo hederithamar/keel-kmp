@@ -1,0 +1,55 @@
+# The drawing engine (extras/drawing): tools, colors and canvas. Almost all of it is said by the screen reader.
+undo = { en = "Undo", es = "Deshacer" }
+redo = { en = "Redo", es = "Rehacer" }
+clearAll = { en = "Clear all", es = "Borrar todo" }
+moreColors = { en = "More colors", es = "Más colores" }
+backToPortrait = { en = "Back to portrait", es = "Volver a vertical" }
+outlined = { en = "Outlined shapes", es = "Figuras con contorno" }
+filled = { en = "Filled shapes", es = "Figuras rellenas" }
+
+[tools]
+pen = { en = "Pencil", es = "Lápiz" }
+fill = { en = "Paint bucket", es = "Bote de pintura" }
+eraser = { en = "Eraser", es = "Goma" }
+line = { en = "Line", es = "Línea" }
+rect = { en = "Rectangle", es = "Rectángulo" }
+oval = { en = "Circle", es = "Círculo" }
+triangle = { en = "Triangle", es = "Triángulo" }
+move = { en = "Move and zoom", es = "Mover y acercar" }
+shapes = { en = "Shapes: {shape}", es = "Figuras: {shape}" }
+
+[widths]
+veryFine = { en = "Very thin", es = "Muy fino" }
+fine = { en = "Thin", es = "Fino" }
+medium = { en = "Medium", es = "Mediano" }
+thick = { en = "Thick", es = "Grueso" }
+veryThick = { en = "Very thick", es = "Muy grueso" }
+
+# The 12 quick colors, for the screen reader.
+[colors]
+black = { en = "Black", es = "Negro" }
+red = { en = "Red", es = "Rojo" }
+green = { en = "Green", es = "Verde" }
+yellow = { en = "Yellow", es = "Amarillo" }
+blue = { en = "Blue", es = "Azul" }
+skyBlue = { en = "Sky blue", es = "Celeste" }
+orange = { en = "Orange", es = "Naranja" }
+brown = { en = "Brown", es = "Café" }
+pink = { en = "Pink", es = "Rosa" }
+purple = { en = "Purple", es = "Morado" }
+gray = { en = "Gray", es = "Gris" }
+lightGreen = { en = "Light green", es = "Verde claro" }
+
+# "More colors".
+[picker]
+title = { en = "Pick any color", es = "Elige cualquier color" }
+preview = { en = "Preview", es = "Así se ve" }
+recent = { en = "Recently used", es = "Los que usaste" }
+hint = { en = "Slide the rainbow to pick the hue, and the square to make it lighter or darker.", es = "Desliza el arcoíris para el tono y el cuadro para hacerlo más claro u oscuro." }
+
+[canvas]
+blank = { en = "Blank canvas", es = "Lienzo en blanco" }
+drawing = { en = "Drawing", es = "Dibujo" }
+viewAll = { en = "View all", es = "Ver todo" }
+proMode = { en = "⟳  PRO mode", es = "⟳  Modo PRO" }
+builtInParts = { en = "Figure built in parts", es = "Figura armada por partes" }

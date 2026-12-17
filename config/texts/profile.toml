@@ -1,0 +1,138 @@
+# Profile (feature/profile): the signed-in screen (the server builds it), the guest one, Saved, What's new,
+# Hidden content and Animations.
+accountTitle = { en = "Your account", es = "Tu cuenta" }
+gotIt = { en = "Got it", es = "Entendido" }
+yours = { en = "Yours", es = "Lo tuyo" }
+
+# --- The bundled Profile layout (ProfileDashboard): hero, navigation and group titles ---
+[layout]
+changeName = { en = "Change name", es = "Cambiar nombre" }
+home = { en = "Home", es = "Inicio" }
+searchHint = { en = "What are you looking for?", es = "¿Qué quieres encontrar?" }
+branch = { en = "Your branch", es = "Tu sucursal" }
+role = { en = "Your role", es = "Tu función" }
+notices = { en = "Notices", es = "Avisos" }
+app = { en = "The app", es = "La app" }
+
+# --- The rows of the groups (ProfileOptionsSlot) ---
+[options]
+roles = { en = "My roles", es = "Mis funciones" }
+rolesDetail = { en = "Invite people and redeem codes", es = "Invitar y canjear códigos" }
+help = { en = "Help and contact", es = "Ayuda y contacto" }
+privacy = { en = "Privacy notice", es = "Aviso de privacidad" }
+exportData = { en = "Download my data", es = "Descargar mis datos" }
+exportDataDetail = { en = "A file with everything the app keeps about you.", es = "Un archivo con todo lo que la app guarda de ti." }
+exportFailed = { en = "We couldn't gather your data. Check your connection and try again.", es = "No pudimos juntar tus datos. Revisa tu conexión e inténtalo de nuevo." }
+exportCaption = { en = "My data in {app}", es = "Mis datos en {app}" }
+exportFileName = { en = "my-data", es = "mis-datos" }
+deleteAccount = { en = "Delete my account", es = "Borrar mi cuenta" }
+deleteAccountDetail = { en = "Your profile, your branch, what you saved, and your roles. This can't be undone.", es = "Tu perfil, tu sucursal, lo guardado y tus funciones. No se puede deshacer." }
+versionWithContent = { en = "{app} {version} · Content {release}", es = "{app} {version} · Contenido {release}" }
+
+# --- Deleting the account ---
+[delete]
+title = { en = "Delete your account?", es = "¿Borrar tu cuenta?" }
+text = { en = "Your profile, the branch you chose, what you saved, your reports, and your roles are deleted forever. The notices you posted in your branch stay.", es = "Se borran para siempre tu perfil, la sucursal que elegiste, lo que guardaste, tus reportes y tus funciones. Los avisos que publicaste en tu sucursal se quedan." }
+confirm = { en = "Delete forever", es = "Borrar para siempre" }
+working = { en = "Deleting your account…", es = "Borrando tu cuenta…" }
+failed = { en = "We couldn't delete your account. Check your connection and try again.", es = "No se pudo borrar la cuenta. Revisa tu conexión e intenta de nuevo." }
+
+# --- "Confirm it's you" before deleting ---
+[reauth]
+title = { en = "Confirm it's you", es = "Confirma que eres tú" }
+google = { en = "For your security, choose your Google account ({email}) again to delete your account.", es = "Por seguridad, para borrar tu cuenta elige otra vez tu cuenta de Google ({email})." }
+apple = { en = "For your security, sign in with your Apple account again to delete your account.", es = "Por seguridad, para borrar tu cuenta entra otra vez con tu cuenta de Apple." }
+password = { en = "For your security, enter your password to delete your account.", es = "Por seguridad, para borrar tu cuenta escribe tu contraseña." }
+appleFailed = { en = "Couldn't open Apple. Try again.", es = "No se pudo abrir Apple. Intenta de nuevo." }
+appleUnavailable = { en = "You can't sign in with Apple on this device. Do it from your iPhone.", es = "En este dispositivo no se puede entrar con Apple. Hazlo desde tu iPhone." }
+noGoogleAccount = { en = "We didn't find any Google accounts on this phone.", es = "No encontramos cuentas de Google en este teléfono." }
+googleFailed = { en = "Couldn't open Google. Try again.", es = "No se pudo abrir Google. Intenta de nuevo." }
+googleUnavailable = { en = "You can't sign in with Google on this device. Do it from your phone.", es = "En este dispositivo no se puede entrar con Google. Hazlo desde tu teléfono." }
+wrongPassword = { en = "That password isn't right.", es = "La contraseña no es correcta." }
+wrongAccount = { en = "That's not your account: choose the one you signed in with.", es = "Esa no es tu cuenta: elige la misma con la que entraste." }
+failed = { en = "We couldn't confirm it. Try again.", es = "No se pudo confirmar. Intenta de nuevo." }
+
+# --- Changing your name ---
+[name]
+title = { en = "Your name", es = "Tu nombre" }
+note = { en = "This is how others see you on what you post. What you already posted keeps the name it had.", es = "Así te ven los demás en lo que publiques. Lo que ya publicaste conserva el nombre de entonces." }
+label = { en = "First and last name", es = "Nombre y apellido" }
+empty = { en = "Enter your name.", es = "Escribe tu nombre." }
+tooLong = { en = "Use up to {max} letters.", es = "Usa hasta {max} letras." }
+saveFailed = { en = "We couldn't save your name. Try again.", es = "No se pudo guardar tu nombre. Intenta de nuevo." }
+
+# --- Signed out: what you gain with an account ---
+[guest]
+eyebrow = { en = "You're browsing as a guest", es = "Estás como invitado" }
+text = { en = "The content is for everyone. With an account, you also get:", es = "El contenido es para todos. Con una cuenta, además:" }
+branchTitle = { en = "Choose your branch", es = "Elige tu sucursal" }
+branchText = { en = "Its hours and notices on your home screen", es = "Sus horarios y sus avisos en el inicio" }
+saveTitle = { en = "Save what interests you", es = "Guarda lo que te interesa" }
+saveText = { en = "What you save follows you to any phone", es = "Lo guardado te sigue a cualquier teléfono" }
+groupsTitle = { en = "Your groups first", es = "Tus grupos primero" }
+groupsText = { en = "What's from your groups shows up first on your home screen", es = "Lo de tus grupos aparece antes en el inicio" }
+signIn = { en = "Sign in", es = "Iniciar sesión" }
+createAccount = { en = "Create account", es = "Crear cuenta" }
+footnote = { en = "It's free, and you can sign out whenever you want.", es = "Es gratis y puedes cerrar sesión cuando quieras." }
+
+# --- Saved (the row, the tile and the screen) ---
+[saved]
+rowSummary = { en = { zero = "Articles and pages to come back to", one = "1 saved", other = "{count} saved" }, es = { zero = "Artículos y páginas para volver a verlos", one = "1 guardado", other = "{count} guardados" } }
+tileSummary = { en = { zero = "To come back to", one = "1 saved", other = "{count} saved" }, es = { zero = "Para volver a verlos", one = "1 guardado", other = "{count} guardados" } }
+empty = { en = "You haven't saved anything yet. Tap the save icon on an article or a screen to find it here.", es = "Aún no guardas nada. Toca el ícono de guardar en un artículo o una pantalla para encontrarlo aquí." }
+remove = { en = "Remove", es = "Quitar" }
+article = { en = "Article", es = "Artículo" }
+page = { en = "Page", es = "Página" }
+
+# --- What's new (the row, the tile, the home strip and the screen) ---
+[news]
+rowSeen = { en = "New features and content", es = "Funciones y contenido nuevos" }
+rowUnseen = { en = "Unseen · features and content", es = "Sin ver · funciones y contenido" }
+tileUnseen = { en = "Unseen", es = "Sin ver" }
+tileSeen = { en = "The latest in the app", es = "Lo último de la app" }
+stripOne = { en = "New: {title}", es = "Nuevo: {title}" }
+stripMany = { en = { other = "{count} new things" }, es = { other = "{count} cosas nuevas" } }
+stripMore = { en = { one = "{title} and 1 more", other = "{title} and {count} more" }, es = { one = "{title} y 1 más", other = "{title} y {count} más" } }
+filterAll = { en = "All", es = "Todo" }
+filterFeatures = { en = "Features", es = "Funciones" }
+filterContent = { en = "Content", es = "Contenido" }
+note = { en = "A new feature shows here for a few weeks and new content for 30 days; what doesn't apply to your phone or your roles isn't shown.", es = "Una función nueva sale unas semanas y el contenido nuevo 30 días; lo que no aplica a tu teléfono o a tus funciones no sale." }
+newFeature = { en = "NEW FEATURE", es = "FUNCIÓN NUEVA" }
+newContent = { en = "NEW CONTENT", es = "CONTENIDO NUEVO" }
+see = { en = "See it", es = "Verlo" }
+upToDate = { en = "You're all caught up", es = "Estás al día" }
+emptyText = { en = "This is where you'll see what we add: new features and content.", es = "Aquí verás lo que agreguemos: funciones y contenido nuevos." }
+goHome = { en = "Go to home ›", es = "Ir al inicio ›" }
+
+# --- Hidden content ---
+[hidden]
+title = { en = "Hidden content", es = "Contenido oculto" }
+empty = { en = "You haven't hidden anything. On a notice or something someone posted, tap ⋯ to report it or to stop seeing what that person posts.", es = "No has ocultado nada. En un aviso o en algo que alguien publicó, toca ⋯ para reportarlo o para dejar de ver lo que publica esa persona." }
+note = { en = "Only you stopped seeing it, and whoever posted it doesn't know. This list is saved on this phone.", es = "Solo tú dejaste de verlo, y quien lo publicó no lo sabe. Esta lista se guarda en este teléfono." }
+people = { en = "People", es = "Personas" }
+postedBy = { en = "Posted “{title}”", es = "Quien publicó «{title}»" }
+reported = { en = "What you reported", es = "Lo que reportaste" }
+showAgain = { en = "Show again", es = "Volver a ver" }
+notice = { en = "Notice", es = "Aviso" }
+
+# --- Language (Profile › The app) ---
+[language]
+title = { en = "Language", es = "Idioma" }
+text = { en = "The language the app speaks. Content that comes from your organization stays in the language it was written in.", es = "El idioma en que te habla la app. Lo que publica tu organización se queda en el idioma en que lo escribieron." }
+phone = { en = "Same as my phone", es = "El de mi teléfono" }
+phoneDetail = { en = "The app follows your phone's language.", es = "La app sigue el idioma de tu teléfono." }
+
+# --- Appearance (Profile › The app) ---
+[theme]
+title = { en = "Appearance", es = "Apariencia" }
+text = { en = "Light, dark, or whatever your phone uses.", es = "Clara, oscura o como tengas tu teléfono." }
+system = { en = "Same as my phone", es = "Como mi teléfono" }
+systemDetail = { en = "The app changes when your phone does.", es = "La app cambia cuando cambia tu teléfono." }
+light = { en = "Light", es = "Clara" }
+dark = { en = "Dark", es = "Oscura" }
+
+# --- Animations (Profile › The app) ---
+[animations]
+title = { en = "Animations", es = "Animaciones" }
+text = { en = "How much the app moves when you open a screen, tap a button, or change steps. Reading is never animated.", es = "Cuánto se mueve la app al entrar a una pantalla, tocar un botón o cambiar de paso. La lectura nunca se anima." }
+systemNote = { en = "If animations are off on your phone or you asked to reduce motion, the app respects that even if you choose automatic.", es = "Si en tu teléfono las animaciones están apagadas o pediste reducir el movimiento, la app lo respeta aunque elijas automáticas." }

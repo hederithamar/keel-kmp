@@ -1,0 +1,108 @@
+# What follows the login (feature/access): the welcome, the privacy notice, the access code, the email to
+# confirm and "All set".
+
+preparing = { en = "Getting your account ready", es = "Preparando tu cuenta" }
+offline = { en = "We couldn't confirm your access. Check your connection.", es = "No pudimos confirmar tu acceso. Revisa tu conexión." }
+stepBack = { en = "Back", es = "Atrás" }
+skip = { en = "Skip", es = "Saltar" }
+notNow = { en = "Not now", es = "Ahora no" }
+
+# --- The welcome ---
+[welcome]
+eyebrow = { en = "WELCOME", es = "BIENVENIDA" }
+hello = { en = "Hi, {name}. Great to see you on {app}.", es = "Hola, {name}. Qué gusto verte en {app}." }
+helloNoName = { en = "Great to see you on {app}.", es = "Qué gusto verte en {app}." }
+detail = { en = "Let's set up the app the way you like it. It only takes a few steps, and you can change everything later in Profile.", es = "Vamos a dejar la app a tu gusto. Son unos pasos y todo lo puedes cambiar después en Perfil." }
+start = { en = "Get started", es = "Empezar" }
+
+# --- The privacy notice step and its summary (the card) ---
+[privacy]
+eyebrow = { en = "Your privacy", es = "Tu privacidad" }
+title = { en = "Your privacy comes first", es = "Tu privacidad, primero" }
+detail = { en = "Before you come in, here is what we do with your data.", es = "Antes de entrar, esto es lo que hacemos con tus datos." }
+accept = { en = "Accept and continue", es = "Aceptar y continuar" }
+decline = { en = "I don't accept, sign out", es = "No acepto, cerrar sesión" }
+also = { en = "Also", es = "Además" }
+readFull = { en = "Read the full privacy notice", es = "Leer el aviso de privacidad completo" }
+hideFull = { en = "Hide the full notice", es = "Ocultar el aviso completo" }
+agree = { en = "I have read and accept the privacy notice.", es = "Leí y acepto el aviso de privacidad." }
+saveFailed = { en = "Couldn't save. Check your connection.", es = "No se pudo guardar. Revisa tu conexión." }
+summaryAccount = { en = "We store your name and email for your account.", es = "Guardamos tu nombre y correo para tu cuenta." }
+summaryPlaces = { en = "We store the branch and groups you choose, to show you their information and notices.", es = "Guardamos la sucursal y los grupos que elijas, para mostrarte su información y sus avisos." }
+summaryOperator = { en = "Whoever operates the app can see accounts (name, branches and groups) to look after it: handling problems, suspending an account that harms others and, if necessary, deleting it.", es = "Quien opera la app ve las cuentas (nombre, sucursales y grupos) para cuidarla: atender problemas, suspender una cuenta que dañe a los demás y, si hace falta, borrarla." }
+summaryActivity = { en = "We keep a record of what you open in the app and for how long. Only you can see it.", es = "Llevamos la cuenta de lo que abres en la app y cuánto tiempo. Solo tú la ves." }
+summaryAnnouncements = { en = "If you have a branch or group, your phone subscribes to its notices so you receive them. You can turn them off in your phone's notification settings.", es = "Si tienes sucursal o grupo, tu teléfono se suscribe a sus avisos para que te lleguen. Los apagas en los ajustes de notificaciones del teléfono." }
+summaryAnalytics = { en = "We measure which screens are used and whether the app crashes, without your name or email, to improve it.", es = "Medimos qué pantallas se usan y si la app falla, sin tu nombre ni correo, para mejorarla." }
+summaryNoSale = { en = "We don't sell or share your data with anyone.", es = "No vendemos ni compartimos tus datos con nadie." }
+summaryDelete = { en = "You can delete your account and all your data from your profile at any time.", es = "Puedes borrar tu cuenta y todos tus datos desde tu perfil cuando quieras." }
+
+# --- The full privacy notice, one paragraph per key (PrivacyNotice.full joins them). It is a legal text: the English
+# says the same as the Spanish, with no commitments more or fewer. If you change one, change the other and bump the version. ---
+[notice.responsible]
+en = "Data controller. {owner}, located at {address}, is responsible for processing your personal data."
+es = "Responsable. {owner}, con domicilio en {address}, es responsable del tratamiento de tus datos personales."
+
+[notice.data]
+en = "Data we process. Identification: name and email address (from your account, or from your Google or Apple account if you sign in with them; with Apple you can hide your email). App usage: the branch and groups you choose, what you save, your activity diary (what you opened, how many times and for how long, per day), which only you can see, and the roles you are assigned; if you report content, what you reported, the reason and your note, which only whoever operates the app can see; if your account is suspended, the reason, who did it and when; usage statistics and crash reports without your name or email."
+es = "Datos que tratamos. Identificación: nombre y correo electrónico (de tu cuenta, o de tu cuenta de Google o de Apple si entras con ellas; con Apple puedes ocultar tu correo). De uso de la app: la sucursal y los grupos que eliges, lo que guardas, tu diario de actividad (qué abriste, cuántas veces y cuánto tiempo, por día), que solo tú ves, y las funciones que te asignen; si reportas un contenido, qué reportaste, el motivo y tu nota, que solo ve quien opera la app; si suspenden tu cuenta, el motivo, quién y cuándo; estadísticas de uso y reportes de fallas sin tu nombre ni correo."
+
+[notice.purposes]
+en = "Purposes. To give you access to the app; to show you your branch's information; to send you notices from your branch, from your groups and general ones; to improve the app with usage statistics; so that whoever operates the app can look after it and handle what you report. We don't use your data for advertising and we don't sell it."
+es = "Finalidades. Darte acceso a la app; mostrarte la información de tu sucursal; enviarte los avisos de tu sucursal, de tus grupos y generales; mejorar la app con las estadísticas de uso; que quien opera la app pueda cuidarla y atender lo que reportes. No usamos tus datos para publicidad ni los vendemos."
+
+[notice.storage]
+en = "Where it is stored. In Google Firebase services (authentication, database, messaging for notices, analytics and crash reports), which may be located outside your country, with rules that only let you see and change your own data. A copy is kept encrypted on your phone."
+es = "Dónde se guardan. En servicios de Google Firebase (autenticación, base de datos, mensajería para los avisos, analítica y reportes de fallas), que pueden estar fuera de tu país, con reglas que solo te dejan ver y cambiar tus propios datos. Una copia queda cifrada en tu teléfono."
+
+[notice.transfers]
+en = "Transfers. We don't share your data with third parties, except as needed to operate those services or if an authority requires it in accordance with the law."
+es = "Transferencias. No compartimos tus datos con terceros, salvo lo necesario para operar esos servicios o si una autoridad lo requiere conforme a la ley."
+
+[notice.rights]
+en = "Your rights. You can access your data, correct it, cancel it or object to its use, and withdraw your consent. Delete your account and all your data from Profile › Delete my account, or write to us at {contact}."
+es = "Tus derechos. Puedes acceder a tus datos, corregirlos, cancelarlos u oponerte a su uso, y retirar tu consentimiento. Borra tu cuenta y todos tus datos desde Perfil › Borrar mi cuenta, o escríbenos a {contact}."
+
+[notice.changes]
+en = "Changes. If this notice changes, we will show it to you again so you can accept it."
+es = "Cambios. Si este aviso cambia, te lo mostraremos de nuevo para que lo aceptes."
+
+[notice.fullPolicy]
+en = "The full policy is at {url}."
+es = "La política completa está en {url}."
+
+# --- The access code (closed app) ---
+[code]
+title = { en = "Beta access", es = "Acceso a la prueba" }
+detail = { en = "{app} is in closed beta. To get in, enter the access code that was shared with you. It works only once.", es = "{app} está en prueba cerrada. Para entrar escribe el código de acceso que te compartieron. Sirve una sola vez." }
+label = { en = "Access code", es = "Código de acceso" }
+enter = { en = "Enter", es = "Entrar" }
+network = { en = "No connection. Try again.", es = "Sin conexión. Intenta de nuevo." }
+failed = { en = "Something went wrong. Try again.", es = "Algo falló. Intenta de nuevo." }
+
+# --- Confirming the email: the onboarding step and the "to post" sheet ---
+[verify]
+title = { en = "Confirm your email", es = "Confirma tu correo" }
+sentTo = { en = "We sent a link to {email}. Open it and come back here.", es = "Te mandamos un enlace a {email}. Ábrelo y vuelve aquí." }
+sentToYours = { en = "We sent a link to your email. Open it and come back here.", es = "Te mandamos un enlace a tu correo. Ábrelo y vuelve aquí." }
+confirmed = { en = "I've confirmed it", es = "Ya lo confirmé" }
+otherAccount = { en = "Use another account", es = "Usar otra cuenta" }
+checkSpam = { en = "If you don't see it in a few minutes, check your spam or promotions folder.", es = "Si no lo ves en unos minutos, revisa tu carpeta de spam o de promociones." }
+resend = { en = "Send me the email again", es = "Mandarme el correo otra vez" }
+resendWait = { en = "You can ask for another in {seconds} s", es = "Puedes pedir otro en {seconds} s" }
+resent = { en = "Done, we sent it again.", es = "Listo, te lo mandamos otra vez." }
+resendFailed = { en = "Couldn't send it. Wait a few minutes and try again.", es = "No se pudo mandar. Espera unos minutos y vuelve a intentarlo." }
+notYet = { en = "It doesn't show as confirmed yet. Open the link in the email and try again.", es = "Todavía no aparece confirmado. Abre el enlace del correo y vuelve a intentarlo." }
+network = { en = "No connection. Check your internet and try again.", es = "Sin conexión. Revisa tu internet y vuelve a intentarlo." }
+failed = { en = "Something went wrong. Try again.", es = "Algo salió mal. Vuelve a intentarlo." }
+publishTitle = { en = "Confirm your email to post", es = "Confirma tu correo para publicar" }
+publishDetail = { en = "You can read everything on {app}. To post something others can see, open the link we sent to {email}. If you don't see it, check spam or promotions.", es = "Puedes leer todo en {app}. Para publicar algo que ven otros, abre el enlace que te mandamos a {email}. Si no lo ves, revisa spam o promociones." }
+publishDetailYours = { en = "You can read everything on {app}. To post something others can see, open the link we sent to your email. If you don't see it, check spam or promotions.", es = "Puedes leer todo en {app}. Para publicar algo que ven otros, abre el enlace que te mandamos a tu correo. Si no lo ves, revisa spam o promociones." }
+
+# --- "All set": the summary when the steps are done ---
+[summary]
+eyebrow = { en = "All set", es = "Todo listo" }
+welcome = { en = "Welcome, {name}", es = "Te damos la bienvenida, {name}" }
+welcomeNoName = { en = "Welcome", es = "Te damos la bienvenida" }
+enter = { en = "Go to {app}", es = "Entrar a {app}" }
+title = { en = "Here's your setup", es = "Así quedó" }
+changeLater = { en = "You can change all of this in Profile › Your experience.", es = "Todo esto lo cambias en Perfil › Tu experiencia." }

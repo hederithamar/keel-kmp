@@ -1,0 +1,5 @@
+# The startup (feature/startup): what the splash says while it prepares the app and if something critical fails.
+starting = { en = "Starting up", es = "Iniciando" }
+preparing = { en = "Getting your account ready", es = "Preparando tu cuenta" }
+# {what}: the names (Initializer.label) of what failed, separated by commas.
+failed = { en = "We couldn't start: {what}. Check your connection and try again.", es = "No pudimos iniciar: {what}. Revisa tu conexión e intenta de nuevo." }

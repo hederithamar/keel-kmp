@@ -1,0 +1,88 @@
+# Profile › My roles (feature/roles) and what the server answers when granting, redeeming, leaving or revoking a role.
+# What each role is called does not go here: it goes in config/roles.toml.
+title = { en = "My roles", es = "Mis funciones" }
+yours = { en = "Your roles", es = "Tus funciones" }
+redeemTitle = { en = "Redeem a code", es = "Canjear un código" }
+giveTitle = { en = "Give a role", es = "Dar una función" }
+whoHasRoles = { en = "Who has roles", es = "Quién tiene funciones" }
+loading = { en = "Checking your roles…", es = "Revisando tus funciones…" }
+unreachable = { en = "We couldn't check your roles. Check your connection and come back here.", es = "No pudimos revisar tus funciones. Revisa tu conexión y vuelve a entrar aquí." }
+none = { en = "You don't have any yet. If someone gave you a code, enter it below.", es = "Todavía no tienes ninguna. Si alguien te pasó un código, escríbelo aquí abajo." }
+redeemHelp = { en = "Whoever gives you a role sends you a code of {length} letters and numbers.", es = "Quien te da una función te pasa un código de {length} letras y números." }
+code = { en = "Code", es = "Código" }
+redeemAction = { en = "Redeem", es = "Canjear" }
+leaveAction = { en = "Leave", es = "Dejar" }
+removeAction = { en = "Remove", es = "Quitar" }
+giveHelp = { en = "Create a code and send it to the person. It works once and expires in {days} days.", es = "Crea un código y pásaselo a la persona. Sirve una sola vez y vence en {days} días." }
+createCode = { en = "Create code", es = "Crear código" }
+sharedWithYou = { en = "{place} · shared with you", es = "{place} · la comparte contigo" }
+codeReady = { en = "Code ready", es = "Código listo" }
+shareCode = { en = "Share the code", es = "Pasar el código" }
+codeFor = { en = "To be {role} at {place}. It works once and expires in {days} days.", es = "Para ser {role} en {place}. Sirve una sola vez y vence en {days} días." }
+shareMessage = { en = "Your code to be {role} at {place} ({app}): {code}\nIn the app: Profile › My roles › Redeem a code. It works once and expires in {days} days.", es = "Tu código para ser {role} en {place} ({app}): {code}\nEn la app: Perfil › Mis funciones › Canjear un código. Sirve una vez y vence en {days} días." }
+nowYouAre = { en = "Done: you are now {role}.", es = "Listo: ahora eres {role}." }
+youLeft = { en = "You are no longer {role}.", es = "Dejaste de ser {role}." }
+pendingTitle = { en = "Codes not yet redeemed", es = "Códigos sin canjear" }
+pendingRow = { en = "{role} · {place}", es = "{role} · {place}" }
+expiresToday = { en = "expires today", es = "vence hoy" }
+cancelCode = { en = "Cancel", es = "Cancelar" }
+codeCancelled = { en = "That code no longer works.", es = "Ese código ya no sirve." }
+chooseWhere = { en = "Tap one to choose where you are now.", es = "Toca una para elegir dónde estás ahora." }
+youAreHere = { en = "You are here", es = "Estás aquí" }
+nowAt = { en = "Now you are at: {role}.", es = "Ahora estás en: {role}." }
+memberRemoved = { en = "{name} no longer has that role.", es = "{name} ya no tiene esa función." }
+memberChanged = { en = "{name} is now {role}.", es = "{name} ahora es {role}." }
+
+# When a role does not say its place: "Owner of the organization".
+anOrganization = { en = "the organization", es = "la organización" }
+aBranch = { en = "a branch", es = "una sucursal" }
+aGroup = { en = "a group", es = "un grupo" }
+
+[leave]
+title = { en = "Leave this role?", es = "¿Dejar esta función?" }
+text = { en = "You will no longer be {role}. To have it again, someone will need to give you a new code.", es = "Dejarás de ser {role}. Para volver a serlo, alguien tendrá que darte un código nuevo." }
+confirm = { en = "Leave", es = "Dejar" }
+
+[expiresIn]
+en = { one = "expires in {count} day", other = "expires in {count} days" }
+es = { one = "vence en {count} día", other = "vence en {count} días" }
+
+[cancel]
+title = { en = "Cancel this code?", es = "¿Cancelar este código?" }
+text = { en = "It will stop working. Whoever has it won't be able to redeem it.", es = "Va a dejar de servir. Quien lo tenga ya no lo va a poder canjear." }
+confirm = { en = "Cancel the code", es = "Cancelar el código" }
+keep = { en = "Keep it", es = "Dejarlo" }
+
+[change]
+action = { en = "Change", es = "Cambiar" }
+title = { en = "Change {name}'s role?", es = "¿Cambiar la función de {name}?" }
+text = { en = "They will stop being {role} at {place} and become {newRole}.", es = "Dejará de ser {role} en {place} y será {newRole}." }
+pick = { en = "They are {role} at {place}. Choose their new role:", es = "Es {role} en {place}. Elige su nueva función:" }
+confirm = { en = "Change", es = "Cambiar" }
+
+[remove]
+title = { en = "Remove {name}?", es = "¿Quitar a {name}?" }
+text = { en = "They will no longer be {role} at {place}. You can give them the role again with a new code.", es = "Dejará de ser {role} en {place}. Puedes volver a darle la función con un código nuevo." }
+confirm = { en = "Remove", es = "Quitar" }
+
+[errors]
+cancelFailed = { en = "We couldn't cancel the code", es = "No pudimos cancelar el código" }
+needsHandover = { en = "You are the only person with this role here. Give it to someone else before you leave it.", es = "Eres la única persona con esta función aquí. Dásela a alguien más antes de dejarla." }
+needServer = { en = "Roles need the server.", es = "Las funciones necesitan el servidor." }
+cannotGiveThere = { en = "You can't give that role there.", es = "No puedes dar esa función ahí." }
+createFailed = { en = "We couldn't create the code. Try again.", es = "No se pudo crear el código. Intenta de nuevo." }
+createFailedStatus = { en = "We couldn't create the code ({status}).", es = "No se pudo crear el código ({status})." }
+codeIsForAccess = { en = "That code is for getting into the app, not for a role.", es = "Ese código es para entrar a la app, no de una función." }
+unknownRole = { en = "That code is for a role this version doesn't know. Update the app.", es = "Ese código es de una función que esta versión no conoce. Actualiza la app." }
+codeUseless = { en = "That code doesn't work. Ask for a new one.", es = "Ese código no sirve. Pide uno nuevo." }
+redeemForbidden = { en = "We couldn't use the code. It may have been used already, or your account doesn't have access yet.", es = "No se pudo usar el código. Puede que ya lo hayan usado o que tu cuenta todavía no tenga acceso." }
+roleGone = { en = "That role no longer exists.", es = "Esa función ya no existe." }
+roleWithoutPlace = { en = "That role doesn't say where it belongs.", es = "Esa función no dice de dónde es." }
+leaveFailed = { en = "We couldn't leave the role", es = "No se pudo dejar la función" }
+removeFailed = { en = "We couldn't remove the role", es = "No se pudo quitar la función" }
+changeFailed = { en = "We couldn't change the role", es = "No se pudo cambiar la función" }
+cannotChange = { en = "You can't change that role here.", es = "No puedes cambiar esa función aquí." }
+becauseForbidden = { en = "{problem}: you don't have permission, or it was no longer active.", es = "{problem}: no tienes permiso o ya no estaba vigente." }
+becauseGone = { en = "{problem}: it no longer exists.", es = "{problem}: ya no existe." }
+becauseStatus = { en = "{problem} ({status}).", es = "{problem} ({status})." }
+demoCodeNotFound = { en = "We couldn't find that code. In the demo, only the codes you create here work.", es = "No encontramos ese código. En la demostración solo sirven los que creas aquí mismo." }

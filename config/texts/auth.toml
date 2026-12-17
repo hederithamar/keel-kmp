@@ -1,0 +1,13 @@
+# What login and sign-up share (core/auth): the Google and Apple buttons, the link to the notice and what the
+# person sees in the browser when they finish signing in from the computer.
+continueWithGoogle = { en = "Continue with Google", es = "Continuar con Google" }
+continueWithApple = { en = "Continue with Apple", es = "Continuar con Apple" }
+# The PrivacyLink link: it goes after a phrase that ends in "… the " ("… el " in Spanish) and before the period.
+privacyNotice = { en = "privacy notice", es = "aviso de privacidad" }
+# The name of the initializer that brings the look of the sign-in (it shows on the splash if it fails).
+appearance = { en = "Appearance", es = "Apariencia" }
+
+# --- The browser page when coming back from Google or Apple (desktop) ---
+[browser]
+done = { en = "All set. You can go back to {app} now.", es = "Listo. Ya puedes volver a {app}." }
+failed = { en = "Sign-in wasn't completed. Go back to {app} and try again.", es = "No se completó el inicio de sesión. Vuelve a {app} e intenta de nuevo." }

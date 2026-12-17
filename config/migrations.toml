@@ -1,0 +1,29 @@
+# The changes in the base that a project does not get from the merge alone: when the base moves or renames something,
+# or changes what a file means. Each one is a migration, with its reason and with what has to be done.
+#
+# `tools/update_base.sh` reads this file from the version you are moving up to, applies what is mechanical (`renames`)
+# before the merge, tells you what is manual (`manual`) and records in `project.toml` which ones your project already
+# has.
+#
+# Rules:
+#   - Only add at the end. A published migration is not changed or renumbered: projects record it by its `id`.
+#   - It is written in the same commit that makes the change, not afterwards, along with its line in CHANGELOG.md.
+#   - `renames` must be safe to repeat: if the source is no longer there, it is skipped.
+#
+# Fields of each [[migration]]:
+#   id        unique, with the date first: "2027-01-15-apps-into-one-folder"
+#   version   the version of the base that brings it: "v0.2.0"
+#   title     what changed, in one line
+#   why       why it was done (what saves the project from working it out from the diff)
+#   renames   (optional) [from, to] pairs of paths that are moved with `git mv` before the merge
+#   manual    (optional) what the project has to do that cannot be automated
+#
+# Example (commented out; there are none yet):
+#
+# [[migration]]
+# id = "2027-01-15-apps-into-one-folder"
+# version = "v0.2.0"
+# title = "The entry apps move from apps/app-* to apps/entry/*"
+# why = "This way a project with several apps groups them without touching settings.gradle.kts."
+# renames = [["apps/app-android", "apps/entry/android"], ["apps/app-desktop", "apps/entry/desktop"]]
+# manual = "If you added your own modules under apps/, check that settings.gradle.kts still finds them."

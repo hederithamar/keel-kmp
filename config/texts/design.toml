@@ -1,0 +1,136 @@
+# What the design system pieces say (core/designsystem), the screens the server builds (core/sdui) and what is
+# shared from core/common (animations, calendar). What is already in common.toml (Back, Close, See more…) is used from there.
+
+# --- Actions and labels of the pieces ---
+search = { en = "Search", es = "Buscar" }
+searchInApp = { en = "Search the app", es = "Busca en la app" }
+clear = { en = "Clear", es = "Borrar" }
+loading = { en = "Loading", es = "Cargando" }
+open = { en = "Open", es = "Abrir" }
+share = { en = "Share", es = "Compartir" }
+view = { en = "View", es = "Ver" }
+viewChevron = { en = "View ›", es = "Ver ›" }
+change = { en = "Change", es = "Cambiar" }
+changeAddress = { en = "Change address", es = "Cambiar dirección" }
+backToTop = { en = "Back to top", es = "Volver arriba" }
+returnTo = { en = "Go back to", es = "Volver a" }
+gotIt = { en = "Got it", es = "Entendido" }
+nextUp = { en = "Next", es = "Siguiente" }
+completed = { en = "Done", es = "Hecho" }
+live = { en = "Live", es = "En vivo" }
+watchNow = { en = "Watch now", es = "Ver ahora" }
+removeFromSaved = { en = "Remove from Saved", es = "Quitar de Guardados" }
+showPassword = { en = "Show password", es = "Mostrar contraseña" }
+hidePassword = { en = "Hide password", es = "Ocultar contraseña" }
+notices = { en = "Notices", es = "Avisos" }
+noticesUnread = { en = "Notices, {unread} unread", es = "Avisos, {unread} sin leer" }
+somethingNew = { en = "There's something new", es = "Hay algo nuevo" }
+expanded = { en = "Expanded", es = "Abierto" }
+collapsed = { en = "Collapsed", es = "Cerrado" }
+minutes = { en = "{minutes} min", es = "{minutes} min" }
+progress = { en = "{done} of {total}", es = "{done} de {total}" }
+call = { en = "Call {name}", es = "Llamar a {name}" }
+writeTo = { en = "Email {name}", es = "Escribir a {name}" }
+read = { en = "Read {reference}", es = "Leer {reference}" }
+unavailable = { en = "Unavailable", es = "No disponible" }
+unavailableTitle = { en = "{section} isn't available right now", es = "{section} no está disponible por ahora" }
+# The version in the test environment, so it is not mistaken for the real one.
+versionOnTestServer = { en = "{version} · test server", es = "{version} · servidor de prueba" }
+
+[seconds]
+en = { one = "{count} second", other = "{count} seconds" }
+es = { other = "{count} segundos" }
+
+# --- The branch search ---
+[branches]
+placeholder = { en = "Name or place", es = "Nombre o lugar" }
+all = { en = "All", es = "Todas" }
+empty = { en = "No branches with that name.", es = "No hay sucursales con ese nombre." }
+emptyTryAll = { en = "No branches with that name. Try “All”.", es = "No hay sucursales con ese nombre. Prueba con «Todas»." }
+
+# --- The steps of a flow ---
+[steps]
+goToStep = { en = "Go to step {number}", es = "Ir al paso {number}" }
+goTo = { en = "Go to {name}", es = "Ir a {name}" }
+finished = { en = "Completed", es = "Terminado" }
+stateDone = { en = "Step {step} of {total}, done", es = "Paso {step} de {total}, hecho" }
+stateCurrent = { en = "Step {step} of {total}, current", es = "Paso {step} de {total}, actual" }
+statePending = { en = "Step {step} of {total}, not started", es = "Paso {step} de {total}, pendiente" }
+
+# --- The "Love it" stamp ---
+[reaction]
+love = { en = "Love it", es = "Me encanta" }
+loved = { en = "You love it", es = "Te encanta" }
+keptInAccount = { en = "Saved to your account", es = "Quedó en tu cuenta" }
+tapIfLiked = { en = "Tap the seal if you liked it", es = "Toca el sello si te gustó" }
+
+[reaction.youAndOthers]
+en = { one = "You and 1 other person", other = "You and {count} others" }
+es = { one = "Tú y 1 persona más", other = "Tú y {count} personas más" }
+
+[reaction.lovedBy]
+en = { one = "{count} person loved it", other = "{count} people loved it" }
+es = { other = "A {count} personas les encantó" }
+
+# --- The day streak ---
+[streak]
+newRecord = { en = "New record!", es = "¡Nuevo récord!" }
+best = { en = "Your best: {best}", es = "Tu mejor: {best}" }
+
+[streak.days]
+en = { one = "{count} day in a row", other = "{count} days in a row" }
+es = { one = "{count} día seguido", other = "{count} días seguidos" }
+
+# --- Profile › Your experience › Animations (MotionPreference) ---
+[motion]
+auto = { en = "Automatic", es = "Automáticas" }
+autoDetail = { en = "Follows your phone's setting.", es = "Como lo pida tu teléfono." }
+reduced = { en = "Reduced", es = "Reducidas" }
+reducedDetail = { en = "Short fades only, no movement.", es = "Solo fundidos cortos, sin movimiento." }
+off = { en = "Off", es = "Apagadas" }
+offDetail = { en = "Everything appears instantly.", es = "Todo aparece al instante." }
+
+# --- The calendar: months, days and how a date and a time are said ---
+[calendar]
+dayAndMonth = { en = "{month} {day}", es = "{day} de {month}" }
+am = { en = "AM", es = "a. m." }
+pm = { en = "PM", es = "p. m." }
+january = { en = "January", es = "enero" }
+february = { en = "February", es = "febrero" }
+march = { en = "March", es = "marzo" }
+april = { en = "April", es = "abril" }
+may = { en = "May", es = "mayo" }
+june = { en = "June", es = "junio" }
+july = { en = "July", es = "julio" }
+august = { en = "August", es = "agosto" }
+september = { en = "September", es = "septiembre" }
+october = { en = "October", es = "octubre" }
+november = { en = "November", es = "noviembre" }
+december = { en = "December", es = "diciembre" }
+januaryShort = { en = "Jan", es = "ene" }
+februaryShort = { en = "Feb", es = "feb" }
+marchShort = { en = "Mar", es = "mar" }
+aprilShort = { en = "Apr", es = "abr" }
+mayShort = { en = "May", es = "may" }
+juneShort = { en = "Jun", es = "jun" }
+julyShort = { en = "Jul", es = "jul" }
+augustShort = { en = "Aug", es = "ago" }
+septemberShort = { en = "Sep", es = "sep" }
+octoberShort = { en = "Oct", es = "oct" }
+novemberShort = { en = "Nov", es = "nov" }
+decemberShort = { en = "Dec", es = "dic" }
+sunday = { en = "Sunday", es = "domingo" }
+monday = { en = "Monday", es = "lunes" }
+tuesday = { en = "Tuesday", es = "martes" }
+wednesday = { en = "Wednesday", es = "miércoles" }
+thursday = { en = "Thursday", es = "jueves" }
+friday = { en = "Friday", es = "viernes" }
+saturday = { en = "Saturday", es = "sábado" }
+# The initial of each day on the streak path (Monday to Sunday).
+mondayLetter = { en = "M", es = "L" }
+tuesdayLetter = { en = "T", es = "M" }
+wednesdayLetter = { en = "W", es = "M" }
+thursdayLetter = { en = "T", es = "J" }
+fridayLetter = { en = "F", es = "V" }
+saturdayLetter = { en = "S", es = "S" }
+sundayLetter = { en = "S", es = "D" }

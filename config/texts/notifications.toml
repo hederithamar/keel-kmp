@@ -1,0 +1,41 @@
+# The notices and reminders that reach the phone (core/notifications).
+title = { en = "Notices", es = "Avisos" }
+forYou = { en = "Notices for you", es = "Avisos para ti" }
+
+# The Android notification channels: the person sees them in the phone's settings.
+[channels]
+reminders = { en = "Reminders", es = "Recordatorios" }
+remindersDetail = { en = "The reminders you set in the app.", es = "Los recordatorios que programas en la app." }
+noticesDetail = { en = "Notices from your branch, from your group, and general ones.", es = "Avisos de tu sucursal, de tu grupo y generales." }
+
+# "Notices" in Profile › Your experience.
+[step]
+eyebrow = { en = "Your experience", es = "Tu experiencia" }
+title = { en = "Which notices do you get?", es = "¿Qué avisos te llegan?" }
+detail = { en = "Saved to your account. Change it anytime.", es = "Se guarda en tu cuenta. Lo cambias cuando quieras." }
+openSettings = { en = "Open phone settings", es = "Abrir ajustes del teléfono" }
+denied = { en = "Saved, but your phone has notifications for {app} turned off, so they won't reach you. Turn them on in settings.", es = "Quedó guardado, pero tu teléfono tiene apagadas las notificaciones de {app}: así no te llegan. Actívalas en los ajustes." }
+general = { en = "General", es = "Generales" }
+generalDetail = { en = "What's announced to everyone", es = "Lo que se anuncia para todos" }
+branch = { en = "From your branch", es = "De tu sucursal" }
+branchDetail = { en = "What {branch} posts", es = "Lo que publique {branch}" }
+branchNone = { en = "Once you pick your branch", es = "Cuando elijas tu sucursal" }
+groups = { en = "From your groups", es = "De tus grupos" }
+groupsDetail = { en = "The groups you're in", es = "Los grupos en los que estás" }
+groupsNone = { en = "Once you're in a group", es = "Cuando estés en un grupo" }
+saveFailed = { en = "Couldn't save. Check your connection.", es = "No se pudo guardar. Revisa tu conexión." }
+preview = { en = "How they'll look", es = "Así te llegan" }
+
+# The sample notice.
+[sample]
+title = { en = "We open earlier this Saturday", es = "Este sábado abrimos más temprano" }
+source = { en = "{name} · now", es = "{name} · ahora" }
+detail = { en = "From 8:00 a.m. See you there.", es = "Desde las 8:00 a. m. Te esperamos." }
+
+# The profile row: which ones they get (a single one shows with its name from [step]).
+[summary]
+all = { en = "All", es = "Todos" }
+none = { en = "None", es = "Ninguno" }
+generalAndBranch = { en = "General and from your branch", es = "Generales y de tu sucursal" }
+generalAndGroups = { en = "General and from your groups", es = "Generales y de tus grupos" }
+branchAndGroups = { en = "From your branch and your groups", es = "De tu sucursal y de tus grupos" }

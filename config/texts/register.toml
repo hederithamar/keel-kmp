@@ -1,0 +1,12 @@
+# The sign-up screen (feature/register). Email, password and their shared errors come from common.
+title = { en = "Create your account", es = "Crea tu cuenta" }
+orWithEmail = { en = "or with your email", es = "o con tu correo" }
+name = { en = "Name", es = "Nombre" }
+nameEmpty = { en = "Enter your name", es = "Ingresa tu nombre" }
+passwordTooShort = { en = "At least {min} characters", es = "Mínimo {min} caracteres" }
+confirmPassword = { en = "Confirm password", es = "Confirmar contraseña" }
+passwordsDontMatch = { en = "Passwords don't match", es = "Las contraseñas no coinciden" }
+# It goes before the "privacy notice" link (Texts.Auth.privacyNotice) and its period: it ends with a space.
+privacyLead = { en = "We store your name and email for your account; anything else, only if you allow it. Read the ", es = "Guardamos tu nombre y correo para tu cuenta; lo demás, solo si lo autorizas. Lee el " }
+submit = { en = "Create account", es = "Crear cuenta" }
+haveAccount = { en = "Already have an account? Sign in", es = "¿Ya tienes cuenta? Entra" }

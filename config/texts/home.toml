@@ -1,0 +1,19 @@
+# The fallback home and "Everything" (feature/home): the screens shown if the server does not respond.
+# `{{user.firstName|…}}` is a server template: it is left as is; what comes after `|` does get translated.
+shortcuts = { en = "Shortcuts", es = "Accesos" }
+closingTitle = { en = "Looking for something else?", es = "¿Buscas algo más?" }
+
+[hero]
+eyebrow = { en = "Welcome", es = "Bienvenida" }
+title = { en = "Hello, {{user.firstName|good to see you}}", es = "Hola, {{user.firstName|qué gusto verte}}" }
+subtitle = { en = "The server builds this home screen. Replace it with your project's own.", es = "Este inicio lo arma el servidor. Cámbialo por lo de tu proyecto." }
+
+[nav]
+home = { en = "Home", es = "Inicio" }
+
+# "Everything": all the app has.
+[all]
+title = { en = "Everything", es = "Todo" }
+filter = { en = "Filter: profile, saved…", es = "Filtra: perfil, guardados…" }
+mostUsed = { en = "Most used", es = "Lo que más usas" }
+account = { en = "Your account", es = "Tu cuenta" }

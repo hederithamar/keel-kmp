@@ -1,0 +1,23 @@
+# What the app sells: the only source. From here come `PlanCatalog.kt` (extras/purchases) and the server's catalog
+# (backend/firebase/functions/plans.json) with `python3 -I tools/plans.py`; they are not edited by hand.
+#
+# Empty, the base charges for nothing and the payment functions are not deployed. To sell: describe your plans here,
+# turn on the optional modules (`keel.extras=purchases,purchases-revenuecat`) and follow
+# extras/purchases-revenuecat/README.md.
+#
+# Each plan is a table with the name your code uses ("pro", "credits-10"): lowercase letters, numbers and hyphens.
+#   kind      "subscription" (gives access while it is paid) or "credits" (bought once and spent)
+#   amount    only for "credits": how many each purchase gives
+#   products  the product ids in the stores (App Store and Google Play), exactly as you registered them. A plan
+#             can have several (monthly and yearly): any of them gives the same plan. A product goes in one plan only.
+#
+# The prices and names the person sees do not go here: the store sets them, in its currency.
+#
+# [pro]
+# kind = "subscription"
+# products = ["pro_monthly", "pro_yearly"]
+#
+# [credits-10]
+# kind = "credits"
+# amount = 10
+# products = ["credits_10"]

@@ -1,0 +1,8 @@
+# The sample data of the demo (no server): what someone trying the freshly created app sees.
+organization = { en = "Sample organization", es = "Organización de ejemplo" }
+branchCenter = { en = "Downtown branch", es = "Sucursal Centro" }
+branchNorth = { en = "North branch", es = "Sucursal Norte" }
+group = { en = "Morning shift", es = "Turno de la mañana" }
+person = { en = "Sample person", es = "Persona de ejemplo" }
+otherPerson = { en = "Another person", es = "Otra persona" }
+customer = { en = "Sample customer", es = "Cliente de ejemplo" }

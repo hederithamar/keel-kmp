@@ -1,0 +1,22 @@
+# What the app shell (apps/shell) and each app (apps/*) put in.
+
+# The new-version notice and the update screen (AppUpdateGate).
+[update]
+title = { en = "Update {app}", es = "Actualiza {app}" }
+required = { en = "This version of the app no longer works properly. Update it to keep using {app}.", es = "Esta versión de la app ya no funciona bien. Actualízala para seguir usando {app}." }
+upcoming = { en = "This version of the app will stop working on {deadline}. Update before then to keep using {app}.", es = "Esta versión de la app dejará de funcionar el {deadline}. Actualízala antes para seguir usando {app}." }
+available = { en = "There's a new version of {app}", es = "Hay una versión nueva de {app}" }
+availableDetail = { en = "It brings improvements and fixes. Update when you can.", es = "Trae mejoras y arreglos. Actualízala cuando puedas." }
+action = { en = "Update", es = "Actualizar" }
+notNow = { en = "Not now", es = "Ahora no" }
+later = { en = "Later", es = "Más tarde" }
+findInStore = { en = "Look for it in your phone's app store.", es = "Búscala en la tienda de apps de tu teléfono." }
+
+[update.daysLeft]
+en = { one = "{count} day left", other = "{count} days left" }
+es = { one = "Queda {count} día", other = "Quedan {count} días" }
+
+# The desktop window menu (apps/app-desktop).
+[desktop]
+viewMenu = { en = "View", es = "Ver" }
+refresh = { en = "Refresh", es = "Actualizar" }

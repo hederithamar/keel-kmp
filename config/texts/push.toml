@@ -1,0 +1,11 @@
+# The notices the server sends (backend/firebase/functions). The app does not use them: from here comes
+# functions/texts.json, and the server picks the language each phone said it has.
+grantedTitle = { en = "You have a new role", es = "Ya tienes una función nueva" }
+grantedBody = { en = "You are now {what}.", es = "Ahora eres {what}." }
+revokedTitle = { en = "One of your roles changed", es = "Cambió una de tus funciones" }
+revokedBody = { en = "You are no longer {what}.", es = "Ya no eres {what}." }
+requestTitle = { en = "New request", es = "Nueva solicitud" }
+requestBody = { en = "{who} is asking to be {what}.", es = "{who} pide ser {what}." }
+someone = { en = "Someone", es = "Alguien" }
+rejectedTitle = { en = "Your request was answered", es = "Respondieron tu solicitud" }
+rejectedBody = { en = "Your request to be {what} was not approved for now.", es = "Por ahora no se aprobó tu solicitud de {what}." }

@@ -1,0 +1,52 @@
+# Reporting and hiding what a person posts, and the trash (core/moderation).
+moreOptions = { en = "More options", es = "Más opciones" }
+report = { en = "Report", es = "Reportar" }
+hideAuthor = { en = "Hide this person's posts", es = "Ocultar lo que publica esta persona" }
+
+# The confirmation of "Hide this person's posts".
+[hide]
+title = { en = "Hide this person's posts?", es = "¿Ocultar lo que publica esta persona?" }
+text = { en = "Whoever posted “{title}” ({author}). You won't see anything they post, at any branch. They won't be told, and you can undo it in Profile › Hidden content.", es = "Quien publicó «{title}» ({author}). Ya no verás nada de lo que publique, en ninguna sucursal. No se le avisa, y lo puedes deshacer en Perfil › Contenido oculto." }
+confirm = { en = "Hide", es = "Ocultar" }
+
+# Why it is reported.
+[reasons]
+offensive = { en = "Offensive or inappropriate", es = "Ofensivo o inapropiado" }
+misleading = { en = "False or misleading", es = "Falso o engañoso" }
+spam = { en = "Spam", es = "Spam" }
+other = { en = "Other", es = "Otro" }
+
+# The "Report" sheet.
+[sheet]
+question = { en = "What's wrong with “{title}”? Only the app's admins will see your report; the person who posted it won't know it was you.", es = "¿Qué tiene de malo «{title}»? Solo los administradores de la app verán tu reporte; quien lo publicó no sabrá que fuiste tú." }
+note = { en = "Tell us more (optional)", es = "Cuéntanos más (opcional)" }
+send = { en = "Send", es = "Enviar" }
+thanks = { en = "Thank you", es = "Gracias" }
+reviewing = { en = "We'll review it within 24 hours. In the meantime, you won't see it anymore.", es = "Lo revisamos en menos de 24 horas. Mientras tanto, ya no lo verás." }
+
+[errors]
+sendFailed = { en = "Couldn't send. Check your connection.", es = "No se pudo enviar. Revisa tu conexión." }
+noServer = { en = "No server", es = "Sin servidor" }
+signInToReport = { en = "Sign in to report.", es = "Inicia sesión para reportar." }
+alreadyRemoved = { en = "Couldn't report it: it may have already been removed.", es = "No se pudo reportar: puede que ya lo hayan quitado." }
+reportFailed = { en = "Couldn't send your report. Try again.", es = "No se pudo enviar el reporte. Inténtalo otra vez." }
+alreadyHandled = { en = "Couldn't do that: someone else already handled it, or it changed. Open the screen again.", es = "No se pudo: alguien más ya lo atendió, o cambió. Vuelve a abrir la pantalla." }
+saveFailed = { en = "Couldn't save. Try again.", es = "No se pudo guardar. Inténtalo otra vez." }
+
+# What was reported, as an admin reads it.
+[content]
+place = { en = "Place: {place}", es = "Lugar: {place}" }
+button = { en = "Button: {label}", es = "Botón: {label}" }
+removedOnReport = { en = "Removed while handling a report", es = "Quitado al atender un reporte" }
+
+[trash]
+noPermission = { en = "You don't have permission to remove it.", es = "No tienes permiso para quitarlo." }
+removeFailed = { en = "Couldn't remove it ({code}).", es = "No se pudo quitar ({code})." }
+adminOnly = { en = "Only an admin can see the trash.", es = "Solo un admin ve la papelera." }
+openFailed = { en = "Couldn't open the trash.", es = "No se pudo abrir la papelera." }
+gone = { en = "It's no longer in the trash.", es = "Ya no está en la papelera." }
+taken = { en = "There's already another one in its place, so it can't be restored.", es = "Ya hay otro en su lugar: no se puede restaurar." }
+restoreAdminOnly = { en = "Couldn't restore it: only an admin can.", es = "No se pudo restaurar: solo un admin puede." }
+restoreFailed = { en = "Couldn't restore it ({code}).", es = "No se pudo restaurar ({code})." }
+purgeFailed = { en = "Couldn't delete it ({code}).", es = "No se pudo borrar ({code})." }
+readFailed = { en = "Couldn't read it ({code}).", es = "No se pudo leer ({code})." }

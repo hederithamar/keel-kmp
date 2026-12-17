@@ -1,0 +1,43 @@
+# What repeats across the whole app: actions, states and the shared errors. Before writing a text in a feature's
+# section, check whether it is already here.
+
+# --- Actions ---
+back = { en = "Back", es = "Volver" }
+close = { en = "Close", es = "Cerrar" }
+cancel = { en = "Cancel", es = "Cancelar" }
+save = { en = "Save", es = "Guardar" }
+next = { en = "Continue", es = "Continuar" }
+retry = { en = "Try again", es = "Reintentar" }
+done = { en = "Done", es = "Listo" }
+seeAll = { en = "See all", es = "Ver todo" }
+seeMore = { en = "See more", es = "Ver más" }
+signIn = { en = "Sign in", es = "Inicia sesión" }
+signOut = { en = "Sign out", es = "Cerrar sesión" }
+
+# What each language is called, said in that language (this is how it shows in Profile › Language). A new language puts its name here.
+languageName = { en = "English", es = "Español" }
+
+# --- Words used across the app ---
+email = { en = "Email", es = "Correo" }
+password = { en = "Password", es = "Contraseña" }
+profile = { en = "Profile", es = "Perfil" }
+yourProfile = { en = "Your profile", es = "Tu perfil" }
+saved = { en = "Saved", es = "Guardados" }
+whatsNew = { en = "What's new", es = "Lo nuevo" }
+you = { en = "You", es = "Tú" }
+soon = { en = "Coming soon", es = "Pronto" }
+noName = { en = "No name", es = "Sin nombre" }
+
+# --- Shared errors (AppError) and the ones several modules give ---
+[errors]
+network = { en = "No connection. Check your internet and try again.", es = "Sin conexión. Revisa tu internet e intenta de nuevo." }
+invalidCredentials = { en = "Wrong email or password.", es = "Correo o contraseña incorrectos." }
+emailInUse = { en = "There is already an account with that email.", es = "Ya existe una cuenta con ese correo." }
+accountExistsWithPassword = { en = "That email already has an account. Sign in with your password.", es = "Ese correo ya tiene cuenta. Entra con tu contraseña." }
+recentLoginRequired = { en = "For your security, sign in again to continue.", es = "Por seguridad, vuelve a entrar para continuar." }
+wrongAccount = { en = "That is not the account you signed in with.", es = "Esa no es la cuenta con la que entraste." }
+unknown = { en = "Something went wrong. Try again.", es = "Algo salió mal. Intenta de nuevo." }
+noServer = { en = "This needs the server, and the app is not connected to one.", es = "Esto necesita el servidor, y la app no está conectada a uno." }
+signInFirst = { en = "Sign in to continue.", es = "Inicia sesión para continuar." }
+invalidEmail = { en = "Enter a valid email", es = "Ingresa un correo válido" }
+noGoogleAccount = { en = "Add a Google account to your phone to continue.", es = "Agrega una cuenta de Google en tu teléfono para continuar." }

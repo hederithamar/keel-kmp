@@ -1,0 +1,30 @@
+# The project logo: the only place where it is drawn. From here come the app logo (startup, sign-in, side
+# bar), the Android icons and the desktop one:
+#
+#     python3 -I tools/brand.py
+#
+# The colors do not go here: they are `brand.color` and `brand.accent` in identity.properties.
+#
+# The logo is drawn in a 120 × 120 box, inside the 24..96 area (what is outside gets cropped in round icons).
+# Each [[shape]] is a filled shape:
+#   d      its path, in SVG `path` syntax (what any vector editor exports)
+#   alpha  how solid it is, from 0 to 1 (without it, 1)
+# It is a single color: on the brand color, the accent; in a notification, white. While the app loads, a light
+# travels over the shapes in the order they have here.
+#
+# This is the sample one: three blocks and a dot. Replace it with yours.
+
+[[shape]]
+d = "M33 24H47A9 9 0 0 1 56 33V47A9 9 0 0 1 47 56H33A9 9 0 0 1 24 47V33A9 9 0 0 1 33 24Z"
+alpha = 0.45
+
+[[shape]]
+d = "M64 40A16 16 0 1 1 96 40A16 16 0 1 1 64 40Z"
+
+[[shape]]
+d = "M73 64H87A9 9 0 0 1 96 73V87A9 9 0 0 1 87 96H73A9 9 0 0 1 64 87V73A9 9 0 0 1 73 64Z"
+alpha = 0.45
+
+[[shape]]
+d = "M33 64H47A9 9 0 0 1 56 73V87A9 9 0 0 1 47 96H33A9 9 0 0 1 24 87V73A9 9 0 0 1 33 64Z"
+alpha = 0.45

@@ -1,0 +1,5 @@
+# What the phone's system says on the app's behalf, outside its screens. From here also come the iOS
+# InfoPlist.strings (tools/texts.py › PLIST).
+
+# iOS shows it when asking for the camera (core:scan). If your app does not scan, remove the module and this text.
+cameraUsage = { en = "To scan a QR code. The image is not saved or sent anywhere.", es = "Para escanear un código QR. La imagen no se guarda ni se envía." }

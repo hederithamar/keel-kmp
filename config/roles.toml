@@ -1,0 +1,109 @@
+# The project's role catalog: the only source. From here come `RoleCatalog.kt` and `Permissions.kt`
+# (python3 -I tools/roles.py); they are not edited by hand. A project changes this file: it adds its permissions and
+# its roles, or removes the ones it does not use.
+#
+# Scopes, from widest to narrowest: organization › branch › group. A role counts in its scope and in everything
+# inside it: the owner of the organization can act in its branches and its groups; the staff of a branch, in its groups.
+#
+# `granted_by` and `revoked_by`: "admin" (whoever operates the app), "self" (the person themselves) or the `kind` of
+# another role that lives in that scope or higher. With "self" in `granted_by`, the person gives it to themselves;
+# `requestable = true` lets them request it from the app so that whoever grants it approves it (not valid for group
+# roles: those are given with a code).
+# The texts of a role (`name`, `summary`, `short`, `tagline`, `can`) go in the app's languages:
+# { en = "Owner", es = "Dueño" }. English is the fallback; a single text ("Owner") counts for all of them.
+#
+# `handover = true`: the role is not left without a handover. Whoever holds it can only leave it if another person
+# holds it, still valid, in that same place (so an organization is never left without an owner); to pass it on, they
+# first give it to someone else. Whoever operates the app can always revoke it.
+# From here also come the server rules (backend/firebase/rules/31-catalog.rules): they are the ones that decide.
+
+# Requesting a role (the ones that say `requestable = true`): how many days to wait before requesting it again, and
+# how many if it was rejected. It keeps cancelling and requesting again from being a way to pester the reviewer.
+# 0: no wait.
+[requests]
+wait_days = 1
+wait_after_rejection_days = 30
+
+[permissions]
+"org.edit" = "Edit the organization's details."
+"branch.open" = "Open a new branch in the organization."
+"branch.edit" = "Edit a branch's details (hours, address, contact)."
+"roles.see" = "See who has which role."
+"roles.grant" = "Grant and revoke roles."
+"group.lead" = "Set up a group and lead it."
+"notice.publish" = "Post a notice."
+"notice.remove" = "Remove a posted notice."
+"content.hide" = "Hide what someone posted and show it again."
+"content.purge" = "Delete for good what is hidden."
+"sections.manage" = "Turn off or hide a section of the app."
+"access.invite" = "Create access codes while the app is closed."
+"account.delete" = "Delete another person's account."
+
+# What no role carries: admin only.
+admin_only = ["content.purge", "sections.manage", "access.invite", "account.delete"]
+
+[[role]]
+kind = "owner"
+name = { en = "Owner", es = "Dueño" }
+summary = { en = "Runs the organization and its branches", es = "Lleva la organización y sus sucursales" }
+short = { en = "Owner", es = "Dueño" }
+tagline = { en = "Owner of {organization}", es = "Dueño de {organization}" }
+scope = "organization"
+granted_by = ["owner", "admin"]
+revoked_by = ["self", "admin"]
+handover = true
+months = 0
+requestable = false
+allows = ["org.edit", "branch.open", "branch.edit", "roles.see", "roles.grant", "group.lead", "notice.publish", "notice.remove", "content.hide"]
+can = [
+  { en = "Edit the organization's details", es = "Cambiar los datos de la organización" },
+  { en = "Open branches", es = "Abrir sucursales" },
+  { en = "Give roles to their staff", es = "Dar funciones a su personal" },
+  { en = "Post notices", es = "Publicar avisos" },
+]
+
+[[role]]
+kind = "staff"
+name = { en = "Staff", es = "Personal" }
+summary = { en = "Works at a branch", es = "Atiende una sucursal" }
+short = { en = "Staff", es = "Personal" }
+tagline = { en = "Staff at {branch}", es = "Personal de {branch}" }
+scope = "branch"
+granted_by = ["owner", "admin"]
+revoked_by = ["self", "owner", "admin"]
+months = 0
+requestable = true
+allows = ["branch.edit", "roles.see", "group.lead", "notice.publish"]
+can = [
+  { en = "Edit their branch's details", es = "Cambiar los datos de su sucursal" },
+  { en = "Set up groups", es = "Armar grupos" },
+  { en = "Post notices for their branch", es = "Publicar avisos de su sucursal" },
+]
+
+[[role]]
+kind = "group-lead"
+name = { en = "Group lead", es = "Responsable de grupo" }
+summary = { en = "Leads a group", es = "Lleva un grupo" }
+short = { en = "Lead", es = "Responsable" }
+tagline = { en = "Lead of {group}", es = "Responsable de {group}" }
+scope = "group"
+granted_by = ["staff", "owner", "admin"]
+revoked_by = ["self", "staff", "owner", "admin"]
+months = 0
+requestable = false
+allows = ["group.lead"]
+can = [{ en = "Lead their group", es = "Llevar su grupo" }]
+
+[[role]]
+kind = "client"
+name = { en = "Customer", es = "Cliente" }
+summary = { en = "Uses what the organization offers", es = "Usa lo que la organización ofrece" }
+short = { en = "Customer", es = "Cliente" }
+tagline = { en = "Customer of {organization}", es = "Cliente de {organization}" }
+scope = "organization"
+granted_by = ["self"]
+revoked_by = ["self", "owner", "admin"]
+months = 0
+requestable = false
+allows = []
+can = []

@@ -1,0 +1,43 @@
+# The licenses a dependency of the app may carry (what gets compiled into Android, iOS and desktop).
+#
+#     python3 -I tools/licenses.py --check   # fails if a dependency came in with a license that is not here
+#     python3 -I tools/licenses.py           # the full list: which license each dependency carries
+#
+# This is not legal advice: it is a net so that a license that obliges you to something (publishing your code, paying)
+# does not come in without someone deciding it. If your project accepts another one, add it here with the reason in
+# the commit.
+
+# SPDX identifiers. These let you use the library in a closed, paid app; they ask you to keep their notice.
+allowed = [
+    "Apache-2.0",
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "CC0-1.0",
+]
+
+# Terms that are not a license with an identifier: they are recognized by the URL the dependency declares.
+[[terms]]
+url = "https://developer.android.com/studio/terms.html"
+why = "Android SDK, Google Play services and Firebase: not open source, but their terms allow distributing them inside an app."
+
+[[terms]]
+url = "https://developer.android.com/guide/playcore/license"
+why = "Play Core: the same, it is distributed inside the app under the Google Play terms."
+
+[[terms]]
+url = "https://developer.android.com/google/play/integrity/overview#tos"
+why = "Play Integrity (App Check): under the terms of service of the Google Play APIs."
+
+[[terms]]
+url = "https://opensource.org/license/mit"
+why = "It is MIT, declared with a URL that carries no identifier (slf4j)."
+
+# A dependency accepted even though its license is not above: `dependency` is group:artifact.
+# [[exception]]
+# dependency = "com.example:library"
+# why = "Paid commercial license; 2026 contract."

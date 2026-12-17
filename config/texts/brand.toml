@@ -1,0 +1,5 @@
+# What the app says about itself. It belongs to each project: yours goes in config/texts/project/brand.toml (the
+# project setup writes it with --tagline). The app's name does not go here: it is in identity.properties.
+
+# The tagline on the sign-in screen.
+tagline = { en = "Everything for your project, in one place.", es = "Todo lo de tu proyecto, en un solo lugar." }

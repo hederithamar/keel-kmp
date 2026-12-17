@@ -1,0 +1,7 @@
+# Single-use codes (for access to the app and for a role): what the person is told when redeeming one.
+length = { en = "The code has {length} letters and numbers.", es = "El código tiene {length} letras y números." }
+notFound = { en = "We couldn't find that code. Check that you typed it correctly.", es = "No encontramos ese código. Revisa que esté bien escrito." }
+notForAccess = { en = "That code is not for getting into the app.", es = "Ese código no es de acceso a la app." }
+used = { en = "That code has already been used. Ask for a new one.", es = "Ese código ya se usó. Pide uno nuevo." }
+expired = { en = "That code has expired. Ask for a new one.", es = "Ese código ya venció. Pide uno nuevo." }
+failedStatus = { en = "We couldn't use the code ({status}).", es = "No se pudo usar el código ({status})." }

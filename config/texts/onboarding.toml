@@ -1,0 +1,16 @@
+# The walkthrough and what's new (core/onboarding).
+tourNext = { en = "Next  →", es = "Siguiente  →" }
+skip = { en = "Skip", es = "Saltar" }
+new = { en = "New", es = "Nuevo" }
+newIn = { en = "New in {app}", es = "Nuevo en {app}" }
+seeIt = { en = "Take a look", es = "Verlo" }
+later = { en = "Later", es = "Después" }
+# The What's new groups: the last 7 days, and what has no date.
+thisWeek = { en = "This week", es = "Esta semana" }
+earlier = { en = "Earlier", es = "Antes" }
+# The short date of a new item: "NOV 27" ("27 NOV" in Spanish).
+shortDate = { en = "{month} {day}", es = "{day} {month}" }
+
+[moreNews]
+en = { one = "1 more update · See everything new ›", other = "{count} more updates · See everything new ›" }
+es = { one = "Hay 1 novedad más · Ver todo lo nuevo ›", other = "Hay {count} novedades más · Ver todo lo nuevo ›" }

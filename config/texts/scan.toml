@@ -1,0 +1,6 @@
+# The QR code reader (core/scan).
+title = { en = "Scan the QR code", es = "Escanear el QR" }
+hint = { en = "Point at the QR code", es = "Apunta al código QR" }
+note = { en = "You'll get in as soon as it's read.", es = "Entras en cuanto lo lea." }
+cameraDenied = { en = "To scan, allow {app} to use the camera in Settings. You can also type the code.", es = "Para escanear, permite que {app} use la cámara en Ajustes. También puedes escribir el código." }
+cameraUnavailable = { en = "We couldn't open the camera. Type the code instead.", es = "No pudimos abrir la cámara. Escribe el código." }

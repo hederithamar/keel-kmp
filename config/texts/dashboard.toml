@@ -1,0 +1,13 @@
+# The screens the server builds and the home (core/dashboard).
+linkFailed = { en = "Couldn't open the link", es = "No se pudo abrir el enlace" }
+sectionNotInApp = { en = "This section isn't in the app yet", es = "Esta sección todavía no está en la app" }
+notInAppYet = { en = "This isn't in the app yet. Coming soon.", es = "Esto todavía no está en la app. Pronto." }
+filterEmpty = { en = "We couldn't find “{query}”. Try another word or use Search.", es = "No encontramos «{query}». Prueba con otra palabra o usa Buscar." }
+viewOriginal = { en = "View original ›", es = "Ver original ›" }
+loadFailed = { en = "We couldn't load this section. Check your connection and try again.", es = "No pudimos cargar esta sección. Revisa tu conexión e intenta de nuevo." }
+# The home search while the server does not send its own.
+searchHint = { en = "What would you like today?", es = "¿Qué quieres hoy?" }
+# What the screen reader offers on the cover when there is more than one.
+nextHero = { en = "See the next one", es = "Ver la siguiente" }
+# On the splash, while it reads which sections are turned on.
+initializer = { en = "Sections", es = "Secciones" }

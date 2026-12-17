@@ -1,0 +1,132 @@
+# What a project setup does (tools/new_project.py). The script has none of this written in it: it reads this file.
+# If your project is in turn the base for others, this is where you change what its setup asks, moves and leaves.
+#
+# The setup, in order: copies the base with its history → leaves it as the `base` remote (pull only) → writes the
+# [[field]] entries and what is [fixed] into identity.properties → writes the [[text]] entries → applies [[move]] and
+# [[template]] → runs `generate` → saves everything in one commit.
+
+identity = "identity.properties"
+
+# (Loose keys go up here: in TOML, whatever follows a table belongs to that table.)
+
+# --- What gets regenerated, in order -----------------------------------------
+generate = [
+    ["tools/texts.py"],
+    ["tools/migrations.py", "born"],
+    ["tools/brand.py"],
+    ["tools/combinations.py", "--check"],
+]
+
+# --- What comes next, said at the end ----------------------------------------
+next_steps = [
+    "Review identity.properties (what you did not pass has the sample value) and write in README.md what your project is (the base's README is now BASE.md).",
+    "Draw your logo in config/brand.toml and run: python3 -I tools/brand.py  (while you keep the factory one, it reminds you)",
+    "With your colors the catalog samples already look different: record their snapshots again and review them (KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests \"*CatalogSnapshotTest*\").",
+    "Adjust the roles in config/roles.toml and run: python3 -I tools/roles.py && python3 -I tools/rules.py",
+    "Connect your server: copy local.properties.example to local.properties and fill in the Firebase keys.",
+    "Create your repository and set it as origin: git remote add origin <url>",
+    "Check that everything passes: tools/verify.sh",
+]
+
+# --- What is asked -----------------------------------------------------------
+# option    the name of the option (`--name`)
+# key       which key of identity.properties it goes to
+# help      what `--help` says
+# required  without it there is no setup (the others keep the sample value)
+# form      `id`, `color` or `hours`: checked before anything is created
+
+[[field]]
+option = "name"
+key = "app.name"
+help = "what the app is called"
+required = true
+
+[[field]]
+option = "id"
+key = "app.id"
+help = "its unique id, like com.mycompany.myapp (it cannot change after publishing)"
+required = true
+form = "id"
+
+[[field]]
+option = "color"
+key = "brand.color"
+help = "the brand color, like #1E2128"
+form = "color"
+
+[[field]]
+option = "accent"
+key = "brand.accent"
+help = "what stands out on that color, like #8AB4FF"
+form = "color"
+
+[[field]]
+option = "site"
+key = "app.site"
+help = "the app's public site"
+
+[[field]]
+option = "email"
+key = "app.contactEmail"
+help = "where someone who needs help writes to"
+
+[[field]]
+option = "owner"
+key = "app.owner"
+help = "who is responsible for the data"
+
+[[field]]
+option = "address"
+key = "app.ownerAddress"
+help = "the address of whoever is responsible"
+
+[[field]]
+option = "utc"
+key = "app.utcOffsetHours"
+help = "the app's time zone, in hours from UTC (-6)"
+form = "hours"
+
+# --- What the setup writes on its own ----------------------------------------
+# A new project starts its own version count, whatever version the base is at.
+[fixed]
+"app.version" = "0.1.0"
+
+# --- Texts the project is born with ------------------------------------------
+# They go with the project's texts (not in identity.properties) so they get translated. They start out the same in
+# every language.
+[[text]]
+option = "tagline"
+help = "the tagline on the sign-in screen (translate it afterwards in config/texts/project/brand.toml)"
+file = "config/texts/project/brand.toml"
+key = "tagline"
+comment = "The tagline on the sign-in screen. It started out the same in both languages: translate it."
+languages = ["en", "es"]
+
+# --- The optional modules ----------------------------------------------------
+# `--extras purchases,revenuecat` turns them on in project.properties and connects them to the app. What each one
+# needs, which ones do not go together and the note the setup shows: config/combinations.toml.
+[optional_modules]
+option = "extras"
+help = "the optional modules it uses, separated by commas (the ones there are: extras/README.md)"
+
+# --- Files of the base that move in the project ------------------------------
+[[move]]
+from = "README.md"
+to = "BASE.md"
+why = "The README belongs to the project; the base's stays at hand and tools/update_base.sh keeps it up to date."
+
+[[move]]
+from = "LICENSE"
+to = "LICENSE-BASE"
+why = "The base's license (Apache-2.0) is kept, but it is not the project's: its LICENSE is set by whoever creates it."
+
+# --- Files born from a template ----------------------------------------------
+# In the template, {{option}} is what was passed in that option ({{name}}, {{id}}, {{extras}}…); {{modules}}, the
+# optional modules as Gradle modules.
+[[template]]
+from = "tools/templates/README-project.md"
+to = "README.md"
+
+[[template]]
+from = "tools/templates/project.properties"
+to = "project.properties"

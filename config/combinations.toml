@@ -1,0 +1,60 @@
+# The optional modules (extras/): what each one needs, which ones do not go together and which sets are tested.
+#
+#     python3 -I tools/combinations.py --check   # this file is complete (and your project's optional modules fit together)
+#     python3 -I tools/combinations.py --test    # each set is configured; the ones marked `thorough` are also
+#                                                # connected to the app, compiled, and their tests run
+#
+# What is not in a [[combination]] is not tested together: if your project uses a set that is not listed, add it.
+
+# --- Each optional module ----------------------------------------------------
+# requires  the other optional modules it does not compile without
+# note      what you have to do after turning it on (a project setup shows it to you)
+
+[optional.database]
+note = "Your tables go in a .sq next to CachedItem.sq; every schema change comes with its migration (extras/database/README.md)."
+
+[optional.drawing]
+note = "The canvas goes in your screen with SketchCanvas (extras/drawing/README.md)."
+
+[optional.purchases]
+note = "Fill in config/plans.toml and run python3 -I tools/plans.py. Without a provider, use FakePurchases."
+
+[optional.revenuecat]
+requires = ["purchases"]
+note = "Put the keys in local.properties and the secrets on the server: the 8 steps in extras/revenuecat/README.md."
+
+# --- The ones that do not go together ----------------------------------------
+# Pairs that cannot be in the same project, with the reason. None today. The day there are two payment providers:
+#   [[incompatible]]
+#   extras = ["revenuecat", "stripe"]
+#   why = "Both contribute `Purchases` to the graph."
+
+# --- The sets that are tested ------------------------------------------------
+# thorough = true: besides being configured, they are connected to the app (`app.modules`), the graph is compiled and
+# their tests run.
+
+[[combination]]
+name = "none"
+extras = []
+
+[[combination]]
+name = "drawing"
+extras = ["drawing"]
+
+[[combination]]
+name = "data"
+extras = ["database"]
+
+[[combination]]
+name = "payments-no-provider"
+extras = ["purchases"]
+
+[[combination]]
+name = "payments"
+extras = ["purchases", "revenuecat"]
+thorough = true
+
+[[combination]]
+name = "all"
+extras = ["database", "drawing", "purchases", "revenuecat"]
+thorough = true
