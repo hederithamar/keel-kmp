@@ -34,13 +34,17 @@ private const val SHARE_RATIO = 0.8f
 
 /**
  * Something to share in a carousel (`article_carousel` with `layout` `"share"`, "To share" on home): its first
- * image in vertical, just as it is shared ([CardArt]), and below the small label ("Idea of the day · 3") and the title
+ * image in vertical, just as it is shared ([art]; by default, [CardArt]), and below the small label ("Idea of the day · 3") and the title
  * (the topic).
  */
 @Composable
-fun KeelShareCard(model: ArticleCardModel, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun KeelShareCard(
+    model: ArticleCardModel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    art: @Composable (Modifier) -> Unit = { CardArt(model.quote.orEmpty(), model.art ?: CardArtModel(), shareDesign(model), it) },
+) {
     val colors = KeelTheme.colors
-    val design = Designs.firstOrNull { it.id == model.design } ?: Designs.first()
     val press = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(12.dp)
     Column(
@@ -48,12 +52,7 @@ fun KeelShareCard(model: ArticleCardModel, onClick: () -> Unit, modifier: Modifi
             .clickable(interactionSource = press, indication = LocalIndication.current, enabled = model.action != null, role = Role.Button, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        CardArt(
-            text = model.quote.orEmpty(),
-            art = model.art ?: CardArtModel(),
-            design = design,
-            modifier = Modifier.fillMaxWidth().aspectRatio(SHARE_RATIO).clip(shape).border(1.dp, colors.border.color, shape),
-        )
+        art(Modifier.fillMaxWidth().aspectRatio(SHARE_RATIO).clip(shape).border(1.dp, colors.border.color, shape))
         model.category?.let {
             // Small: "Idea of the day · 3" fits in the image's width.
             Text(
@@ -68,7 +67,13 @@ fun KeelShareCard(model: ArticleCardModel, onClick: () -> Unit, modifier: Modifi
     }
 }
 
-/** The first image of something to share, drawn with [design]: the phrase alone, with its footer and signature below. */
+/** The design something to share is drawn with: its own ([ArticleCardModel.design]) or the first one. */
+fun shareDesign(model: ArticleCardModel): Design = Designs.firstOrNull { it.id == model.design } ?: Designs.first()
+
+/**
+ * The first image of something to share, drawn with [design]: the phrase alone, with its footer and signature below.
+ * A project with other kinds of image passes its own to [KeelShareCard] as `art`.
+ */
 @Composable
 fun CardArt(text: String, art: CardArtModel, design: Design, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {

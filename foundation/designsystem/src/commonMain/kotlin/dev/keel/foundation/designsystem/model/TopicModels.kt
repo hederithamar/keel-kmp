@@ -153,6 +153,11 @@ data class TileModel(
     val action: String? = null,
     /** In `apps`: the tile's color (a vertical's identity); without it, [tone]'s. */
     val background: ColorValue? = null,
+    /**
+     * In `circles` and `apps`: a group's badge by its id ([dev.keel.foundation.designsystem.component.GroupBadges]). If
+     * the app has it, it goes instead of [imageUrl] and [icon] (which stay for versions that don't).
+     */
+    val badge: String? = null,
 )
 
 /**

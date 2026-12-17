@@ -79,6 +79,10 @@ sections their own:
    dresses the base's pieces that use it.
 3. In tests, `ColorFamilies.reset()` after each one.
 
+Group badges work the same way: a `GroupBadge` (`has`, `Badge`, optionally a smaller `Mark`) installed with
+`GroupBadges.install(...)` from an initializer; a tile whose `badge` it has shows it in `circles` and `apps` instead of
+its logo or icon. In tests, `GroupBadges.install(null)` after each one.
+
 ## An optional module (`extras/`)
 
 1. Folder `extras/<name>/` with `build.gradle.kts` (plugin `keel.kmp.library` or `keel.kmp.compose`) and package

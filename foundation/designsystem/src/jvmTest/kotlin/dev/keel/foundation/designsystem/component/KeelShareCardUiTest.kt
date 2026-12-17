@@ -57,4 +57,18 @@ class KeelShareCardUiTest {
         }
         onNodeWithText("Lo bueno toma su tiempo.").assertIsDisplayed()
     }
+
+    @Test
+    fun aProjectCanDrawItsOwnArt() = runComposeUiTest {
+        setContent {
+            KeelTheme {
+                KeelShareCard(
+                    ArticleCardModel(id = "f", title = "Paciencia", category = "Frase", quote = "Lo bueno toma su tiempo."),
+                    onClick = {},
+                ) { androidx.compose.material3.Text("Mi imagen", it) }
+            }
+        }
+        onNodeWithText("Mi imagen").assertIsDisplayed()
+        onNodeWithText("Paciencia").assertIsDisplayed()
+    }
 }

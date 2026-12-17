@@ -365,7 +365,10 @@ fun KeelTileCircles(tiles: List<TileModel>, onAction: (String) -> Unit, modifier
                         .border(if (tile.selected) 3.dp else 1.dp, if (tile.selected) colors.brandAccent.color else colors.border.color, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (tile.imageUrl != null) {
+                    val badge = GroupBadges.of(tile.badge)
+                    if (badge != null) {
+                        badge.Badge(tile.badge!!, Modifier.matchParentSize())
+                    } else if (tile.imageUrl != null) {
                         AsyncImage(
                             model = tile.imageUrl,
                             contentDescription = null,
@@ -426,7 +429,13 @@ fun KeelTileApps(tiles: List<TileModel>, onAction: (String) -> Unit, modifier: M
                     ) {
                         Box {
                             Box(Modifier.unavailable(lock)) {
-                                KeelAppIcon(tile.icon, background = tile.background?.color, size = AppsIconBox)
+                                val badge = GroupBadges.of(tile.badge)
+                                if (badge != null) {
+                                    // A group: its badge, the size of the box.
+                                    badge.Badge(tile.badge!!, Modifier.size(AppsIconBox))
+                                } else {
+                                    KeelAppIcon(tile.icon, background = tile.background?.color, size = AppsIconBox)
+                                }
                             }
                             if (lock != null) KeelLockBadge(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp))
                         }
