@@ -9,7 +9,12 @@ import org.gradle.api.Project
  */
 internal object Platforms {
     fun android(project: Project) = project.flag("keel.target.android", default = true)
-    fun ios(project: Project) = project.flag("keel.target.ios", default = true)
+    /**
+     * iOS only on a Mac: elsewhere (the CI on Linux) it cannot be compiled, so it is not even declared, whatever
+     * `keel.target.ios` says. `-Pkeel.target.ios=false` turns it off on a Mac too.
+     */
+    fun ios(project: Project) = project.flag("keel.target.ios", default = true) &&
+        project.providers.systemProperty("os.name").orNull.orEmpty().startsWith("Mac")
     fun desktop(project: Project) = project.flag("keel.target.desktop", default = false)
     /**
      * Web (`wasmJs`) only in the modules of [WEB_MODULES]: turning it on everywhere would require a

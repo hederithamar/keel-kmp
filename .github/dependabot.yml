@@ -1,11 +1,11 @@
-# Dependency updates, once a week and grouped so there is one PR per kind, not one per library. Each PR goes through
-# Verify like any other change. The weekly vulnerability check is .github/workflows/audit.yml.
+# Dependency updates, once a month and grouped so there is one PR per kind, not one per library. Each PR goes through
+# Verify like any other change. The monthly vulnerability check is .github/workflows/audit.yml.
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       # Kotlin, the Compose compiler and KSP move together: one alone does not compile.
       kotlin:
@@ -18,7 +18,7 @@ updates:
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/setup"]
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       actions:
         patterns: ["*"]
@@ -27,7 +27,7 @@ updates:
   - package-ecosystem: pip
     directory: /backend/firebase/functions
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       functions:
         patterns: ["*"]

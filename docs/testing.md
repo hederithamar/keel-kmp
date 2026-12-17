@@ -1,8 +1,10 @@
 # Testing: what exists, how to run it and when something is done
 
 A single command runs everything the base requires before a commit: `tools/verify.sh` (JDK 21, `ANDROID_HOME` and,
-for the rules, the Firebase CLI). CI (`.github/workflows/verify.yml`) runs that same command on every push and every
-PR (it skips it when only documentation changed); if this table and the script disagree, the script wins.
+for the rules, the Firebase CLI). CI (`.github/workflows/verify.yml`) runs that same command on Linux on every push
+and every PR (it skips it when only documentation changed); there it skips iOS and does not compare the catalog
+snapshots (they are recorded on a Mac), and says so. **Before pushing or tagging, run it on a Mac.** If this table and
+the script disagree, the script wins.
 
 ## Matrix
 
@@ -29,13 +31,14 @@ PR (it skips it when only documentation changed); if this table and the script d
 
 ## What runs outside `verify.sh`
 
-Three things take too long to run before every commit. GitHub runs them when asked:
+Three things take too long to run before every commit. They are run on the Mac before tagging a version; GitHub
+only runs them by hand from Actions (a macOS machine is expensive and an emulator there is fragile):
 
-| What | Workflow | When |
+| What | On the Mac | Workflow, by hand |
 | --- | --- | --- |
-| End-to-end flows on an Android emulator | `e2e.yml` | A PR with the `e2e` label, or by hand from Actions |
-| Shared tests on iOS and the app built by Xcode without signing | `weekly.yml` | Every Monday, a PR with the `ios` label, or by hand |
-| Creating a project from the base and updating it (`test_setup.py --thorough`) | `weekly.yml` | Every Monday or by hand; only in the base |
+| End-to-end flows on an Android emulator | `tools/e2e.sh` | `e2e.yml` |
+| Shared tests on iOS and the app built by Xcode without signing | `./gradlew iosSimulatorArm64Test` and `tools/ios.sh build` | `weekly.yml` |
+| Creating a project from the base and updating it | `python3 -I tools/test_setup.py --thorough` | `weekly.yml` (only in the base) |
 
 **End-to-end flows.** Each file in `.maestro/` is a flow: what a person does from start to finish. It starts with a
 header that says which flow it is and what it intends (`# Flow: …`, `# Intent: …`); `tools/flows.py --check` fails

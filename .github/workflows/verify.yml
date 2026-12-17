@@ -1,6 +1,8 @@
-# The same thing that is run by hand before every commit (tools/verify.sh), on every PR and every push to main:
-# what is generated up to date, the project setup, the server rules in the emulator, detekt, the tests, the smoke test
-# and the three platforms compiling. The shared tests on iOS and the app built by Xcode are in weekly.yml.
+# The same thing that is run by hand before every commit (tools/verify.sh), on every PR and every push to main, on
+# Linux: what is generated up to date, the project setup, the server rules in the emulator, detekt, the tests, the
+# smoke test, and Android and desktop compiling. A macOS machine costs much more and its runs are long, so iOS (and
+# comparing the catalog snapshots, recorded on a Mac) is not done here: before pushing or tagging, run tools/verify.sh
+# on a Mac; for a version, also `python3 -I tools/test_setup.py --thorough` and tools/e2e.sh.
 # In a project born from Keel it works the same: it names nothing from the base.
 #
 # Third-party actions are pinned by commit, with the version in a comment: Dependabot raises both together.
@@ -20,8 +22,8 @@ permissions:
   contents: read
 
 jobs:
-  # Decides whether the heavy jobs are worth running: a change that only touches documentation does not need a
-  # macOS machine. It is a job and not `paths-ignore` so that `merge-gate` always reports.
+  # Decides whether the heavy jobs are worth running: a change that only touches documentation does not need to
+  # build anything. It is a job and not `paths-ignore` so that `merge-gate` always reports.
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -47,14 +49,14 @@ jobs:
   verify:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    # macOS because it compiles iOS and draws the icons; Android and desktop are built there too.
-    runs-on: macos-15
-    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # The build number comes from counting the commits.
           fetch-depth: 0
+      # The Firebase CLI, for the rules tests in the emulator.
       - uses: ./.github/actions/setup
         with:
           firebase: "true"

@@ -24,12 +24,16 @@ import kotlin.test.fail
  * If the change is on purpose, record again and review the images before saving them in git:
  * `KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"`.
  * What does not match is left in `build/snapshot-diffs/` to compare by eye.
+ *
+ * The snapshots are recorded on a Mac, and text is drawn a little differently on another system: there (the CI on
+ * Linux) every sample is still drawn, so one that breaks fails, but it is not compared. `tools/verify.sh` on a Mac does.
  */
 @OptIn(ExperimentalTestApi::class)
 class CatalogSnapshotTest {
     private val snapshots = File("src/jvmTest/snapshots")
     private val different = File("build/snapshot-diffs")
     private val recording = System.getenv("KEEL_SNAPSHOTS_RECORD") == "1"
+    private val comparing = System.getProperty("os.name").orEmpty().startsWith("Mac")
 
     @Test
     fun idsAreUniqueAndFileSafe() {
@@ -47,6 +51,7 @@ class CatalogSnapshotTest {
             when {
                 recording -> { snapshots.mkdirs(); ImageIO.write(image, "png", file) }
                 !file.exists() -> problems += "$name: has no saved snapshot (record it with KEEL_SNAPSHOTS_RECORD=1)"
+                !comparing -> Unit
                 else -> differenceFrom(ImageIO.read(file), image)?.let { why ->
                     different.mkdirs()
                     ImageIO.write(image, "png", File(different, name))

@@ -1,4 +1,4 @@
-# Once a week: looks for known vulnerabilities in what the app and the server depend on.
+# Once a month (and by hand): looks for known vulnerabilities in what the app and the server depend on.
 #  - Sends GitHub the full list of Gradle dependencies (also the ones that arrive through another), so that its alerts
 #    cover them. The alerts are read in the repository's Security tab; turn on "Dependabot alerts" in Settings.
 #  - Checks the Cloud Functions' libraries against the public advisories and fails if one has a known vulnerability.
@@ -6,7 +6,7 @@ name: Audit
 
 on:
   schedule:
-    - cron: "0 9 * * 1"
+    - cron: "0 9 1 * *"
   workflow_dispatch:
 
 permissions:

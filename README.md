@@ -353,6 +353,11 @@ It runs everything the base demands: the role catalog, the rules and the logo up
 rules, on the Firebase emulator), the code limits (detekt), every test of the app and of the optional modules, and
 the Android, iOS and desktop builds: the app and, on top of that, each module on its own.
 
+GitHub runs it on Linux on every push and PR (`verify.yml`), without iOS and without comparing the catalog snapshots:
+a macOS machine costs much more. So, **before pushing or tagging, run `tools/verify.sh` on a Mac**; for a version,
+also `python3 -I tools/test_setup.py --thorough` and the end-to-end flows (`tools/e2e.sh`). The other workflows
+(iOS, end-to-end, creating a project) only run by hand from Actions.
+
 ## More documentation
 
 | | |
@@ -376,8 +381,8 @@ the Android, iOS and desktop builds: the app and, on top of that, each module on
   (screens, configuration, branch directory) and a guard for deploying per environment.
 - **iOS, next**: testing it on a real iPhone with signing, and with Firebase (push notifications, App Check).
 - **General features**: notices, search.
-- **Continuous integration, next**: `verify.yml` passes on GitHub on every push; the workflows added after it
-  (weekly iOS tests, end-to-end flows by label, the version chain, the weekly audit) have not run there yet.
+- **Continuous integration, next**: `verify.yml` on Linux has not run on GitHub yet (it passed there on macOS);
+  neither have the version chain and the monthly audit.
 - **End-to-end tests on iOS** (the flows in `.maestro/` run on Android) and the first tagged version.
 
 ## License

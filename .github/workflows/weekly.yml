@@ -1,14 +1,11 @@
-# What tools/verify.sh does not do because it takes long. A macOS machine is expensive, so none of this runs on every
-# push: once a week, by hand from Actions, or (the iOS job) on a PR that carries the `ios` label.
+# What tools/verify.sh on Linux does not do. Only by hand from Actions: a macOS machine is expensive and its runs are
+# long. They are run on the Mac before tagging instead: tools/verify.sh (iOS included) and
+# `python3 -I tools/test_setup.py --thorough`.
 #  - ios: the shared tests running on iOS (not only on the JVM) and the real app built by Xcode, without signing.
 #  - new-project: only in the base. Creates a project from it and updates it, compiling, as someone who starts one would.
 name: Weekly
 
 on:
-  schedule:
-    - cron: "0 10 * * 1"
-  pull_request:
-    types: [labeled, synchronize, reopened]
   workflow_dispatch:
 
 concurrency:
@@ -20,7 +17,6 @@ permissions:
 
 jobs:
   ios:
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios')
     runs-on: macos-15
     timeout-minutes: 90
     steps:
@@ -45,7 +41,6 @@ jobs:
   # A project born from Keel has project.toml: there this job does nothing. It is the base that has to prove that a
   # project can still be created from it.
   new-project:
-    if: github.event_name != 'pull_request'
     runs-on: macos-15
     timeout-minutes: 90
     steps:

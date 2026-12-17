@@ -49,7 +49,7 @@ jobs:
   # The test build, attached to the release so whoever tests it downloads it from there.
   test-build:
     needs: release
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: write

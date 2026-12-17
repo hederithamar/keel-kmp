@@ -64,9 +64,11 @@ The first version: what the base brings.
 
 - Kotlin 2.5, Compose Multiplatform 1.13, AGP 9.5, Gradle 9.9; Android compiles against 37.1.
 - detekt with two Keel rules, allowed licenses (`config/licenses.toml`), tested combinations of optional modules.
-- GitHub Actions: the verification on every push (`merge-gate` is the check to require), iOS and project creation
-  every week, end-to-end flows on an Android emulator (`.maestro/`, with the `e2e` label), Dependabot, a weekly
-  vulnerability check and a version chain (Actions › New version → the GitHub release with the test build).
+- GitHub Actions on Linux only: the verification on every push (`merge-gate` is the check to require; without iOS,
+  which needs a Mac), monthly Dependabot and vulnerability check, and a version chain (Actions › New version → the
+  GitHub release with the test build). iOS, project creation and the end-to-end flows (`.maestro/`) only by hand
+  from Actions: before pushing or tagging, `tools/verify.sh` runs on a Mac; for a version, also
+  `test_setup.py --thorough` and `tools/e2e.sh`. Off a Mac, iOS targets are not declared.
 
 **Documentation**: the README, recipes, testing, troubleshooting, one page per component, the decisions, `AGENTS.md`
 and a guided walkthrough for a new project. License Apache-2.0.

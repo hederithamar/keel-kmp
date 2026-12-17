@@ -7,7 +7,8 @@ The bare minimum, in case this is all you read:
 
 - Everything in English: commented code, documentation and commits. The app's texts come from `config/texts`, in
   English and Spanish.
-- Before calling something done: `tools/verify.sh` until "All passed.", and anything that shows on screen, seen on a
+- Before calling something done: `tools/verify.sh` until "All passed." (on a Mac: elsewhere it skips iOS; GitHub only
+  runs it on Linux), and anything that shows on screen, seen on a
   device or stated as not seen ([Testing](docs/testing.md)).
 - `feature:*:impl` never depends on another `impl`. Nothing about a specific line of business goes into `foundation/`,
   `apps/shell` or the base's features.

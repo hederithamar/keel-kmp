@@ -2,8 +2,12 @@
 # What must pass before every commit to the base: role catalog and rules up to date, code limits, all the
 # tests (app, server and optional modules) and the three platforms compiling. Usage: tools/verify.sh  (needs JDK 21 and ANDROID_HOME;
 # the rules tests also need the Firebase CLI).
+# On a Mac it does everything; elsewhere (the CI on Linux) it skips iOS and says so: before pushing or tagging, run it
+# on a Mac.
 set -e
 cd "$(dirname "$0")/.."
+mac=false
+[ "$(uname)" = "Darwin" ] && mac=true
 
 echo "1/5 Roles, rules, brand and the project setup"
 python3 -I tools/roles.py --check
@@ -41,10 +45,18 @@ echo "5/5 Android, iOS and desktop"
 extras=""
 for dir in extras/*/; do [ -f "${dir}build.gradle.kts" ] && extras="$extras :extras:$(basename "$dir"):assemble"; done
 # shellcheck disable=SC2086
-./gradlew -Pkeel.extras=all :apps:app-android:assembleDebug :apps:app-shared:compileKotlinIosSimulatorArm64 :apps:app-desktop:compileKotlin $extras -q
+ios=""
+$mac && ios=":apps:app-shared:compileKotlinIosSimulatorArm64"
+# shellcheck disable=SC2086
+./gradlew -Pkeel.extras=all :apps:app-android:assembleDebug $ios :apps:app-desktop:compileKotlin $extras -q
 # And every module on Android and iOS, whether the base's app uses it or not: one that nobody connects yet (a foundation
 # waiting for its feature) also has to compile, or it fails the day a project uses it.
-./gradlew -Pkeel.extras=all compileAndroidMain compileKotlinIosSimulatorArm64 -q
+if $mac; then
+  ./gradlew -Pkeel.extras=all compileAndroidMain compileKotlinIosSimulatorArm64 -q
+else
+  ./gradlew -Pkeel.extras=all compileAndroidMain -q
+  echo "   NOT TESTED: iOS (it needs macOS; run tools/verify.sh on a Mac before pushing or tagging)"
+fi
 # The local database on web too (the only optional module that has it).
 ./gradlew -Pkeel.extras=all -Pkeel.target.web=true :extras:database:compileKotlinWasmJs -q
 # The sets of optional modules in config/combinations.toml: all of them are configured; the `thorough` ones, connected to the app.
@@ -52,4 +64,4 @@ python3 -I tools/combinations.py --test
 # No dependency of the app carries a license outside config/licenses.toml.
 python3 -I tools/licenses.py --check
 
-echo "All passed."
+if $mac; then echo "All passed."; else echo "All passed, except iOS (it needs macOS)."; fi
