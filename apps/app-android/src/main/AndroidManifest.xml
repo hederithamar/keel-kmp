@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Notices and reminders (local and push). Android 13+ asks for it when they are turned on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- So reminders sound at their exact time (Android 12+: "Alarms & reminders", granted by the
+         person in settings). Alarms are set again when the phone restarts (core:notifications › LocalAlarms). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Listen to audio with the screen off: the audio service with its controls in the notification. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Google's QR scanner (play-services-code-scanner) brings its screen fixed in portrait, and that makes Play
+         require a portrait screen and leave out tablets, televisions and cars that only run in landscape. The app works in any orientation, so we do not require it. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
+    <!-- enableOnBackInvokedCallback: the Android 14+ back gesture peeks at the previous screen (predictive). -->
+    <!-- No cloud backup: the session is encrypted with a key of the phone (it cannot be opened on another) and the
+         person's data (profile, saved) already lives in their account. -->
+    <application
+        android:name=".KeelApplication"
+        android:allowBackup="false"
+        android:label="${appLabel}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:localeConfig="@xml/locales_config"
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/Theme.Keel">
+        <!-- The app is a single activity: the screen_view events are sent by the app with the name of each screen (TrackScreens). -->
+        <meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false" />
+        <!-- Push notices (FCM). With the app closed, Android shows them with this icon in the "notices" channel. -->
+        <service
+            android:name="dev.keel.core.notifications.KeelMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- The app's audio (core:audio): it keeps playing outside the app; Media3 puts the controls in the notification
+             and on the lock screen. exported: so headphones, the watch and the car control it. Who connects
+             is filtered by the service (KeelAudioService › onConnect): the system and the app, nobody else. -->
+        <service
+            android:name="dev.keel.core.audio.KeelAudioService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <!-- Local notices (reminders, unread notices): the alarm sounds and it is shown. -->
+        <!-- Tapping an app notification brings its link through here (core:notifications › NotificationOpenActivity).
+             Not exported: another app cannot open an internal screen by sending a link. -->
+        <activity
+            android:name="dev.keel.core.notifications.NotificationOpenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <receiver
+            android:name="dev.keel.core.notifications.LocalAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="dev.keel.core.notifications.LocalAlarmRestorer"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_keel" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="notices" />
+        <!-- Analytics without advertising id or ad personalization: only app usage. -->
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
+        <!-- Sharing an image made in the app: it lends the cache file only to the app that is chosen. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Keel.Starting"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- External links that open the app: {app id}://screen/{id} (apps/app-shared › ExternalLinks).
+                 With the app id, the test and production apps are not confused. A new link: another host here. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="screen" />
+            </intent-filter>
+        </activity>
+        <!-- "Continue with Apple": the site's auth/apple/ page returns here (core:auth › AppleSignIn.android.kt). -->
+        <activity
+            android:name="dev.keel.core.auth.AppleSignInReturnActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="auth" android:path="/apple" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

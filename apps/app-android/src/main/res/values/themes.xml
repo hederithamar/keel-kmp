@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Startup: the brand background and the logo, identical to the app's splash (core-splashscreen, all versions). -->
+    <style name="Theme.Keel.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/keel_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Keel</item>
+    </style>
+
+    <!-- Already in the app: the app's background (on returning from the background there is no flash of another color). -->
+    <style name="Theme.Keel" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/keel_background</item>
+        <!-- Transparent bars in the theme too: if something applies it again, Material's gray bar does not appear. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <!-- keel_brand, keel_splash and keel_splash_mark come from identity.properties (build.gradle.kts). -->
+    <color name="keel_background">#F5F5F6</color>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome layer of the icon (themed icons on Android 13+). Generated from config/brand.toml (python3 -I tools/brand.py): do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.62" android:scaleY="0.62" android:translateX="16.8" android:translateY="16.8">
+        <path android:pathData="M33 24H47A9 9 0 0 1 56 33V47A9 9 0 0 1 47 56H33A9 9 0 0 1 24 47V33A9 9 0 0 1 33 24Z" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+        <path android:pathData="M64 40A16 16 0 1 1 96 40A16 16 0 1 1 64 40Z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M73 64H87A9 9 0 0 1 96 73V87A9 9 0 0 1 87 96H73A9 9 0 0 1 64 87V73A9 9 0 0 1 73 64Z" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+        <path android:pathData="M33 64H47A9 9 0 0 1 56 73V87A9 9 0 0 1 47 96H33A9 9 0 0 1 24 87V73A9 9 0 0 1 33 64Z" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+</vector>

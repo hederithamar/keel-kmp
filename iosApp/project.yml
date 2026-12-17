@@ -1,0 +1,117 @@
+# The Xcode project is generated with XcodeGen (so there are no conflicts in .pbxproj): `tools/ios.sh` builds it.
+# The app's name, id and version are not written here: they come from identity.properties and gradle.properties
+# (Identity.xcconfig, which `./gradlew syncIosVersion` writes). The icon and the launch screen come from config/brand.toml.
+name: iosApp
+options:
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+# Firebase through Swift Package Manager. Kotlin does not call it directly: iOSApp.swift connects it (installFirebase,
+# installPush, installAppCheck). Without GoogleService-Info.plist in iosApp/App, it does not start and the app runs with
+# the fake backend.
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: "13.2.0"
+targets:
+  App:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        # The name iOS shows in its notices; without it the target's would show.
+        CFBundleName: $(APP_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # It only uses iOS's encryption (HTTPS, Keychain): exempt. This way TestFlight does not ask about it on every build.
+        ITSAppUsesNonExemptEncryption: false
+        # Launch screen in the brand color with the logo centered, the same size as the one on the app's splash: it
+        # shows from the first instant and the splash takes over without a jump.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchMark
+          UIImageRespectsSafeAreaInsets: false
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        # The app changes the status bar style (LightStatusBarIcons), not the SwiftUI controller.
+        UIViewControllerBasedStatusBarAppearance: false
+        CADisableMinimumFrameDurationOnPhone: true
+        # On iPad, App Store Connect asks for all four orientations.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Analytics with no ad personalization (AdSupport is not linked either). Same as on Android.
+        GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS: false
+        # remote-notification: the silent push that announces new content. audio: core:audio with the screen off.
+        UIBackgroundModes: [remote-notification, audio]
+        # The app's own links (its id as the scheme): iOSApp.swift › onOpenURL › ExternalLinks.
+        CFBundleURLTypes:
+          - CFBundleURLName: $(APP_BUNDLE_ID)
+            CFBundleURLSchemes:
+              - $(APP_BUNDLE_ID)
+        # core:scan reads QR codes with the camera. If your app does not scan, remove the module and this text.
+        # The text, in each language, comes from config/texts/system.toml (App/<language>.lproj/InfoPlist.strings).
+        NSCameraUsageDescription: To scan a QR code. The image is not saved or sent anywhere.
+        CFBundleDevelopmentRegion: en
+    # "Continue with Apple", push notifications and App Check. XcodeGen generates the file.
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
+        # Xcode changes them to "production" when exporting for the App Store.
+        aps-environment: development
+        com.apple.developer.devicecheck.appattest-environment: development
+    configFiles:
+      Debug: Identity.xcconfig
+      Release: Identity.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        # The Apple Developer team goes in iosApp/Local.xcconfig (DEVELOPMENT_TEAM = …), which does not enter the repository.
+        CODE_SIGN_STYLE: Automatic
+        DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../apps/app-shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework KeelApp"
+    dependencies:
+      - package: Firebase
+        product: FirebaseAnalytics
+      - package: Firebase
+        product: FirebaseCrashlytics
+      - package: Firebase
+        product: FirebaseMessaging
+      - package: Firebase
+        product: FirebaseAppCheck
+    preBuildScripts:
+      - name: Build the Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :apps:app-shared:embedAndSignAppleFrameworkForXcode
+    postBuildScripts:
+      # Uploads the symbols (dSYM) to Crashlytics. Only in Release and with GoogleService-Info.plist.
+      - name: Crashlytics (symbols)
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+          - $(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
+        script: |
+          if [ "$CONFIGURATION" != "Release" ]; then exit 0; fi
+          if [ ! -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist" ]; then
+            echo "warning: no GoogleService-Info.plist: symbols are not uploaded to Crashlytics"; exit 0
+          fi
+          "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"

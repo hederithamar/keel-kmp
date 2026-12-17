@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug only: the automated tests talk to the local Firebase emulator over HTTP (10.0.2.2), unencrypted.
+         The store version does not carry it. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

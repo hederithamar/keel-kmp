@@ -1,0 +1,2 @@
+/* Generated from config/texts (python3 -I tools/texts.py): do not edit by hand. */
+"NSCameraUsageDescription" = "To scan a QR code. The image is not saved or sent anywhere.";
