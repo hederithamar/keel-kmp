@@ -1,15 +1,15 @@
 package dev.keel.feature.profile.impl.dashboard
 
-import dev.keel.core.common.AppVersion
-import dev.keel.core.common.AppIdentity
-import dev.keel.core.common.Texts
-import dev.keel.core.dashboard.HubChrome
-import dev.keel.core.dashboard.ScreenLayoutParser
-import dev.keel.core.designsystem.component.KeelIcons
-import dev.keel.core.designsystem.model.OptionModel
-import dev.keel.core.onboarding.ProfileShortcut
-import dev.keel.core.sdui.home.OptionGroupSection
-import dev.keel.core.sdui.home.SlotSection
+import dev.keel.foundation.common.AppVersion
+import dev.keel.foundation.common.AppIdentity
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.dashboard.HubChrome
+import dev.keel.foundation.dashboard.ScreenLayoutParser
+import dev.keel.foundation.designsystem.component.KeelIcons
+import dev.keel.foundation.designsystem.model.OptionModel
+import dev.keel.foundation.onboarding.ProfileShortcut
+import dev.keel.foundation.sdui.home.OptionGroupSection
+import dev.keel.foundation.sdui.home.SlotSection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

@@ -2,8 +2,8 @@ package dev.keel.feature.profile.impl.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.keel.core.onboarding.tips.Tips
-import dev.keel.core.onboarding.tips.WhatsNewGroup
+import dev.keel.foundation.onboarding.tips.Tips
+import dev.keel.foundation.onboarding.tips.WhatsNewGroup
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject

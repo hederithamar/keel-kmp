@@ -1,10 +1,10 @@
 package dev.keel.feature.startup.impl.navigation
 
-import dev.keel.core.navigation.NavScreens
+import dev.keel.foundation.navigation.NavScreens
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.runtime.CompositionLocalProvider
-import dev.keel.core.designsystem.component.LocalSplashLeaving
+import dev.keel.foundation.designsystem.component.LocalSplashLeaving
 import dev.keel.feature.startup.api.StartupRoute
 import dev.keel.feature.startup.impl.ui.StartupScreen
 

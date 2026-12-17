@@ -5,6 +5,6 @@ plugins {
 kotlin {
     sourceSets.commonMain.dependencies {
         implementation(projects.feature.login.api)
-        implementation(projects.core.auth)
+        implementation(projects.foundation.auth)
     }
 }

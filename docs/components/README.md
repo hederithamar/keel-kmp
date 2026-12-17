@@ -2,7 +2,7 @@
 
 <!-- Generated (python3 -I tools/components.py): do not edit by hand. -->
 
-One page per file in `core/designsystem/.../component`, with the same name: what it says comes from the KDoc, the
+One page per file in `foundation/designsystem/.../component`, with the same name: what it says comes from the KDoc, the
 parameters from the signature, and the image from its sample in the catalog (`KeelCatalog`). `tools/verify.sh`
 fails if a page is not up to date with its code.
 
@@ -13,12 +13,12 @@ fails if a page is not up to date with its code.
 - **A variant** (another button style, another card tone) is one more value in its model (`ButtonStyle`,
   `ColorFamily`), not a copied component.
 - **A new one** goes in `component/` with its KDoc, its sample in `KeelCatalog` and its snapshot
-  (`KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests "*CatalogSnapshotTest*"`); its page
+  (`KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"`); its page
   shows up here when you run `python3 -I tools/components.py`.
 - **Motion** respects `KeelTheme.motion` (full, reduced or off): use its `tween`/`gentle`, not
   loose durations.
 - In a project, a component of your own goes in your feature or in a module of yours; only what serves any app
-  goes into `core/designsystem`.
+  goes into `foundation/designsystem`.
 
 Why things are the way they are: [decisions](../decisions/README.md).
 

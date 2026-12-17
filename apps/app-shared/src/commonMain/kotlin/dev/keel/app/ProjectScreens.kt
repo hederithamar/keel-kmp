@@ -1,8 +1,8 @@
 package dev.keel.app
 
 import dev.keel.apps.shell.ScreenNames
-import dev.keel.core.navigation.NavScreens
-import dev.keel.core.navigation.Navigator
+import dev.keel.foundation.navigation.NavScreens
+import dev.keel.foundation.navigation.Navigator
 
 /*
  * The screens your project adds. The base does not touch this file again: what you put here does not conflict when pulling a

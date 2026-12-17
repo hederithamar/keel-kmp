@@ -53,14 +53,14 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         # Analytics with no ad personalization (AdSupport is not linked either). Same as on Android.
         GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS: false
-        # remote-notification: the silent push that announces new content. audio: core:audio with the screen off.
+        # remote-notification: the silent push that announces new content. audio: foundation:audio with the screen off.
         UIBackgroundModes: [remote-notification, audio]
         # The app's own links (its id as the scheme): iOSApp.swift › onOpenURL › ExternalLinks.
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes:
               - $(APP_BUNDLE_ID)
-        # core:scan reads QR codes with the camera. If your app does not scan, remove the module and this text.
+        # foundation:scan reads QR codes with the camera. If your app does not scan, remove the module and this text.
         # The text, in each language, comes from config/texts/system.toml (App/<language>.lproj/InfoPlist.strings).
         NSCameraUsageDescription: To scan a QR code. The image is not saved or sent anywhere.
         CFBundleDevelopmentRegion: en

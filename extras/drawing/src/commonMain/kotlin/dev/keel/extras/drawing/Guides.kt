@@ -1,6 +1,6 @@
 package dev.keel.extras.drawing
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.keel.core.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.KeelTheme
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable

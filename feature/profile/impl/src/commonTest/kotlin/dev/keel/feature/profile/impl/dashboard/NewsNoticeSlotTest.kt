@@ -1,9 +1,9 @@
 package dev.keel.feature.profile.impl.dashboard
 
-import dev.keel.core.common.Texts
-import dev.keel.core.model.ActionUri
-import dev.keel.core.onboarding.tips.News
-import dev.keel.core.onboarding.tips.NewsNotice
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.model.ActionUri
+import dev.keel.foundation.onboarding.tips.News
+import dev.keel.foundation.onboarding.tips.NewsNotice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

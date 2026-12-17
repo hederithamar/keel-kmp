@@ -1,16 +1,16 @@
 package dev.keel.feature.login.impl.presentation
 
-import dev.keel.core.common.Texts
-import dev.keel.core.domain.NoAnalytics
-import dev.keel.core.domain.AnalyticsTracker
-import dev.keel.core.domain.AnalyticsEvents
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.domain.NoAnalytics
+import dev.keel.foundation.domain.AnalyticsTracker
+import dev.keel.foundation.domain.AnalyticsEvents
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.keel.core.auth.AuthAppearance
-import dev.keel.core.auth.AuthAppearanceProvider
-import dev.keel.core.common.AppConfig
-import dev.keel.core.common.AppError
-import dev.keel.core.model.AppleCredential
+import dev.keel.foundation.auth.AuthAppearance
+import dev.keel.foundation.auth.AuthAppearanceProvider
+import dev.keel.foundation.common.AppConfig
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.model.AppleCredential
 import dev.keel.feature.login.impl.domain.LoginResult
 import dev.keel.feature.login.impl.domain.LoginUseCase
 import dev.zacsweers.metro.AppScope

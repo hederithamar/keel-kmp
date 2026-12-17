@@ -5,6 +5,6 @@ plugins {
 kotlin {
     sourceSets.commonMain.dependencies {
         implementation(projects.feature.startup.api)
-        implementation(projects.core.startup)
+        implementation(projects.foundation.startup)
     }
 }

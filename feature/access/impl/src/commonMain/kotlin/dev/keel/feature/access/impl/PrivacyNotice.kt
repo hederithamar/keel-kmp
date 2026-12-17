@@ -1,7 +1,7 @@
 package dev.keel.feature.access.impl
 
-import dev.keel.core.common.Texts
-import dev.keel.core.common.AppIdentity
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.common.AppIdentity
 
 /**
  * The privacy notice accepted on entry. Two versions:
@@ -25,10 +25,10 @@ object PrivacyNotice {
     fun accepted(accepted: String?): Boolean = accepted != null && accepted >= REQUIRED
 
     /** Contact to exercise rights (access, rectification, cancellation, objection). */
-    const val CONTACT = dev.keel.core.common.AppContact.EMAIL
+    const val CONTACT = dev.keel.foundation.common.AppContact.EMAIL
 
     /** The full policy, published on the app's site. */
-    const val URL = dev.keel.core.common.PrivacyPolicy.URL
+    const val URL = dev.keel.foundation.common.PrivacyPolicy.URL
 
     /** What is specific to the project that the person should know before accepting (e.g. "the app is in testing"). Empty: it does not show. */
     val notes: List<String> = emptyList()

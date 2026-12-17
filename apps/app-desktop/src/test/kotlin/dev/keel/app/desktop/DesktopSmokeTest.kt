@@ -13,8 +13,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import dev.keel.app.KeelApp
 import dev.keel.app.createAppGraph
-import dev.keel.core.common.AppLanguage
-import dev.keel.core.data.local.InMemorySecureStore
+import dev.keel.foundation.common.AppLanguage
+import dev.keel.foundation.data.local.InMemorySecureStore
 import kotlin.test.Test
 
 /**

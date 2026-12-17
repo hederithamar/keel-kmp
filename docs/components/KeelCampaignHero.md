@@ -1,8 +1,8 @@
 # KeelCampaignHero
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelCampaignHero.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelCampaignHero.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelCampaignHero.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelCampaignHero.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelCampaignHero.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelCampaignHero.kt)
 
 ## KeelCampaignHero
 
@@ -71,7 +71,7 @@ The hero figures (Profile): little glass boxes with the value and what it is.
 
 | Parameter | Type | Default |
 | --- | --- | --- |
-| `stats` | `List<dev.keel.core.designsystem.model.HeroStatModel>` | required |
+| `stats` | `List<dev.keel.foundation.designsystem.model.HeroStatModel>` | required |
 | `modifier` | `Modifier` | `Modifier` |
 
 ## heroGradient

@@ -1,6 +1,6 @@
 package dev.keel.app.android
 
-import dev.keel.core.notifications.AndroidNotifications
+import dev.keel.foundation.notifications.AndroidNotifications
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle

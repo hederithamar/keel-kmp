@@ -2,12 +2,12 @@ package dev.keel.feature.startup.impl.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.keel.core.domain.SessionRepository
-import dev.keel.core.startup.InitContext
-import dev.keel.core.startup.InitPhase
-import dev.keel.core.startup.PhaseReport
-import dev.keel.core.startup.StartupProgress
-import dev.keel.core.startup.StartupRunner
+import dev.keel.foundation.domain.SessionRepository
+import dev.keel.foundation.startup.InitContext
+import dev.keel.foundation.startup.InitPhase
+import dev.keel.foundation.startup.PhaseReport
+import dev.keel.foundation.startup.StartupProgress
+import dev.keel.foundation.startup.StartupRunner
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject

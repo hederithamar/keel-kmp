@@ -1,6 +1,6 @@
 package dev.keel.app
 
-import dev.keel.core.notifications.NotificationLinks
+import dev.keel.foundation.notifications.NotificationLinks
 
 /**
  * External links that open the app: `{app id}://screen/{id}` opens a content screen. Only the ones that

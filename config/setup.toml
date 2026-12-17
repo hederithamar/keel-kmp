@@ -21,7 +21,7 @@ generate = [
 next_steps = [
     "Review identity.properties (what you did not pass has the sample value) and write in README.md what your project is (the base's README is now BASE.md).",
     "Draw your logo in config/brand.toml and run: python3 -I tools/brand.py  (while you keep the factory one, it reminds you)",
-    "With your colors the catalog samples already look different: record their snapshots again and review them (KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests \"*CatalogSnapshotTest*\").",
+    "With your colors the catalog samples already look different: record their snapshots again and review them (KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests \"*CatalogSnapshotTest*\").",
     "Adjust the roles in config/roles.toml and run: python3 -I tools/roles.py && python3 -I tools/rules.py",
     "Connect your server: copy local.properties.example to local.properties and fill in the Firebase keys.",
     "Create your repository and set it as origin: git remote add origin <url>",

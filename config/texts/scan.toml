@@ -1,4 +1,4 @@
-# The QR code reader (core/scan).
+# The QR code reader (foundation/scan).
 title = { en = "Scan the QR code", es = "Escanear el QR" }
 hint = { en = "Point at the QR code", es = "Apunta al código QR" }
 note = { en = "You'll get in as soon as it's read.", es = "Entras en cuanto lo lea." }

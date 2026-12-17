@@ -62,9 +62,9 @@ kotlin {
             kotlin.srcDir(generateRevenueCatConfig.flatMap { it.outputDir })
             dependencies {
                 api(projects.extras.purchases)
-                implementation(projects.core.common)
-                implementation(projects.core.domain)
-                implementation(projects.core.data)
+                implementation(projects.foundation.common)
+                implementation(projects.foundation.domain)
+                implementation(projects.foundation.data)
                 implementation(libs.ktor.client.core)
             }
         }

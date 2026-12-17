@@ -1,4 +1,4 @@
-# Sharing as an image (core/share): the format, the design and the carousel.
+# Sharing as an image (foundation/share): the format, the design and the carousel.
 design = { en = "Design", es = "Diseño" }
 designNumber = { en = "Design {number}", es = "Diseño {number}" }
 random = { en = "Random", es = "Al azar" }

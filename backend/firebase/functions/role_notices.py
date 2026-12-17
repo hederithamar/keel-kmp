@@ -1,7 +1,7 @@
 """
 The role notices (push), dependency-free (tested by `test_role_notices.py`). `main.py` uses it from
 `role_changed` and `role_requested` and sends it to each person's phones (`users/{uid}/devices`, which the app
-stores: PushDevices in core:notifications).
+stores: PushDevices in foundation:notifications).
 
 Here: when a document change deserves a notice, what it says and who has to review a request. What each role is called
 and who grants it comes from `catalog.json`, which `tools/roles.py` generates from `config/roles.toml`. The Firestore

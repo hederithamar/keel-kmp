@@ -1,12 +1,12 @@
 # KeelSectionHeader
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSectionHeader.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSectionHeader.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSectionHeader.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSectionHeader.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSectionHeader.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSectionHeader.kt)
 
 Catalog sample "headers" (Content), in light and in dark:
 
-![headers, light](../../core/designsystem/src/jvmTest/snapshots/headers-light.png) ![headers, dark](../../core/designsystem/src/jvmTest/snapshots/headers-dark.png)
+![headers, light](../../foundation/designsystem/src/jvmTest/snapshots/headers-light.png) ![headers, dark](../../foundation/designsystem/src/jvmTest/snapshots/headers-dark.png)
 
 ## KeelSectionHeader
 

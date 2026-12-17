@@ -1,12 +1,12 @@
 # KeelSearchField
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSearchField.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSearchField.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSearchField.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSearchField.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSearchField.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSearchField.kt)
 
 Catalog sample "search" (Inputs), in light and in dark:
 
-![search, light](../../core/designsystem/src/jvmTest/snapshots/search-light.png) ![search, dark](../../core/designsystem/src/jvmTest/snapshots/search-dark.png)
+![search, light](../../foundation/designsystem/src/jvmTest/snapshots/search-light.png) ![search, dark](../../foundation/designsystem/src/jvmTest/snapshots/search-dark.png)
 
 ## KeelSearchField
 

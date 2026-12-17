@@ -18,7 +18,7 @@ class MaterialOutsideDesignSystem(config: Config) : Rule(
     "A Material component that the design system already wraps is used through its Keel version.",
 ) {
     private val components: List<String> by config(DefaultComponents)
-    private val allowedPaths: List<String> by config(listOf("/core/designsystem/"))
+    private val allowedPaths: List<String> by config(listOf("/foundation/designsystem/"))
 
     private val replacements by lazy { pairs(components) }
 

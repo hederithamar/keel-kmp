@@ -51,7 +51,7 @@ else optional "Maestro" "Without it tools/e2e.sh does not run the flows in .maes
 
 echo "The configuration (local.properties)"
 if [ ! -f local.properties ]; then
-  optional "There is no local.properties" "The app runs with the fake backend (demo account). The keys are in core/common/build.gradle.kts."
+  optional "There is no local.properties" "The app runs with the fake backend (demo account). The keys are in foundation/common/build.gradle.kts."
 else
   for key in keel.firebase.apiKey keel.firebase.projectId keel.layouts.baseUrl keel.google.webClientId; do
     if [ -n "$(value "$key")" ] || [ -n "$(value "keel.dev.${key#keel.}")" ]; then ok "$key"

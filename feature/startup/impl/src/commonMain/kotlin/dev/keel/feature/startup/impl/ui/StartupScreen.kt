@@ -1,6 +1,6 @@
 package dev.keel.feature.startup.impl.ui
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.layout.Spacer
@@ -13,13 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.keel.core.designsystem.component.KeelBrandSplash
-import dev.keel.core.designsystem.component.KeelButton
-import dev.keel.core.designsystem.theme.color
-import dev.keel.core.designsystem.model.ButtonModel
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.startup.InitPhase
+import dev.keel.foundation.designsystem.component.KeelBrandSplash
+import dev.keel.foundation.designsystem.component.KeelButton
+import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.designsystem.model.ButtonModel
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.startup.InitPhase
 import dev.keel.feature.startup.impl.presentation.StartupEffect
 import dev.keel.feature.startup.impl.presentation.StartupIntent
 import dev.keel.feature.startup.impl.presentation.StartupUiState

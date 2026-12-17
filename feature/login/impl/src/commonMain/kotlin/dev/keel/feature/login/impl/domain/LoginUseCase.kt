@@ -1,11 +1,11 @@
 package dev.keel.feature.login.impl.domain
 
-import dev.keel.core.common.AppError
-import dev.keel.core.common.Outcome
-import dev.keel.core.domain.AuthRepository
-import dev.keel.core.domain.validation.CredentialsValidator
-import dev.keel.core.model.AppleCredential
-import dev.keel.core.model.User
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.common.Outcome
+import dev.keel.foundation.domain.AuthRepository
+import dev.keel.foundation.domain.validation.CredentialsValidator
+import dev.keel.foundation.model.AppleCredential
+import dev.keel.foundation.model.User
 import dev.zacsweers.metro.Inject
 
 @Inject

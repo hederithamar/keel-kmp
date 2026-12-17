@@ -1,6 +1,6 @@
 package dev.keel.extras.drawing
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 
 /** The rail's tools: all of them draw a [Kind], except [Move], which zooms and pans the canvas. */
 enum class Tool(val kind: Kind?) {

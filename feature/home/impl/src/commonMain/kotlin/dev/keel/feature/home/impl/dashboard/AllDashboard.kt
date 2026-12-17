@@ -1,6 +1,6 @@
 package dev.keel.feature.home.impl.dashboard
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 
 /**
  * "All": everything the app has in grids of 4 (`tile_grid` with `apps` layout), with the "Filter" field of the simple

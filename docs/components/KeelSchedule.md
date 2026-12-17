@@ -1,8 +1,8 @@
 # KeelSchedule
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSchedule.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSchedule.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSchedule.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSchedule.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSchedule.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSchedule.kt)
 
 ## KeelDateBlock
 

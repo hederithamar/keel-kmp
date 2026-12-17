@@ -1,22 +1,22 @@
 package dev.keel.apps.shell
 
-import dev.keel.core.designsystem.motion.themeCurtain
-import dev.keel.core.model.SectionLock
-import dev.keel.core.domain.SectionLocks
+import dev.keel.foundation.designsystem.motion.themeCurtain
+import dev.keel.foundation.model.SectionLock
+import dev.keel.foundation.domain.SectionLocks
 
 import dev.keel.feature.profile.impl.navigation.hiddenContentScreen
 import dev.keel.feature.profile.api.HiddenContentRoute
-import dev.keel.core.designsystem.component.KeelUnavailableSheet
-import dev.keel.core.domain.AppVisibility
+import dev.keel.foundation.designsystem.component.KeelUnavailableSheet
+import dev.keel.foundation.domain.AppVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
-import dev.keel.core.designsystem.motion.KeelNavTransitions
+import dev.keel.foundation.designsystem.motion.KeelNavTransitions
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.AnimatedContentTransitionScope
-import dev.keel.core.designsystem.motion.KeelMotion
-import dev.keel.core.designsystem.motion.KeelSharedOpen
-import dev.keel.core.designsystem.motion.KeelSharedTransitions
+import dev.keel.foundation.designsystem.motion.KeelMotion
+import dev.keel.foundation.designsystem.motion.KeelSharedOpen
+import dev.keel.foundation.designsystem.motion.KeelSharedTransitions
 import androidx.compose.animation.slideInVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.animation.ContentTransform
@@ -33,22 +33,22 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
-import dev.keel.core.designsystem.motion.LocalSegmentArrivals
-import dev.keel.core.navigation.NavScreens
-import dev.keel.core.navigation.Navigator
-import dev.keel.core.navigation.route
+import dev.keel.foundation.designsystem.motion.LocalSegmentArrivals
+import dev.keel.foundation.navigation.NavScreens
+import dev.keel.foundation.navigation.Navigator
+import dev.keel.foundation.navigation.route
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxSize
-import dev.keel.core.designsystem.layout.ProvideWindowWidth
-import dev.keel.core.designsystem.layout.KeelWindowSize
-import dev.keel.core.designsystem.layout.LocalSideNav
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.token.KeelThemeSpec
-import dev.keel.core.domain.GuestModeRepository
+import dev.keel.foundation.designsystem.layout.ProvideWindowWidth
+import dev.keel.foundation.designsystem.layout.KeelWindowSize
+import dev.keel.foundation.designsystem.layout.LocalSideNav
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.token.KeelThemeSpec
+import dev.keel.foundation.domain.GuestModeRepository
 import dev.keel.feature.access.api.AccessRoute
 import dev.keel.feature.access.api.ExperienceRoute
 import dev.keel.feature.access.impl.accessScreen
@@ -117,14 +117,14 @@ fun AppShell(
     content: NavScreens.(Navigator) -> Unit,
 ) {
     // Where each element that the tour or a news item can mark ended up (Modifier.tipAnchor).
-    val tipAnchors = androidx.compose.runtime.remember { dev.keel.core.designsystem.component.TipAnchors() }
+    val tipAnchors = androidx.compose.runtime.remember { dev.keel.foundation.designsystem.component.TipAnchors() }
     CompositionLocalProvider(
         LocalMetroViewModelFactory provides graph.metroViewModelFactory,
-        dev.keel.core.designsystem.component.LocalTipAnchors provides tipAnchors,
-        dev.keel.core.designsystem.component.LocalSectionLocks provides graph.sectionLocks.locks,
+        dev.keel.foundation.designsystem.component.LocalTipAnchors provides tipAnchors,
+        dev.keel.foundation.designsystem.component.LocalSectionLocks provides graph.sectionLocks.locks,
     ) {
         // Before any navigation (like `routeAction` in the app): a turned-off section does not open from anywhere.
-        dev.keel.core.navigation.SectionGate.intercept = graph.sectionLocks::intercept
+        dev.keel.foundation.navigation.SectionGate.intercept = graph.sectionLocks::intercept
         val motion by graph.motionSettings.preference.collectAsState()
         // The language the person chose in Profile (or the phone's). On changing it, the app is repainted from the
         // start in the new language: the texts are normal strings and do not announce by themselves that they changed.
@@ -133,14 +133,14 @@ fun AppShell(
         val theme by graph.themeSettings.preference.collectAsState()
         // The theme that is painted goes behind what was chosen for the instant the change curtain takes to fall.
         val flagChanges by graph.featureFlags.overrides.collectAsState()
-        val curtain = dev.keel.core.designsystem.motion.rememberThemeCurtain(
+        val curtain = dev.keel.foundation.designsystem.motion.rememberThemeCurtain(
             wanted = theme.dark ?: androidx.compose.foundation.isSystemInDarkTheme(),
-            animated = remember(flagChanges) { graph.featureFlags.isOn(dev.keel.core.domain.Flags.ThemeCurtain) },
+            animated = remember(flagChanges) { graph.featureFlags.isOn(dev.keel.foundation.domain.Flags.ThemeCurtain) },
         )
         val dark = curtain.dark
         androidx.compose.runtime.key(language) {
         KeelTheme(spec = themeSpec, darkTheme = dark, motion = motion) {
-            dev.keel.core.designsystem.component.AppAppearance(dark = dark, forced = theme.dark != null)
+            dev.keel.foundation.designsystem.component.AppAppearance(dark = dark, forced = theme.dark != null)
             // In view or in the background (e.g. unread notices are reminded when leaving the app).
             val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
             androidx.compose.runtime.DisposableEffect(lifecycle) {
@@ -189,7 +189,7 @@ fun AppShell(
                 val citationOpener: ((String) -> Unit)? = remember(navigator, onOpenAction) {
                     onOpenAction?.let { open -> { action: String -> open(navigator, action); Unit } }
                 }
-                CompositionLocalProvider(dev.keel.core.designsystem.component.LocalCitationOpener provides citationOpener) {
+                CompositionLocalProvider(dev.keel.foundation.designsystem.component.LocalCitationOpener provides citationOpener) {
                 // The transition from the card (KeelSharedTransitions) needs to wrap all of the navigation.
                 KeelSharedTransitions {
                 // The screens: those of the frame and those the app registers. Registering one already notes how its route is saved.

@@ -1,8 +1,8 @@
 # KeelOptionGroup
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelOptionGroup.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelOptionGroup.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelOptionGroup.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelOptionGroup.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelOptionGroup.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelOptionGroup.kt)
 
 ## KeelOptionGroup
 

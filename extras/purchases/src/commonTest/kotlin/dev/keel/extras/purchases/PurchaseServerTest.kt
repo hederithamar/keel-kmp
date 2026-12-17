@@ -1,7 +1,7 @@
 package dev.keel.extras.purchases
 
-import dev.keel.core.data.firestore.FirestoreValue
-import dev.keel.core.testing.FakeFirestore
+import dev.keel.foundation.data.firestore.FirestoreValue
+import dev.keel.foundation.testing.FakeFirestore
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

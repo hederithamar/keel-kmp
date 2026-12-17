@@ -1,13 +1,13 @@
 package dev.keel.extras.purchases
 
-import dev.keel.core.common.attempt
-import dev.keel.core.data.firestore.FirestoreRest
-import dev.keel.core.data.firestore.asMap
-import dev.keel.core.data.firestore.bool
-import dev.keel.core.data.firestore.instant
-import dev.keel.core.data.firestore.int
-import dev.keel.core.data.firestore.string
-import dev.keel.core.data.firestore.sub
+import dev.keel.foundation.common.attempt
+import dev.keel.foundation.data.firestore.FirestoreRest
+import dev.keel.foundation.data.firestore.asMap
+import dev.keel.foundation.data.firestore.bool
+import dev.keel.foundation.data.firestore.instant
+import dev.keel.foundation.data.firestore.int
+import dev.keel.foundation.data.firestore.string
+import dev.keel.foundation.data.firestore.sub
 import io.ktor.client.HttpClient
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.post

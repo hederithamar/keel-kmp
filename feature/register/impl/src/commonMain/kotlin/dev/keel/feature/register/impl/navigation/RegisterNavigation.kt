@@ -1,6 +1,6 @@
 package dev.keel.feature.register.impl.navigation
 
-import dev.keel.core.navigation.NavScreens
+import dev.keel.foundation.navigation.NavScreens
 import dev.keel.feature.register.api.RegisterRoute
 import dev.keel.feature.register.impl.ui.RegisterScreen
 

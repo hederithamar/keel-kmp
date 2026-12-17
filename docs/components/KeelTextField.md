@@ -1,12 +1,12 @@
 # KeelTextField
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelTextField.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelTextField.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelTextField.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelTextField.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelTextField.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelTextField.kt)
 
 Catalog sample "fields" (Inputs), in light and in dark:
 
-![fields, light](../../core/designsystem/src/jvmTest/snapshots/fields-light.png) ![fields, dark](../../core/designsystem/src/jvmTest/snapshots/fields-dark.png)
+![fields, light](../../foundation/designsystem/src/jvmTest/snapshots/fields-light.png) ![fields, dark](../../foundation/designsystem/src/jvmTest/snapshots/fields-dark.png)
 
 ## KeelTextField
 

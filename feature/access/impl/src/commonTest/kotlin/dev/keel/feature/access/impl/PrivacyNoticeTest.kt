@@ -1,9 +1,9 @@
 package dev.keel.feature.access.impl
 
-import dev.keel.core.common.Texts
-import dev.keel.core.model.Consent
-import dev.keel.core.model.UserProfile
-import dev.keel.core.testing.FakeProfiles
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.model.Consent
+import dev.keel.foundation.model.UserProfile
+import dev.keel.foundation.testing.FakeProfiles
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFalse

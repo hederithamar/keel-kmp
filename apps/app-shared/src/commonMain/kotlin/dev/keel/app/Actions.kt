@@ -1,10 +1,10 @@
 package dev.keel.app
 
 import androidx.navigation3.runtime.NavKey
-import dev.keel.core.navigation.Navigator
+import dev.keel.foundation.navigation.Navigator
 import dev.keel.apps.shell.openProfile
-import dev.keel.core.dashboard.ContentRoute
-import dev.keel.core.model.ActionUri
+import dev.keel.foundation.dashboard.ContentRoute
+import dev.keel.foundation.model.ActionUri
 import dev.keel.feature.home.api.AllRoute
 import dev.keel.feature.home.api.HomeRoute
 import dev.keel.feature.profile.api.ProfileRoute

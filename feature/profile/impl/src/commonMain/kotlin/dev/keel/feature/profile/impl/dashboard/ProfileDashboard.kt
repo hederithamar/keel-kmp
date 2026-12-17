@@ -1,6 +1,6 @@
 package dev.keel.feature.profile.impl.dashboard
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 
 /**
  * Profile assembled by the server: the flat blue hero edge to edge with your name, your branch below and "Change

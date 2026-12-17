@@ -14,9 +14,9 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import dev.keel.app.KeelApp
-import dev.keel.core.common.AppIdentity
-import dev.keel.core.common.Texts
-import dev.keel.core.designsystem.component.KeelMark
+import dev.keel.foundation.common.AppIdentity
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.designsystem.component.KeelMark
 import dev.keel.app.createAppGraph
 import dev.keel.app.refreshContent
 import java.awt.Dimension
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 fun main() {
     // The debug menu: `./gradlew :apps:app-desktop:run -Dkeel.debug=true` does not reach the app; it is requested with the
     // environment variable KEEL_DEBUG=1.
-    dev.keel.core.common.DebugOverrides.enabled = System.getenv("KEEL_DEBUG") == "1"
+    dev.keel.foundation.common.DebugOverrides.enabled = System.getenv("KEEL_DEBUG") == "1"
     val graph = createAppGraph()
     application {
         val scope = rememberCoroutineScope()

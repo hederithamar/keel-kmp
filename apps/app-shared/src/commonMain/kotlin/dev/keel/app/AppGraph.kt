@@ -1,9 +1,9 @@
 package dev.keel.app
 
 import dev.keel.apps.shell.ShellGraph
-import dev.keel.core.common.AppConfig
-import dev.keel.core.data.local.SecureStore
-import dev.keel.core.data.local.forThisStart
+import dev.keel.foundation.common.AppConfig
+import dev.keel.foundation.data.local.SecureStore
+import dev.keel.foundation.data.local.forThisStart
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
@@ -14,7 +14,7 @@ import dev.zacsweers.metro.createGraphFactory
 interface AppGraph : ShellGraph {
 
     /** For [DebugLogin] (debug versions only): sign in or out on opening the app, without the login. */
-    val authRepository: dev.keel.core.domain.AuthRepository
+    val authRepository: dev.keel.foundation.domain.AuthRepository
 
     @DependencyGraph.Factory
     fun interface Factory {

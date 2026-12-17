@@ -1,4 +1,4 @@
-# The notices and reminders that reach the phone (core/notifications).
+# The notices and reminders that reach the phone (foundation/notifications).
 title = { en = "Notices", es = "Avisos" }
 forYou = { en = "Notices for you", es = "Avisos para ti" }
 

@@ -12,14 +12,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import dev.keel.apps.shell.AppShell
 import dev.keel.apps.shell.openProfile
-import dev.keel.core.common.attempt
-import dev.keel.core.content.AppUpdateState
-import dev.keel.core.dashboard.ContentRoute
-import dev.keel.core.dashboard.contentScreen
-import dev.keel.core.domain.AnalyticsEvents
-import dev.keel.core.model.ActionUri
-import dev.keel.core.notifications.NotificationLinks
-import dev.keel.core.onboarding.tips.TipsHost
+import dev.keel.foundation.common.attempt
+import dev.keel.foundation.content.AppUpdateState
+import dev.keel.foundation.dashboard.ContentRoute
+import dev.keel.foundation.dashboard.contentScreen
+import dev.keel.foundation.domain.AnalyticsEvents
+import dev.keel.foundation.model.ActionUri
+import dev.keel.foundation.notifications.NotificationLinks
+import dev.keel.foundation.onboarding.tips.TipsHost
 import dev.keel.feature.access.api.AccessRoute
 import dev.keel.feature.home.api.HomeRoute
 import dev.keel.feature.home.impl.navigation.homeScreen
@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.first
 @Composable
 fun KeelApp(graph: AppGraph) {
     // Which section each route opens: what the server turns off is not opened from anywhere.
-    dev.keel.core.navigation.SectionGate.routeAction = ::sectionActionOf
+    dev.keel.foundation.navigation.SectionGate.routeAction = ::sectionActionOf
     // Debug only (automated tests): sign in or out before painting the app, so it starts already with that account.
     var debugReady by remember { mutableStateOf(DebugLogin.pending == null) }
     if (!debugReady) {

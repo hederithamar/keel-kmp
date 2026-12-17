@@ -1,6 +1,6 @@
 package dev.keel.feature.profile.impl.language
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,17 +16,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import dev.keel.core.designsystem.component.KeelButton
-import dev.keel.core.designsystem.component.KeelDivider
-import dev.keel.core.designsystem.component.KeelListRow
-import dev.keel.core.designsystem.component.KeelPanel
-import dev.keel.core.designsystem.model.ButtonModel
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.designsystem.theme.color
-import dev.keel.core.domain.LanguageSettings
-import dev.keel.core.onboarding.OnboardingStep
-import dev.keel.core.onboarding.ProfileShortcut
+import dev.keel.foundation.designsystem.component.KeelButton
+import dev.keel.foundation.designsystem.component.KeelDivider
+import dev.keel.foundation.designsystem.component.KeelListRow
+import dev.keel.foundation.designsystem.component.KeelPanel
+import dev.keel.foundation.designsystem.model.ButtonModel
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.domain.LanguageSettings
+import dev.keel.foundation.onboarding.OnboardingStep
+import dev.keel.foundation.onboarding.ProfileShortcut
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject

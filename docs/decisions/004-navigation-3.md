@@ -9,7 +9,7 @@ else: the stack is a list of routes that the app owns and each route is drawn wi
 
 ## Decision
 
-It was migrated to Navigation 3. The stack is moved by the `Navigator` in `core/navigation`; a route is a
+It was migrated to Navigation 3. The stack is moved by the `Navigator` in `foundation/navigation`; a route is a
 `@Serializable` that implements `NavKey`; each feature registers its screen with `fun NavScreens.xScreen(...)`.
 
 ## Why

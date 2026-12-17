@@ -2,8 +2,8 @@ package dev.keel.apps.shell
 
 import androidx.compose.runtime.snapshotFlow
 import androidx.navigation3.runtime.NavKey
-import dev.keel.core.navigation.Navigator
-import dev.keel.core.common.attempt
+import dev.keel.foundation.navigation.Navigator
+import dev.keel.foundation.common.attempt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,12 +12,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.remember
-import dev.keel.core.activity.ActivityItem
-import dev.keel.core.activity.ActivityJournal
-import dev.keel.core.activity.ActivityRules
-import dev.keel.core.activity.VisitTimer
-import dev.keel.core.domain.AnalyticsEvents
-import dev.keel.core.domain.AnalyticsTracker
+import dev.keel.foundation.activity.ActivityItem
+import dev.keel.foundation.activity.ActivityJournal
+import dev.keel.foundation.activity.ActivityRules
+import dev.keel.foundation.activity.VisitTimer
+import dev.keel.foundation.domain.AnalyticsEvents
+import dev.keel.foundation.domain.AnalyticsTracker
 import dev.keel.feature.access.api.AccessRoute
 import dev.keel.feature.access.api.ExperienceRoute
 import dev.keel.feature.login.api.LoginRoute
@@ -30,7 +30,7 @@ import dev.keel.feature.startup.api.StartupRoute
  * A screen for `screen_view`: [name] the screen in words ("profile", "notice") and [content] what was opened in it
  * (the id of a content screen); never the person's data.
  *
- * The person's activity diary (core:activity) notes the same, on their phone. [own] is what was opened when that
+ * The person's activity diary (foundation:activity) notes the same, on their phone. [own] is what was opened when that
  * **must not** go to analytics (which branch they saw): it only reaches the diary.
  */
 data class TrackedScreen(val name: String, val content: String? = null, val own: String? = null) {

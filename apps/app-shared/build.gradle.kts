@@ -30,7 +30,7 @@ kotlin {
     }
 
     sourceSets.commonMain.dependencies {
-        // Login, sign-up, profile, session and core.
+        // Login, sign-up, profile, session and foundation.
         implementation(projects.apps.shell)
 
         // This app's own pieces. What is not here does not enter the graph or the binary.
@@ -39,11 +39,11 @@ kotlin {
         implementation(projects.feature.roles.api)
         implementation(projects.feature.roles.impl)
         // Paints the hub and the verticals' homes assembled by the server; on the classpath so Metro sees its ViewModel.
-        implementation(projects.core.dashboard)
+        implementation(projects.foundation.dashboard)
         // Local notifications: on the classpath so Metro sees its binding.
-        implementation(projects.core.notifications)
+        implementation(projects.foundation.notifications)
         // App Check: iOS installs how to ask for the token (AppCheck.kt).
-        implementation(projects.core.network)
+        implementation(projects.foundation.network)
 
         // What the project adds (its features and the optional modules it uses): `app.modules` in project.properties.
         // This way a project does not edit this file and receives what is new from the base without conflicts.

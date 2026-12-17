@@ -11,8 +11,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // The texts (Texts).
-            implementation(projects.core.common)
-            implementation(projects.core.designsystem)
+            implementation(projects.foundation.common)
+            implementation(projects.foundation.designsystem)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

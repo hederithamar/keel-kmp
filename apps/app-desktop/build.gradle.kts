@@ -10,9 +10,9 @@ plugins {
 dependencies {
     implementation(projects.apps.appShared)
     // The window icon (the design system's logo).
-    implementation(projects.core.designsystem)
+    implementation(projects.foundation.designsystem)
     // The window title (AppIdentity).
-    implementation(projects.core.common)
+    implementation(projects.foundation.common)
     implementation(compose.desktop.currentOs)
     // Dispatchers.Main on desktop (viewModelScope uses it).
     implementation(libs.kotlinx.coroutines.swing)
@@ -20,7 +20,7 @@ dependencies {
     // The desktop smoke test: the whole app inside a Compose test on JVM, with the fake backend.
     testImplementation(kotlin("test"))
     testImplementation(libs.compose.ui.test)
-    testImplementation(projects.core.data)
+    testImplementation(projects.foundation.data)
 }
 
 tasks.withType<Test>().configureEach {

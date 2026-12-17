@@ -2,7 +2,7 @@ package dev.keel.app.android
 
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
-import dev.keel.core.network.AppCheckTokens
+import dev.keel.foundation.network.AppCheckTokens
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 

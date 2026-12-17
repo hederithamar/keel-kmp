@@ -9,14 +9,14 @@ checks what is installed.
 | --- | --- | --- |
 | Gradle fails at startup or asks for another Java version | It needs JDK 21 | `export JAVA_HOME=<your JDK 21>` before `./gradlew` |
 | `SDK location not found` | `ANDROID_HOME` is missing | `export ANDROID_HOME=$HOME/Library/Android/sdk` (or `sdk.dir` in `local.properties`) |
-| `Task 'compileDebugKotlinAndroid' not found` in a module | Multiplatform modules use another name | `./gradlew :core:designsystem:compileAndroidMain` |
+| `Task 'compileDebugKotlinAndroid' not found` in a module | Multiplatform modules use another name | `./gradlew :foundation:designsystem:compileAndroidMain` |
 | Xcode: "does not contain a scheme named "iosApp"" | The scheme is called `App` | Use the `App` scheme of `iosApp/iosApp.xcodeproj` |
 | `No space left on device` and nothing runs | The `build` folders of a project like this weigh several GB | Delete the project's `build/` folders and `~/.gradle/caches/build-cache-1` |
 | Metro: a binding is missing | Something is injected and nobody provides it | The error says which; check that the module that provides it is in the dependencies of `apps/app-shared` |
 | I changed a detekt rule and nothing changes | The Gradle daemon keeps the previous jar | `./gradlew --stop` and run again |
-| detekt flags `MaterialOutsideDesignSystem` | A Material component that already has its `Keel*` | Use the one from `core/designsystem`; if it really doesn't apply, `@file:Suppress` with the reason |
+| detekt flags `MaterialOutsideDesignSystem` | A Material component that already has its `Keel*` | Use the one from `foundation/designsystem`; if it really doesn't apply, `@file:Suppress` with the reason |
 | `texts.py --check` says there is a loose text | A sentence written in code | Move it to `config/texts/<section>.toml` and run `python3 -I tools/texts.py` |
-| `CatalogSnapshotTest` fails | How a component looks changed (or the project's theme did) | Look at `core/designsystem/build/snapshot-diffs/`; if it's on purpose, re-record with `KEEL_SNAPSHOTS_RECORD=1` |
+| `CatalogSnapshotTest` fails | How a component looks changed (or the project's theme did) | Look at `foundation/designsystem/build/snapshot-diffs/`; if it's on purpose, re-record with `KEEL_SNAPSHOTS_RECORD=1` |
 
 ## When running
 

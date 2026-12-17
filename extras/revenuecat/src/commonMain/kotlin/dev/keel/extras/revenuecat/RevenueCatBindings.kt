@@ -1,8 +1,8 @@
 package dev.keel.extras.revenuecat
 
-import dev.keel.core.common.AppConfig
-import dev.keel.core.data.firestore.FirestoreRest
-import dev.keel.core.domain.SessionRepository
+import dev.keel.foundation.common.AppConfig
+import dev.keel.foundation.data.firestore.FirestoreRest
+import dev.keel.foundation.domain.SessionRepository
 import dev.keel.extras.purchases.Checkout
 import dev.keel.extras.purchases.FakePurchases
 import dev.keel.extras.purchases.FirestorePurchaseServer

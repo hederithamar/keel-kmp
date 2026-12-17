@@ -28,7 +28,7 @@ Before starting:
    owner and time zone. Whatever still has the example value (`example.com`, "Owner's name"), point it out.
 4. **Its brand.** Colors in `identity.properties`; logo in `config/brand.toml` (shapes with SVG strokes in a 120
    square). Then `python3 -I tools/brand.py`, which warns if the factory logo or colors are still there, and
-   re-record the catalog snapshots (`KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests "*CatalogSnapshotTest*"`).
+   re-record the catalog snapshots (`KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"`).
    Done when the icon and the sign-in screen look like theirs.
 5. **Its tagline and its texts.** `config/texts/project/` (the sign-in tagline is in `config/texts/brand.toml`). Then
    `python3 -I tools/texts.py`. Every text goes in all of the base's languages.
@@ -55,6 +55,6 @@ publishing). Tell them that to pull in what's new from the base later it's `tool
 
 ## What you don't do
 
-- You don't edit base files (`core/`, `apps/shell`, `tools/`, `KeelApp.kt`…): if something there is in the way, say so.
+- You don't edit base files (`foundation/`, `apps/shell`, `tools/`, `KeelApp.kt`…): if something there is in the way, say so.
 - You don't decide scope: roles, what gets charged, the license and what gets published are the person's.
 - You don't accept permission or install prompts on their devices, and you don't type passwords or keys.

@@ -42,7 +42,7 @@ extras=""
 for dir in extras/*/; do [ -f "${dir}build.gradle.kts" ] && extras="$extras :extras:$(basename "$dir"):assemble"; done
 # shellcheck disable=SC2086
 ./gradlew -Pkeel.extras=all :apps:app-android:assembleDebug :apps:app-shared:compileKotlinIosSimulatorArm64 :apps:app-desktop:compileKotlin $extras -q
-# And every module on Android and iOS, whether the base's app uses it or not: one that nobody connects yet (a core
+# And every module on Android and iOS, whether the base's app uses it or not: one that nobody connects yet (a foundation
 # waiting for its feature) also has to compile, or it fails the day a project uses it.
 ./gradlew -Pkeel.extras=all compileAndroidMain compileKotlinIosSimulatorArm64 -q
 # The local database on web too (the only optional module that has it).

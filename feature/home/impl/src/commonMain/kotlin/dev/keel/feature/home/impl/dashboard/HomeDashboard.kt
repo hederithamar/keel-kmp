@@ -1,6 +1,6 @@
 package dev.keel.feature.home.impl.dashboard
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 
 /**
  * Home as a dashboard (`hub` chrome). [LAYOUT] is the packaged layout: the one shown if the server does not

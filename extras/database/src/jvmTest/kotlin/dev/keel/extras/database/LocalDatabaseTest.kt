@@ -5,7 +5,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitCreate
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import dev.keel.core.testing.TestClock
+import dev.keel.foundation.testing.TestClock
 import dev.keel.extras.database.db.KeelDatabase
 import java.io.File
 import kotlin.test.Test

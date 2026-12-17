@@ -1,5 +1,5 @@
-# What the design system pieces say (core/designsystem), the screens the server builds (core/sdui) and what is
-# shared from core/common (animations, calendar). What is already in common.toml (Back, Close, See more…) is used from there.
+# What the design system pieces say (foundation/designsystem), the screens the server builds (foundation/sdui) and what is
+# shared from foundation/common (animations, calendar). What is already in common.toml (Back, Close, See more…) is used from there.
 
 # --- Actions and labels of the pieces ---
 search = { en = "Search", es = "Buscar" }

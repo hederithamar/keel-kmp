@@ -1,8 +1,8 @@
 package dev.keel.feature.profile.impl.presentation
 
 import androidx.lifecycle.ViewModel
-import dev.keel.core.domain.HiddenContent
-import dev.keel.core.model.Hidden
+import dev.keel.foundation.domain.HiddenContent
+import dev.keel.foundation.model.Hidden
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject

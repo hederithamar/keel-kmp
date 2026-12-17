@@ -1,6 +1,6 @@
 package dev.keel.app
 
-import dev.keel.core.common.AppIdentity
+import dev.keel.foundation.common.AppIdentity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

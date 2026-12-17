@@ -17,6 +17,7 @@ They can't conflict: the base doesn't have these files (or created them once and
 | `apps/app-shared/.../ProjectScreens.kt` | Your screens (`projectScreens`) and their names for analytics (`projectScreenNames`) |
 | `gradle/project.versions.toml` | Your libraries: used as `projectLibs.something` in the `build.gradle.kts` files |
 | `feature/<yours>/` | Your features (`python3 -I tools/new_feature.py`) |
+| `core/<yours>/` | Your shared modules: what several of your features use ([decision 011](decisions/011-the-base-lives-in-foundation.md)) |
 | `config/texts/project/` | Your texts, your languages and whatever you change about a base text |
 | `backend/firebase/rules/90-project.rules` | The rules for your collections |
 | `tools/templates/project/` | Your templates for new features |
@@ -44,7 +45,7 @@ update that touches that file will ask you to resolve the conflict.
 
 | File | What it is |
 | --- | --- |
-| `core/`, `apps/shell`, `extras/`, `build-logic/`, `tools/` | The base's code and tools |
+| `foundation/`, `apps/shell`, `extras/`, `build-logic/`, `tools/` | The base's code and tools |
 | `feature/startup`, `login`, `register`, `access`, `profile`, `roles` | The base's features |
 | `apps/app-shared/.../KeelApp.kt`, `AppScreens.kt`, `AppGraph.kt`, `Actions.kt`, `SideNav.kt` | How the app is put together. Yours comes in through `ProjectScreens.kt` and `project.properties` |
 | `apps/app-shared/build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml` | The build. Your modules come in on their own by folder; your libraries, through your catalog |
@@ -66,7 +67,7 @@ It comes from your configuration. If it conflicts on update, the tool takes eith
 | `BrandMarkShapes.kt`, the Android, iOS and desktop icons | `config/brand.toml` and `identity.properties` | `tools/brand.py` |
 | `KeelPlans.kt`, `plans.json` | `config/plans.toml` | `tools/plans.py` |
 | `docs/components/` | Each component's KDoc and signature | `tools/components.py` |
-| The catalog snapshots (`core/designsystem/src/jvmTest/snapshots`) | Your colors and the components | `KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` |
+| The catalog snapshots (`foundation/designsystem/src/jvmTest/snapshots`) | Your colors and the components | `KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` |
 
 ## What doesn't have a seam yet
 

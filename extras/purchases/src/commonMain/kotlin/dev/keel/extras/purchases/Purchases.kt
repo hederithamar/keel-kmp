@@ -1,6 +1,6 @@
 package dev.keel.extras.purchases
 
-import dev.keel.core.common.Outcome
+import dev.keel.foundation.common.Outcome
 import kotlinx.coroutines.flow.StateFlow
 
 /**

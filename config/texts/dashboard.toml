@@ -1,4 +1,4 @@
-# The screens the server builds and the home (core/dashboard).
+# The screens the server builds and the home (foundation/dashboard).
 linkFailed = { en = "Couldn't open the link", es = "No se pudo abrir el enlace" }
 sectionNotInApp = { en = "This section isn't in the app yet", es = "Esta sección todavía no está en la app" }
 notInAppYet = { en = "This isn't in the app yet. Coming soon.", es = "Esto todavía no está en la app. Pronto." }

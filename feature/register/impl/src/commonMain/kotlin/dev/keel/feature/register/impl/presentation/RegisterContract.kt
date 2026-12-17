@@ -1,7 +1,7 @@
 package dev.keel.feature.register.impl.presentation
 
-import dev.keel.core.common.AppError
-import dev.keel.core.model.AppleCredential
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.model.AppleCredential
 import dev.keel.feature.register.impl.domain.RegisterFieldErrors
 import dev.keel.feature.register.impl.domain.RegisterForm
 

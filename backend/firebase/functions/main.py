@@ -27,7 +27,7 @@ firebase_admin.initialize_app()
 # The emulator has no FCM: what would be sent is written to `pushTest`, for the tests.
 EMULATOR = os.environ.get("FUNCTIONS_EMULATOR") == "true"
 CATALOG = role_notices.catalog()
-CHANNEL = "notices"  # the app's Android channel (CHANNEL_NOTICES in core:notifications)
+CHANNEL = "notices"  # the app's Android channel (CHANNEL_NOTICES in foundation:notifications)
 
 
 @firestore_fn.on_document_written(document="{coll}/{sid}/roles/{rid}")

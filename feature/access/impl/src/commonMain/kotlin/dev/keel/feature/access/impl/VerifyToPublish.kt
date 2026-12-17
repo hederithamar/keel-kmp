@@ -1,7 +1,7 @@
 package dev.keel.feature.access.impl
 
-import dev.keel.core.common.Texts
-import dev.keel.core.common.AppIdentity
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.common.AppIdentity
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,19 +17,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import dev.keel.core.common.AppError
-import dev.keel.core.common.Outcome
-import dev.keel.core.designsystem.component.KeelButton
-import dev.keel.core.designsystem.component.KeelButtonStack
-import dev.keel.core.designsystem.component.KeelSheet
-import dev.keel.core.designsystem.model.ButtonModel
-import dev.keel.core.designsystem.model.ButtonStyle
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.designsystem.theme.color
-import dev.keel.core.domain.AuthRepository
-import dev.keel.core.domain.PermissionSignals
-import dev.keel.core.domain.SessionRepository
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.common.Outcome
+import dev.keel.foundation.designsystem.component.KeelButton
+import dev.keel.foundation.designsystem.component.KeelButtonStack
+import dev.keel.foundation.designsystem.component.KeelSheet
+import dev.keel.foundation.designsystem.model.ButtonModel
+import dev.keel.foundation.designsystem.model.ButtonStyle
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.domain.AuthRepository
+import dev.keel.foundation.domain.PermissionSignals
+import dev.keel.foundation.domain.SessionRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject

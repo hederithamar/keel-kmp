@@ -1,6 +1,6 @@
 package dev.keel.app
 
-import dev.keel.core.data.local.AndroidSecureStore
+import dev.keel.foundation.data.local.AndroidSecureStore
 
 /** Graph with this platform's secure storage. */
 fun createAppGraph(context: android.content.Context): AppGraph = createAppGraph(

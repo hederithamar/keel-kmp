@@ -9,7 +9,7 @@ The bare minimum, in case this is all you read:
   English and Spanish.
 - Before calling something done: `tools/verify.sh` until "All passed.", and anything that shows on screen, seen on a
   device or stated as not seen ([Testing](docs/testing.md)).
-- `feature:*:impl` never depends on another `impl`. Nothing about a specific line of business goes into `core/`,
+- `feature:*:impl` never depends on another `impl`. Nothing about a specific line of business goes into `foundation/`,
   `apps/shell` or the base's features.
 - In a project born from this base, project code goes in its own files ([Who owns each file](docs/ownership.md)).
 - Don't push, publish or delete anything unless asked. Don't write keys or secrets.

@@ -132,7 +132,7 @@ backend/firebase/tests/run.sh
 `demo-keel`, no credentials). With names it runs only those: `tests/run.sh roles`. It needs the Firebase CLI
 (`npm i -g firebase-tools`) and Java. A new test is a file `something_test.py` that uses `common.py`.
 
-The full run ends with **the app itself against the rules**: `RoleGrantsEmulatorTest` (`core/data`, `jvmTest`)
+The full run ends with **the app itself against the rules**: `RoleGrantsEmulatorTest` (`foundation/data`, `jvmTest`)
 uses the app's Firestore client, with no test doubles, to grant, redeem and remove roles in the emulator. If you change
 the shape of a code or a role in the rules and not in the app (or the other way around), it fails there.
 

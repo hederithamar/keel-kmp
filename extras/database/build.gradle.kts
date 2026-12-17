@@ -11,7 +11,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.common)
+            implementation(projects.foundation.common)
             api(libs.sqldelight.runtime)
             api(libs.sqldelight.coroutines)
             implementation(libs.sqldelight.async)
@@ -38,7 +38,7 @@ kotlin {
         matching { it.name == "jvmTest" }.configureEach {
             dependencies {
                 implementation(libs.sqldelight.driver.jvm)
-                implementation(projects.core.testing)
+                implementation(projects.foundation.testing)
             }
         }
     }

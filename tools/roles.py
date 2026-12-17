@@ -11,7 +11,7 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "config" / "roles.toml"
-OUT = ROOT / "core" / "domain" / "src" / "commonMain" / "kotlin" / "dev" / "keel" / "core" / "domain"
+OUT = ROOT / "foundation" / "domain" / "src" / "commonMain" / "kotlin" / "dev" / "keel" / "foundation" / "domain"
 SCOPES = {"organization": "ORGANIZATION", "branch": "BRANCH", "group": "GROUP"}
 RULES = ROOT / "backend" / "firebase" / "rules" / "31-catalog.rules"
 FUNCTIONS = ROOT / "backend" / "firebase" / "functions" / "catalog.json"
@@ -120,7 +120,7 @@ def load():
 
 
 def permissions_kt(table) -> str:
-    lines = [HEADER, "package dev.keel.core.domain\n", "/** The permissions of the role catalog (`[permissions]` in config/roles.toml). */", "object Permissions {"]
+    lines = [HEADER, "package dev.keel.foundation.domain\n", "/** The permissions of the role catalog (`[permissions]` in config/roles.toml). */", "object Permissions {"]
     for name, text in table.items():
         lines.append(f"    /** {text} */")
         lines.append(f"    const val {const(name)} = {kt(name)}")
@@ -133,7 +133,7 @@ def permissions_kt(table) -> str:
 def catalog_kt(admin_only, roles) -> str:
     langs = languages(roles)
     out = [
-        HEADER, "package dev.keel.core.domain\n", "import dev.keel.core.common.AppLanguage\n", "object RoleCatalog {",
+        HEADER, "package dev.keel.foundation.domain\n", "import dev.keel.foundation.common.AppLanguage\n", "object RoleCatalog {",
         "    /** The languages the catalog names its roles in; the first one is the fallback. */",
         "    val languages: List<String> = " + kt_list(langs),
         "",

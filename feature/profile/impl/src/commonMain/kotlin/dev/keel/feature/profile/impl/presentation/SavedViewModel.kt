@@ -3,8 +3,8 @@ package dev.keel.feature.profile.impl.presentation
 import androidx.compose.foundation.lazy.items
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.keel.core.domain.SavedRepository
-import dev.keel.core.model.SavedItem
+import dev.keel.foundation.domain.SavedRepository
+import dev.keel.foundation.model.SavedItem
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject

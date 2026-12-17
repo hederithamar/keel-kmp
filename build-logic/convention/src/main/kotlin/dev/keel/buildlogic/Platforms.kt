@@ -17,7 +17,7 @@ internal object Platforms {
      */
     fun web(project: Project) = project.flag("keel.target.web", default = false) && project.path in WEB_MODULES
 
-    private val WEB_MODULES = setOf(":core:common", ":core:model", ":core:designsystem", ":extras:database")
+    private val WEB_MODULES = setOf(":foundation:common", ":foundation:model", ":foundation:designsystem", ":extras:database")
 
     private fun Project.flag(name: String, default: Boolean): Boolean =
         providers.gradleProperty(name).orNull?.toBoolean() ?: default

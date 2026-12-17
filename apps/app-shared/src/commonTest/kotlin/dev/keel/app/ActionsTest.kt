@@ -1,7 +1,7 @@
 package dev.keel.app
 
-import dev.keel.core.dashboard.ContentRoute
-import dev.keel.core.model.ActionUri
+import dev.keel.foundation.dashboard.ContentRoute
+import dev.keel.foundation.model.ActionUri
 import dev.keel.feature.home.api.AllRoute
 import dev.keel.feature.profile.api.SavedRoute
 import dev.keel.feature.profile.api.WhatsNewRoute

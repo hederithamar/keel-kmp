@@ -20,7 +20,7 @@ plugins {
 detekt {
     source.setFrom(
         fileTree(rootDir) {
-            include("core/**/src/**/*.kt", "feature/**/src/**/*.kt", "apps/**/src/**/*.kt", "extras/**/src/**/*.kt")
+            include("foundation/**/src/**/*.kt", "feature/**/src/**/*.kt", "apps/**/src/**/*.kt", "extras/**/src/**/*.kt")
             exclude("**/build/**", "**/*Test/**")
         },
     )

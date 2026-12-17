@@ -3,7 +3,7 @@ package dev.keel.extras.database
 import app.cash.sqldelight.async.coroutines.synchronous
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import dev.keel.core.common.DesktopData
+import dev.keel.foundation.common.DesktopData
 import dev.keel.extras.database.db.KeelDatabase
 import java.io.File
 import java.util.Properties

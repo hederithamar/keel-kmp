@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
  * A feature's `impl` module: UI, ViewModel and use cases. Its ViewModels are
  * contributed to the Metro graph with @ContributesIntoMap(AppScope::class).
  *
- * Dependency rule: an `impl` depends on `core:*` and on the `api` modules it
+ * Dependency rule: an `impl` depends on `foundation:*` and on the `api` modules it
  * needs, never on another `impl`. Only the apps (the apps folder) know the `impl` modules.
  */
 class FeatureImplConventionPlugin : Plugin<Project> {
@@ -19,11 +19,11 @@ class FeatureImplConventionPlugin : Plugin<Project> {
 
         extensions.configure<KotlinMultiplatformExtension> {
             sourceSets.getByName("commonMain").dependencies {
-                implementation(project(":core:common"))
-                implementation(project(":core:model"))
-                implementation(project(":core:domain"))
-                implementation(project(":core:designsystem"))
-                implementation(project(":core:navigation"))
+                implementation(project(":foundation:common"))
+                implementation(project(":foundation:model"))
+                implementation(project(":foundation:domain"))
+                implementation(project(":foundation:designsystem"))
+                implementation(project(":foundation:navigation"))
 
                 implementation(libs.lib("androidx-lifecycle-viewmodel-compose"))
                 implementation(libs.lib("androidx-navigation3-ui"))
@@ -32,7 +32,7 @@ class FeatureImplConventionPlugin : Plugin<Project> {
             }
             // The shared test doubles (session, sign-in, roles, clock): every feature has them at hand in its tests.
             sourceSets.getByName("commonTest").dependencies {
-                implementation(project(":core:testing"))
+                implementation(project(":foundation:testing"))
             }
         }
     }

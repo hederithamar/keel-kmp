@@ -14,10 +14,10 @@ from. Read the [README](README.md): it says what is there and what is missing.
 - Gradle needs JDK 21.
 - App graph (Metro validates the bindings at compile time): `./gradlew :apps:app-shared:compileKotlinJvm`.
 - **Before every commit: `tools/verify.sh`** (roles and rules up to date, server tests, detekt, all tests and the three platforms).
-- A new or changed component gets its sample in `KeelCatalog` (`core/designsystem/.../catalog`) and its snapshot:
-  `KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests "*CatalogSnapshotTest*"`; review the images
-  before the commit. Whatever doesn't match ends up in `core/designsystem/build/snapshot-diffs/`.
-- Something you want to be able to turn off is a `FeatureFlag` (`core/domain`) contributed with `@Provides @IntoSet`: it
+- A new or changed component gets its sample in `KeelCatalog` (`foundation/designsystem/.../catalog`) and its snapshot:
+  `KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"`; review the images
+  before the commit. Whatever doesn't match ends up in `foundation/designsystem/build/snapshot-diffs/`.
+- Something you want to be able to turn off is a `FeatureFlag` (`foundation/domain`) contributed with `@Provides @IntoSet`: it
   shows up on its own in Profile › Debug (test builds). It is read with `FeatureFlags.isOn(flag)`.
 - Before solving something in a new way, look at [docs/recipes.md](docs/recipes.md) and the pattern table in
   [docs/testing.md](docs/testing.md); that is also where it says when something counts as done and what only a
@@ -71,11 +71,11 @@ from. Read the [README](README.md): it says what is there and what is missing.
 
 ## Rules
 
-- `feature:*:impl` depends on `core:*` and on `api`, **never on another `impl`**.
+- `feature:*:impl` depends on `foundation:*` and on `api`, **never on another `impl`**.
 - `config/plans.toml`: what the app sells. After editing it, `python3 -I tools/plans.py`. Payments: [extras/purchases](extras/purchases/README.md).
-- `extras/` are optional modules ([extras/README.md](extras/README.md)): they don't enter the build unless named (`extras=` in `project.properties`; `-Pkeel.extras=` to try them). The sets that are tested: `config/combinations.toml`. `core/`,
-  `apps/shell` and the base's features depend on none of them. Anything general that the shell doesn't need goes there, not in `core/`.
-- The model is organization → branch → group. **Keel knows nothing about any line of business.** Nothing about a specific product goes into `core/`, `apps/shell` or the base's
+- `extras/` are optional modules ([extras/README.md](extras/README.md)): they don't enter the build unless named (`extras=` in `project.properties`; `-Pkeel.extras=` to try them). The sets that are tested: `config/combinations.toml`. `foundation/`,
+  `apps/shell` and the base's features depend on none of them. Anything general that the shell doesn't need goes there, not in `foundation/`.
+- The model is organization → branch → group. **Keel knows nothing about any line of business.** Nothing about a specific product goes into `foundation/`, `apps/shell` or the base's
   features. If something only serves one project, it lives in that project.
 - **Public names are not renamed** (modules, packages, routes, extension points): projects that start from Keel pull
   its changes with a merge, and a rename breaks everything for them. If one has to change, it goes **in the same
@@ -88,7 +88,7 @@ from. Read the [README](README.md): it says what is there and what is missing.
 - **An external provider goes into a single module**, behind its own interface and with a version that does nothing
   when its credential is missing ([decision 008](docs/decisions/008-one-module-per-provider.md)); it is noted in
   `ProviderSdkOutsideItsModule` (`config/detekt/detekt.yml`).
-- **Every feature comes with one test per flow** ([Testing](docs/testing.md)); the shared doubles are in `core/testing`.
+- **Every feature comes with one test per flow** ([Testing](docs/testing.md)); the shared doubles are in `foundation/testing`.
 - If you change the shape of something stored on the phone, it comes with its `StoreMigration` (turns 1 to 999 for the base) and its
   test; a published one is not changed.
 - What a project needs to change is opened up as an extension point (`@IntoSet`, an `AppShell` parameter, a

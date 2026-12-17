@@ -1,12 +1,12 @@
 # KeelCard
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelCard.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelCard.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelCard.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelCard.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelCard.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelCard.kt)
 
 Catalog sample "card" (Content), in light and in dark:
 
-![card, light](../../core/designsystem/src/jvmTest/snapshots/card-light.png) ![card, dark](../../core/designsystem/src/jvmTest/snapshots/card-dark.png)
+![card, light](../../foundation/designsystem/src/jvmTest/snapshots/card-light.png) ![card, dark](../../foundation/designsystem/src/jvmTest/snapshots/card-dark.png)
 
 ## KeelCard
 

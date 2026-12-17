@@ -1,12 +1,12 @@
 # KeelChip
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelChip.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelChip.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelChip.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelChip.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelChip.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelChip.kt)
 
 Catalog sample "chips" (Actions), in light and in dark:
 
-![chips, light](../../core/designsystem/src/jvmTest/snapshots/chips-light.png) ![chips, dark](../../core/designsystem/src/jvmTest/snapshots/chips-dark.png)
+![chips, light](../../foundation/designsystem/src/jvmTest/snapshots/chips-light.png) ![chips, dark](../../foundation/designsystem/src/jvmTest/snapshots/chips-dark.png)
 
 ## KeelChip
 

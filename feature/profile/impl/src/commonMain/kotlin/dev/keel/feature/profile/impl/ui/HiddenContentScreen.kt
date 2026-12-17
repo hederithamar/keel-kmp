@@ -1,6 +1,6 @@
 package dev.keel.feature.profile.impl.ui
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import dev.keel.feature.profile.impl.presentation.HiddenContentViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,18 +15,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.keel.core.designsystem.component.KeelDivider
-import dev.keel.core.designsystem.component.KeelListRow
-import dev.keel.core.designsystem.component.KeelPanel
-import dev.keel.core.designsystem.component.KeelTopBar
-import dev.keel.core.designsystem.layout.contentWidth
-import dev.keel.core.designsystem.model.TopBarModel
-import dev.keel.core.designsystem.motion.appearIn
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.designsystem.theme.color
-import dev.keel.core.model.ContentKind
-import dev.keel.core.model.Hidden
+import dev.keel.foundation.designsystem.component.KeelDivider
+import dev.keel.foundation.designsystem.component.KeelListRow
+import dev.keel.foundation.designsystem.component.KeelPanel
+import dev.keel.foundation.designsystem.component.KeelTopBar
+import dev.keel.foundation.designsystem.layout.contentWidth
+import dev.keel.foundation.designsystem.model.TopBarModel
+import dev.keel.foundation.designsystem.motion.appearIn
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.model.ContentKind
+import dev.keel.foundation.model.Hidden
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 /**

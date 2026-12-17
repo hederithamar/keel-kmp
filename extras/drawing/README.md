@@ -1,7 +1,7 @@
 # extras/drawing
 
 The drawing engine. Optional: turned on with `extras=drawing` in `project.properties` ([how](../README.md)). It only depends on
-`core/designsystem`.
+`foundation/designsystem`.
 
 | Piece | What it is |
 | --- | --- |

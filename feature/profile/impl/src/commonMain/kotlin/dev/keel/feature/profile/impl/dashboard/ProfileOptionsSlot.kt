@@ -1,22 +1,22 @@
 package dev.keel.feature.profile.impl.dashboard
 
-import dev.keel.core.common.Texts
-import dev.keel.core.common.AppContact
-import dev.keel.core.common.AppIdentity
-import dev.keel.core.common.AppVersion
-import dev.keel.core.common.PrivacyPolicy
-import dev.keel.core.content.HostedContent
-import dev.keel.core.dashboard.DashboardDefinition
-import dev.keel.core.dashboard.ScreenSlot
-import dev.keel.core.dashboard.ScreenVariables
-import dev.keel.core.designsystem.model.OptionModel
-import dev.keel.core.domain.SavedRepository
-import dev.keel.core.domain.UserProfileRepository
-import dev.keel.core.onboarding.OnboardingStep
-import dev.keel.core.onboarding.ProfileShortcut
-import dev.keel.core.onboarding.tips.Tips
-import dev.keel.core.sdui.home.HomeSection
-import dev.keel.core.sdui.home.OptionGroupSection
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.common.AppContact
+import dev.keel.foundation.common.AppIdentity
+import dev.keel.foundation.common.AppVersion
+import dev.keel.foundation.common.PrivacyPolicy
+import dev.keel.foundation.content.HostedContent
+import dev.keel.foundation.dashboard.DashboardDefinition
+import dev.keel.foundation.dashboard.ScreenSlot
+import dev.keel.foundation.dashboard.ScreenVariables
+import dev.keel.foundation.designsystem.model.OptionModel
+import dev.keel.foundation.domain.SavedRepository
+import dev.keel.foundation.domain.UserProfileRepository
+import dev.keel.foundation.onboarding.OnboardingStep
+import dev.keel.foundation.onboarding.ProfileShortcut
+import dev.keel.foundation.onboarding.tips.Tips
+import dev.keel.foundation.sdui.home.HomeSection
+import dev.keel.foundation.sdui.home.OptionGroupSection
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -239,7 +239,7 @@ internal class ProfileOptionsSlot(
 
         const val ACTION_NAME = "profile/name"
         const val ACTION_SAVED = "profile/saved"
-        const val ACTION_NEWS = dev.keel.core.model.ActionUri.WHATS_NEW
+        const val ACTION_NEWS = dev.keel.foundation.model.ActionUri.WHATS_NEW
         const val ACTION_ROLES = "profile/roles"
         const val ACTION_HIDDEN = "profile/hidden"
         const val ACTION_LOGOUT = "profile/logout"

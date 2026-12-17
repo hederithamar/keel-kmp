@@ -11,7 +11,7 @@ the code. Afterwards they can't be removed, tested without credentials or swappe
 
 Each external provider comes in like this:
 
-1. **An interface of its own** in `core/domain` (or in the optional module that uses it) that says what the app
+1. **An interface of its own** in `foundation/domain` (or in the optional module that uses it) that says what the app
    needs, in the app's words and not the provider's.
 2. **A single module** that imports the SDK and implements it. Nobody else imports it: the detekt rule
    `ProviderSdkOutsideItsModule` (`config/detekt/detekt.yml`) enforces it, and each provider is noted there with its

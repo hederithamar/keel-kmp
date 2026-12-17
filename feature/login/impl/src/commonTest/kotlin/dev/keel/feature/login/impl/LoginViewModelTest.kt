@@ -1,12 +1,12 @@
 package dev.keel.feature.login.impl
 
 import app.cash.turbine.test
-import dev.keel.core.auth.AuthAppearance
-import dev.keel.core.auth.AuthAppearanceProvider
-import dev.keel.core.common.AppConfig
+import dev.keel.foundation.auth.AuthAppearance
+import dev.keel.foundation.auth.AuthAppearanceProvider
+import dev.keel.foundation.common.AppConfig
 import kotlinx.coroutines.flow.MutableStateFlow
-import dev.keel.core.common.AppError
-import dev.keel.core.testing.FakeAuth
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.testing.FakeAuth
 import dev.keel.feature.login.impl.domain.LoginUseCase
 import dev.keel.feature.login.impl.presentation.LoginEffect
 import dev.keel.feature.login.impl.presentation.LoginIntent

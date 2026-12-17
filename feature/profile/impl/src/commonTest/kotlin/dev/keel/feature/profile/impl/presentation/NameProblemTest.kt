@@ -1,6 +1,6 @@
 package dev.keel.feature.profile.impl.presentation
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -36,9 +36,9 @@ class ProfileStateTest {
 
     @Test
     fun eachFailureOnConfirmingSaysWhatToDo() {
-        assertEquals(Texts.Profile.Reauth.wrongPassword, ProfileViewModel.reauthProblem(dev.keel.core.common.AppError.InvalidCredentials))
-        assertEquals(Texts.Profile.Reauth.wrongAccount, ProfileViewModel.reauthProblem(dev.keel.core.common.AppError.WrongAccount))
-        assertEquals(Texts.Common.Errors.network, ProfileViewModel.reauthProblem(dev.keel.core.common.AppError.Network))
-        assertEquals(Texts.Profile.Reauth.failed, ProfileViewModel.reauthProblem(dev.keel.core.common.AppError.RecentLoginRequired(null)))
+        assertEquals(Texts.Profile.Reauth.wrongPassword, ProfileViewModel.reauthProblem(dev.keel.foundation.common.AppError.InvalidCredentials))
+        assertEquals(Texts.Profile.Reauth.wrongAccount, ProfileViewModel.reauthProblem(dev.keel.foundation.common.AppError.WrongAccount))
+        assertEquals(Texts.Common.Errors.network, ProfileViewModel.reauthProblem(dev.keel.foundation.common.AppError.Network))
+        assertEquals(Texts.Profile.Reauth.failed, ProfileViewModel.reauthProblem(dev.keel.foundation.common.AppError.RecentLoginRequired(null)))
     }
 }

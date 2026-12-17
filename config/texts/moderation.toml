@@ -1,4 +1,4 @@
-# Reporting and hiding what a person posts, and the trash (core/moderation).
+# Reporting and hiding what a person posts, and the trash (foundation/moderation).
 moreOptions = { en = "More options", es = "Más opciones" }
 report = { en = "Report", es = "Reportar" }
 hideAuthor = { en = "Hide this person's posts", es = "Ocultar lo que publica esta persona" }

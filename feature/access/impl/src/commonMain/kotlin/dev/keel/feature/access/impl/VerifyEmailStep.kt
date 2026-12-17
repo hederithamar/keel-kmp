@@ -1,6 +1,6 @@
 package dev.keel.feature.access.impl
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,15 +15,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import dev.keel.core.common.AppError
-import dev.keel.core.common.Outcome
-import dev.keel.core.designsystem.component.KeelPanel
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.designsystem.theme.color
-import dev.keel.core.domain.AuthRepository
-import dev.keel.core.domain.SessionRepository
-import dev.keel.core.onboarding.OnboardingStep
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.common.Outcome
+import dev.keel.foundation.designsystem.component.KeelPanel
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.domain.AuthRepository
+import dev.keel.foundation.domain.SessionRepository
+import dev.keel.foundation.onboarding.OnboardingStep
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.ContributesIntoSet

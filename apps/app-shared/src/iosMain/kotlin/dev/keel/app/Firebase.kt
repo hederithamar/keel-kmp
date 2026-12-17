@@ -1,6 +1,6 @@
 package dev.keel.app
 
-import dev.keel.core.analytics.IosFirebase
+import dev.keel.foundation.analytics.IosFirebase
 
 /**
  * Called by iOSApp.swift on startup, only if there is a GoogleService-Info.plist and it already configured Firebase: from here

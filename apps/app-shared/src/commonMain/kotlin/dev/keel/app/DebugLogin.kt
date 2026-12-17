@@ -1,8 +1,8 @@
 package dev.keel.app
 
-import dev.keel.core.common.attempt
-import dev.keel.core.common.DebugOverrides
-import dev.keel.core.domain.AuthRepository
+import dev.keel.foundation.common.attempt
+import dev.keel.foundation.common.DebugOverrides
+import dev.keel.foundation.domain.AuthRepository
 
 /**
  * For automated tests, **debug versions only**: sign in with an account or sign out on opening the app,

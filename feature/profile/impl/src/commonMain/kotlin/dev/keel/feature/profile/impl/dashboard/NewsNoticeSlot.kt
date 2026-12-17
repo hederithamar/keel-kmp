@@ -1,14 +1,14 @@
 package dev.keel.feature.profile.impl.dashboard
 
-import dev.keel.core.common.Texts
-import dev.keel.core.content.HostedContent
-import dev.keel.core.dashboard.ProfileBadge
-import dev.keel.core.dashboard.ScreenSlot
-import dev.keel.core.designsystem.model.NoticeStripModel
-import dev.keel.core.onboarding.tips.NewsNotice
-import dev.keel.core.onboarding.tips.Tips
-import dev.keel.core.sdui.home.HomeSection
-import dev.keel.core.sdui.home.NoticeStripSection
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.content.HostedContent
+import dev.keel.foundation.dashboard.ProfileBadge
+import dev.keel.foundation.dashboard.ScreenSlot
+import dev.keel.foundation.designsystem.model.NoticeStripModel
+import dev.keel.foundation.onboarding.tips.NewsNotice
+import dev.keel.foundation.onboarding.tips.Tips
+import dev.keel.foundation.sdui.home.HomeSection
+import dev.keel.foundation.sdui.home.NoticeStripSection
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -83,7 +83,7 @@ internal class NewsNoticeSlot(private val tips: Tips, content: HostedContent) : 
         const val DISMISS = "news/dismiss"
 
         /** Profile › What's new (the same action as the "What's new" tile). */
-        const val ALL = dev.keel.core.model.ActionUri.WHATS_NEW
+        const val ALL = dev.keel.foundation.model.ActionUri.WHATS_NEW
         private const val NOVEDADES = "config/whats-new.json"
 
         /** The strip: one item by its name; several, how many and which is the newest. */

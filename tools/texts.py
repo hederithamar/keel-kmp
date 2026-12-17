@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The app's texts, in its languages: `Texts.kt` (core:common) comes from config/texts/*.toml.
+"""The app's texts, in its languages: `Texts.kt` (foundation:common) comes from config/texts/*.toml.
 
     python3 -I tools/texts.py            # regenerates Texts.kt
     python3 -I tools/texts.py --check    # (verify.sh) Texts.kt up to date, languages complete and no loose text in the code
@@ -30,7 +30,7 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "config/texts"
-OUTPUT = ROOT / "core/common/src/commonMain/kotlin/dev/keel/core/common/Texts.kt"
+OUTPUT = ROOT / "foundation/common/src/commonMain/kotlin/dev/keel/foundation/common/Texts.kt"
 IOS = ROOT / "iosApp/App"
 ANDROID_LOCALES = ROOT / "apps/app-android/src/main/res/xml/locales_config.xml"
 # What iOS says on the app's behalf (Info.plist) and which text it comes from: "section.key".
@@ -192,7 +192,7 @@ def generate(sections: dict) -> str:
         "// Generated from config/texts (python3 -I tools/texts.py): do not edit by hand.",
         '@file:Suppress("all")',
         "",
-        "package dev.keel.core.common",
+        "package dev.keel.foundation.common",
         "",
         "/**",
         " * The app's texts, in the person's language ([AppLanguage]). Each section is a file in `config/texts`;",
@@ -248,7 +248,7 @@ SHOWN = re.compile(r'(?:\bText\(|\b(?:text|label|title|subtitle|message|placehol
 # For whoever writes the code, not for the person: programming errors, logging and technical names.
 DEVELOPER = re.compile(r"\b(error|require|requireNotNull|check|checkNotNull|TODO|println|assert\w*|fail)\(|\b(?:Log|log|logger)\.|Exception\(|testTag\(")
 FIXED = "fixed-text"
-SKIP = ("/build/", "/commonTest/", "/jvmTest/", "/androidUnitTest/", "/iosTest/", "/test/", "/androidTest/", "build-logic/", "/core/testing/", "/tools/", "/designsystem/catalog/", "/impl/debug/", "/domain/FeatureFlags.kt")
+SKIP = ("/build/", "/commonTest/", "/jvmTest/", "/androidUnitTest/", "/iosTest/", "/test/", "/androidTest/", "build-logic/", "/foundation/testing/", "/tools/", "/designsystem/catalog/", "/impl/debug/", "/domain/FeatureFlags.kt")
 
 
 def loose() -> list:

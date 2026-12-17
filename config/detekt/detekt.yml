@@ -140,7 +140,7 @@ keel:
   # To wrap another one, add it here with the name of your component.
   MaterialOutsideDesignSystem:
     active: true
-    allowedPaths: ['/core/designsystem/']
+    allowedPaths: ['/foundation/designsystem/']
     components:
       - 'Button=KeelButton'
       - 'OutlinedButton=KeelButton'
@@ -163,6 +163,6 @@ keel:
   ProviderSdkOutsideItsModule:
     active: true
     providers:
-      - 'com.google.firebase=/core/analytics/,/core/notifications/,/apps/app-android/'
-      - 'dev.gitlive.firebase=/core/data/'
+      - 'com.google.firebase=/foundation/analytics/,/foundation/notifications/,/apps/app-android/'
+      - 'dev.gitlive.firebase=/foundation/data/'
       - 'com.revenuecat=/extras/revenuecat/'

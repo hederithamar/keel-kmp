@@ -27,11 +27,11 @@ done
 # The app itself against the rules: what it writes to grant, redeem and remove roles (RoleGrantsEmulatorTest). Only
 # in the full run; `--rerun` because for Gradle nothing changed between a run with the emulator and one without it.
 if [ "$#" -eq 0 ]; then
-  echo "== the app against the rules (:core:data:jvmTest RoleGrantsEmulatorTest)"
+  echo "== the app against the rules (:foundation:data:jvmTest RoleGrantsEmulatorTest)"
   out=$(env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy \
     NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost \
     firebase emulators:exec --only auth,firestore --project demo-keel \
-    "../../gradlew -p ../.. -q :core:data:jvmTest --tests '*RoleGrantsEmulatorTest' --rerun" 2>&1)
+    "../../gradlew -p ../.. -q :foundation:data:jvmTest --tests '*RoleGrantsEmulatorTest' --rerun" 2>&1)
   if [ $? -ne 0 ]; then echo "$out"; failed+=("RoleGrantsEmulatorTest"); else echo "   passed"; fi
 fi
 

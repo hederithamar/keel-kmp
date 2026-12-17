@@ -1,10 +1,10 @@
 package dev.keel.feature.home.impl
 
-import dev.keel.core.common.AppLanguage
-import dev.keel.core.common.Texts
-import dev.keel.core.dashboard.HubChrome
-import dev.keel.core.dashboard.ScreenLayoutParser
-import dev.keel.core.dashboard.SimpleChrome
+import dev.keel.foundation.common.AppLanguage
+import dev.keel.foundation.common.Texts
+import dev.keel.foundation.dashboard.HubChrome
+import dev.keel.foundation.dashboard.ScreenLayoutParser
+import dev.keel.foundation.dashboard.SimpleChrome
 import dev.keel.feature.home.impl.dashboard.AllDashboard
 import dev.keel.feature.home.impl.dashboard.HomeDashboard
 import dev.keel.feature.home.impl.dashboard.json

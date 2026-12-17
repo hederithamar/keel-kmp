@@ -1,6 +1,6 @@
 package dev.keel.extras.drawing
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,7 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.keel.core.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.KeelTheme
 import kotlin.math.roundToInt
 
 /**

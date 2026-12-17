@@ -1,12 +1,12 @@
 # KeelPanel
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelPanel.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelPanel.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelPanel.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelPanel.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelPanel.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelPanel.kt)
 
 Catalog sample "rows" (Content), in light and in dark:
 
-![rows, light](../../core/designsystem/src/jvmTest/snapshots/rows-light.png) ![rows, dark](../../core/designsystem/src/jvmTest/snapshots/rows-dark.png)
+![rows, light](../../foundation/designsystem/src/jvmTest/snapshots/rows-light.png) ![rows, dark](../../foundation/designsystem/src/jvmTest/snapshots/rows-dark.png)
 
 ## KeelPanel
 

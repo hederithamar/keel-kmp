@@ -1,11 +1,11 @@
 package dev.keel.app
 
-import dev.keel.core.designsystem.layout.ScrollToTopRequests
+import dev.keel.foundation.designsystem.layout.ScrollToTopRequests
 import androidx.navigation3.runtime.NavKey
-import dev.keel.core.navigation.Navigator
+import dev.keel.foundation.navigation.Navigator
 import androidx.compose.runtime.Composable
 import dev.keel.apps.shell.openProfile
-import dev.keel.core.dashboard.AppSideNav
+import dev.keel.foundation.dashboard.AppSideNav
 import dev.keel.feature.home.api.HomeRoute
 import dev.keel.feature.profile.api.ProfileRoute
 

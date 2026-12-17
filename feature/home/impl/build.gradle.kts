@@ -5,6 +5,6 @@ plugins {
 kotlin {
     sourceSets.commonMain.dependencies {
         implementation(projects.feature.home.api)
-        implementation(projects.core.dashboard)
+        implementation(projects.foundation.dashboard)
     }
 }

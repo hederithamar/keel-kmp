@@ -1,6 +1,6 @@
 package dev.keel.extras.drawing
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -173,7 +173,7 @@ private fun ClearAll(onClear: () -> Unit) {
 
 @Composable
 private fun ColumnScope.Caption(text: String) {
-    Text(text, style = dev.keel.core.designsystem.theme.KeelTheme.typography.labelMedium, color = Soft)
+    Text(text, style = dev.keel.foundation.designsystem.theme.KeelTheme.typography.labelMedium, color = Soft)
 }
 
 /** A square glass button with its icon (undo, redo, eraser); [on] paints it white. */
@@ -257,7 +257,7 @@ internal fun ToolIcon(tool: Tool, tint: Color) {
 /** The undo arrow (or the redo one, reversed). */
 @Composable
 private fun UndoIcon(tint: Color, redo: Boolean) {
-    Text(if (redo) "↷" else "↶", style = dev.keel.core.designsystem.theme.KeelTheme.typography.titleMedium, color = tint)
+    Text(if (redo) "↷" else "↶", style = dev.keel.foundation.designsystem.theme.KeelTheme.typography.titleMedium, color = tint)
 }
 
 internal fun rgb(c: Int): Color = Color(-0x1000000 or c)
@@ -265,7 +265,7 @@ internal fun rgb(c: Int): Color = Color(-0x1000000 or c)
 internal val Deep = Color(0xFF1E1446)
 internal val Soft = Color.White.copy(alpha = 0.72f)
 internal val Glass = Color.White.copy(alpha = 0.12f)
-internal val KeelLabel @Composable get() = dev.keel.core.designsystem.theme.KeelTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+internal val KeelLabel @Composable get() = dev.keel.foundation.designsystem.theme.KeelTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
 
 private val DOTS = listOf(4.dp, 8.dp, 13.dp, 20.dp)
 private const val COLUMNS = 3

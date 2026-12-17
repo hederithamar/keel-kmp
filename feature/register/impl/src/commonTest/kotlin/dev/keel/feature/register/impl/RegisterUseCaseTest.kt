@@ -1,9 +1,9 @@
 package dev.keel.feature.register.impl
 
-import dev.keel.core.common.AppError
-import dev.keel.core.common.Outcome
-import dev.keel.core.domain.AuthRepository
-import dev.keel.core.model.User
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.common.Outcome
+import dev.keel.foundation.domain.AuthRepository
+import dev.keel.foundation.model.User
 import dev.keel.feature.register.impl.domain.RegisterForm
 import dev.keel.feature.register.impl.domain.RegisterResult
 import dev.keel.feature.register.impl.domain.RegisterUseCase

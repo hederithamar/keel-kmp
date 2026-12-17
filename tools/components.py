@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The component documentation, with the same tree as the code: one page per file in
-core/designsystem/.../component, built from its KDoc, its signature and its catalog sample.
+foundation/designsystem/.../component, built from its KDoc, its signature and its catalog sample.
 
     python3 -I tools/components.py           # writes docs/components/
     python3 -I tools/components.py --check   # fails if it is not up to date with the code (tools/verify.sh runs it)
@@ -12,9 +12,9 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component"
-CATALOG = ROOT / "core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/catalog/KeelCatalog.kt"
-SNAPSHOTS = "core/designsystem/src/jvmTest/snapshots"
+SOURCE = ROOT / "foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component"
+CATALOG = ROOT / "foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/catalog/KeelCatalog.kt"
+SNAPSHOTS = "foundation/designsystem/src/jvmTest/snapshots"
 OUT = ROOT / "docs" / "components"
 START = re.compile(r"^(?:@Composable\s+)?(?:(public|internal|private)\s+)?(?:inline\s+)?fun\s+(?:<[^>]+>\s+)?(?:[\w.<>?, ]+\.)?(\w+)\s*\(", re.M)
 ENTRY = re.compile(r'CatalogEntry\("([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\)')
@@ -119,7 +119,7 @@ def build() -> dict:
     files[OUT / "README.md"] = "\n".join([
         "# Components", "",
         "<!-- Generated (python3 -I tools/components.py): do not edit by hand. -->", "",
-        "One page per file in `core/designsystem/.../component`, with the same name: what it says comes from the KDoc, the",
+        "One page per file in `foundation/designsystem/.../component`, with the same name: what it says comes from the KDoc, the",
         "parameters from the signature, and the image from its sample in the catalog (`KeelCatalog`). `tools/verify.sh`",
         "fails if a page is not up to date with its code.", "",
         "## How to extend one", "",
@@ -128,12 +128,12 @@ def build() -> dict:
         "- **A variant** (another button style, another card tone) is one more value in its model (`ButtonStyle`,",
         "  `ColorFamily`), not a copied component.",
         "- **A new one** goes in `component/` with its KDoc, its sample in `KeelCatalog` and its snapshot",
-        "  (`KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests \"*CatalogSnapshotTest*\"`); its page",
+        "  (`KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests \"*CatalogSnapshotTest*\"`); its page",
         "  shows up here when you run `python3 -I tools/components.py`.",
         "- **Motion** respects `KeelTheme.motion` (full, reduced or off): use its `tween`/`gentle`, not",
         "  loose durations.",
         "- In a project, a component of your own goes in your feature or in a module of yours; only what serves any app",
-        "  goes into `core/designsystem`.", "",
+        "  goes into `foundation/designsystem`.", "",
         "Why things are the way they are: [decisions](../decisions/README.md).", "",
         "| File | Provides | What it is |", "| --- | --- | --- |", *index]) + "\n"
     return files

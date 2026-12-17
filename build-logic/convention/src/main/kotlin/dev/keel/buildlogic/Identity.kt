@@ -6,7 +6,7 @@ import java.util.Properties
 
 /**
  * The project's identity (`identity.properties` at the root): name, id, version, colors, site, contact and time zone. It is the
- * only place where it is stated; the build hands it out (Android, desktop and `AppIdentity` in core:common).
+ * only place where it is stated; the build hands it out (Android, desktop and `AppIdentity` in foundation:common).
  */
 class Identity(private val values: Properties) {
     val name: String get() = required("app.name")

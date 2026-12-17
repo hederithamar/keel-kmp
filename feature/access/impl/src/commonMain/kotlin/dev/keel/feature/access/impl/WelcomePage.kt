@@ -1,6 +1,6 @@
 package dev.keel.feature.access.impl
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,19 +30,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import dev.keel.core.common.AppIdentity
-import dev.keel.core.designsystem.component.KeelHeroGoldButton
-import dev.keel.core.designsystem.component.LightStatusBarIcons
-import dev.keel.core.designsystem.component.MOTIF_DOTS
-import dev.keel.core.designsystem.component.heroMotif
-import dev.keel.core.designsystem.layout.contentWidth
-import dev.keel.core.designsystem.motion.appearIn
-import dev.keel.core.designsystem.motion.rememberEntrance
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.designsystem.theme.color
-import dev.keel.core.onboarding.LocalStepFullScreen
-import dev.keel.core.onboarding.LocalStepTop
+import dev.keel.foundation.common.AppIdentity
+import dev.keel.foundation.designsystem.component.KeelHeroGoldButton
+import dev.keel.foundation.designsystem.component.LightStatusBarIcons
+import dev.keel.foundation.designsystem.component.MOTIF_DOTS
+import dev.keel.foundation.designsystem.component.heroMotif
+import dev.keel.foundation.designsystem.layout.contentWidth
+import dev.keel.foundation.designsystem.motion.appearIn
+import dev.keel.foundation.designsystem.motion.rememberEntrance
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.onboarding.LocalStepFullScreen
+import dev.keel.foundation.onboarding.LocalStepTop
 
 /**
  * The welcome (see [WelcomeStep]): it fills the whole screen, over the brand color, greets by name and says

@@ -1,10 +1,10 @@
 package dev.keel.feature.profile.impl.ui
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import dev.keel.feature.profile.impl.presentation.SavedViewModel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.itemsIndexed
-import dev.keel.core.designsystem.motion.appearIn
+import dev.keel.foundation.designsystem.motion.appearIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,15 +20,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.keel.core.designsystem.component.KeelCard
-import dev.keel.core.designsystem.component.KeelTopBar
-import dev.keel.core.designsystem.layout.contentWidth
-import dev.keel.core.designsystem.model.CardModel
-import dev.keel.core.designsystem.model.TopBarModel
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.designsystem.theme.color
-import dev.keel.core.model.SavedItem
+import dev.keel.foundation.designsystem.component.KeelCard
+import dev.keel.foundation.designsystem.component.KeelTopBar
+import dev.keel.foundation.designsystem.layout.contentWidth
+import dev.keel.foundation.designsystem.model.CardModel
+import dev.keel.foundation.designsystem.model.TopBarModel
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.model.SavedItem
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 /** Profile › Saved: saved articles, screens and courses, most recent first. Tapping one opens it. */

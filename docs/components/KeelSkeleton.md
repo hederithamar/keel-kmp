@@ -1,12 +1,12 @@
 # KeelSkeleton
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSkeleton.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSkeleton.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSkeleton.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelSkeleton.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSkeleton.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelSkeleton.kt)
 
 Catalog sample "skeleton" (State), in light and in dark:
 
-![skeleton, light](../../core/designsystem/src/jvmTest/snapshots/skeleton-light.png) ![skeleton, dark](../../core/designsystem/src/jvmTest/snapshots/skeleton-dark.png)
+![skeleton, light](../../foundation/designsystem/src/jvmTest/snapshots/skeleton-light.png) ![skeleton, dark](../../foundation/designsystem/src/jvmTest/snapshots/skeleton-dark.png)
 
 ## KeelSkeleton
 

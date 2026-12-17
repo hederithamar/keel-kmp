@@ -48,7 +48,8 @@ val webEnabled = providers.gradleProperty("keel.target.web").orNull?.toBoolean()
 // Modules are discovered by folder, so a project adds its own without touching this file
 // (and gets what is new in Keel with no conflicts):
 //   apps/shell and apps/<app>-shared, with their entry points apps/<app>-android and apps/<app>-desktop if they exist
-//   core/<module>
+//   foundation/<module>: the base's
+//   core/<module>: the project's shared modules
 //   feature/<name>/api and feature/<name>/impl
 //   extras/<module>: optional; only the ones `extras` names in project.properties come in (extras/README.md)
 fun File.modules() = listFiles { f -> f.isDirectory && File(f, "build.gradle.kts").exists() }.orEmpty().sortedBy { it.name }
@@ -62,6 +63,8 @@ for (dir in file("apps").modules()) {
         dir.name.endsWith("-web") -> if (webEnabled) include(":apps:${dir.name}")
     }
 }
+for (dir in file("foundation").modules()) include(":foundation:${dir.name}")
+// The project's shared modules: what several of its features use (the base ships none, so they never clash).
 for (dir in file("core").modules()) include(":core:${dir.name}")
 // The optional modules: `keel.extras=drawing,other`, or `all` for every one (this is how the base's verification compiles them).
 // A project names them in project.properties (`extras=purchases,revenuecat`); `-Pkeel.extras=` is for testing.

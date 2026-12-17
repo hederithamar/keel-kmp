@@ -1,12 +1,12 @@
 # KeelEyebrow
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelEyebrow.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelEyebrow.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelEyebrow.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelEyebrow.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelEyebrow.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelEyebrow.kt)
 
 Catalog sample "headers" (Content), in light and in dark:
 
-![headers, light](../../core/designsystem/src/jvmTest/snapshots/headers-light.png) ![headers, dark](../../core/designsystem/src/jvmTest/snapshots/headers-dark.png)
+![headers, light](../../foundation/designsystem/src/jvmTest/snapshots/headers-light.png) ![headers, dark](../../foundation/designsystem/src/jvmTest/snapshots/headers-dark.png)
 
 ## KeelEyebrow
 

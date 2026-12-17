@@ -116,7 +116,7 @@ def main() -> None:
         check("it warns that it still has the factory logo, and not about the colors it already changed",
               "WARNING: the project still has the factory logo" in brand and "factory colors" not in brand, brand)
         check("the base itself does not get that warning", "WARNING" not in run(sys.executable, "-I", "tools/brand.py", "--check", cwd=base).stdout)
-        texts = (project / "core/common/src/commonMain/kotlin/dev/keel/core/common/Texts.kt").read_text(encoding="utf-8")
+        texts = (project / "foundation/common/src/commonMain/kotlin/dev/keel/foundation/common/Texts.kt").read_text(encoding="utf-8")
         check("its sign-in tagline ends up in its texts, not in the base's", 'Your shop, \\"at hand\\".' in texts and "in one place" not in texts)
         state = tomllib.loads((project / "project.toml").read_text(encoding="utf-8"))["base"]
         check("it records which base it is born from", state["commit"] == run("git", "rev-parse", "--short", "HEAD", cwd=base).stdout.strip() and state["migrations"] == [])
@@ -135,7 +135,7 @@ def main() -> None:
             "feature/orders/impl/src/commonTest/kotlin/dev/keel/feature/orders/impl/OrdersViewModelTest.kt")))
         check("its texts go with the project's, not with the base's",
               (project / "config/texts/project/orders.toml").exists() and not (project / "config/texts/orders.toml").exists())
-        texts = (project / "core/common/src/commonMain/kotlin/dev/keel/core/common/Texts.kt").read_text(encoding="utf-8")
+        texts = (project / "foundation/common/src/commonMain/kotlin/dev/keel/foundation/common/Texts.kt").read_text(encoding="utf-8")
         check("and they can already be used", "object Orders {" in texts and '"Pedidos"' in texts)
         shutil.copytree(project / "tools/templates/feature", project / "tools/templates/project/feature")
         own = project / "tools/templates/project/feature/feature/__name__/api/build.gradle.kts.tmpl"
@@ -153,8 +153,8 @@ def main() -> None:
             "app.modules=:extras:purchases, :extras:revenuecat, :feature:orders:api, :feature:orders:impl"), encoding="utf-8")
         screens = project / "apps/app-shared/src/commonMain/kotlin/dev/keel/app/ProjectScreens.kt"
         code = screens.read_text(encoding="utf-8")
-        code = code.replace("import dev.keel.core.navigation.Navigator\n",
-                            "import dev.keel.core.navigation.Navigator\nimport dev.keel.feature.orders.api.OrdersRoute\n"
+        code = code.replace("import dev.keel.foundation.navigation.Navigator\n",
+                            "import dev.keel.foundation.navigation.Navigator\nimport dev.keel.feature.orders.api.OrdersRoute\n"
                             "import dev.keel.feature.orders.impl.ordersScreen\n")
         code = code.replace("internal fun NavScreens.projectScreens(navigator: Navigator) {\n",
                             "internal fun NavScreens.projectScreens(navigator: Navigator) {\n    ordersScreen(onBack = { navigator.back() })\n")
@@ -170,7 +170,7 @@ def main() -> None:
             inside = {**os.environ, **ENV, "KEEL_INSIDE_SETUP": "1"}
             # What the setup tells whoever creates the project: with other colors, the catalog snapshots are recorded again.
             print("   thorough: recording the catalog snapshots with the project's brand…", flush=True)
-            subprocess.run(["./gradlew", ":core:designsystem:jvmTest", "--tests", "*CatalogSnapshotTest*", "-q"], cwd=project,
+            subprocess.run(["./gradlew", ":foundation:designsystem:jvmTest", "--tests", "*CatalogSnapshotTest*", "-q"], cwd=project,
                            capture_output=True, text=True, env={**inside, "KEEL_SNAPSHOTS_RECORD": "1"})
             print("   thorough: tools/verify.sh inside the freshly created project…", flush=True)
             done = subprocess.run(["tools/verify.sh"], cwd=project, capture_output=True, text=True, env=inside)

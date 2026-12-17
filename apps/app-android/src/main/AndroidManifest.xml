@@ -5,7 +5,7 @@
     <!-- Notices and reminders (local and push). Android 13+ asks for it when they are turned on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- So reminders sound at their exact time (Android 12+: "Alarms & reminders", granted by the
-         person in settings). Alarms are set again when the phone restarts (core:notifications › LocalAlarms). -->
+         person in settings). Alarms are set again when the phone restarts (foundation:notifications › LocalAlarms). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Listen to audio with the screen off: the audio service with its controls in the notification. -->
@@ -32,17 +32,17 @@
         <meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false" />
         <!-- Push notices (FCM). With the app closed, Android shows them with this icon in the "notices" channel. -->
         <service
-            android:name="dev.keel.core.notifications.KeelMessagingService"
+            android:name="dev.keel.foundation.notifications.KeelMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-        <!-- The app's audio (core:audio): it keeps playing outside the app; Media3 puts the controls in the notification
+        <!-- The app's audio (foundation:audio): it keeps playing outside the app; Media3 puts the controls in the notification
              and on the lock screen. exported: so headphones, the watch and the car control it. Who connects
              is filtered by the service (KeelAudioService › onConnect): the system and the app, nobody else. -->
         <service
-            android:name="dev.keel.core.audio.KeelAudioService"
+            android:name="dev.keel.foundation.audio.KeelAudioService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
@@ -50,19 +50,19 @@
             </intent-filter>
         </service>
         <!-- Local notices (reminders, unread notices): the alarm sounds and it is shown. -->
-        <!-- Tapping an app notification brings its link through here (core:notifications › NotificationOpenActivity).
+        <!-- Tapping an app notification brings its link through here (foundation:notifications › NotificationOpenActivity).
              Not exported: another app cannot open an internal screen by sending a link. -->
         <activity
-            android:name="dev.keel.core.notifications.NotificationOpenActivity"
+            android:name="dev.keel.foundation.notifications.NotificationOpenActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <receiver
-            android:name="dev.keel.core.notifications.LocalAlarmReceiver"
+            android:name="dev.keel.foundation.notifications.LocalAlarmReceiver"
             android:exported="false" />
         <receiver
-            android:name="dev.keel.core.notifications.LocalAlarmRestorer"
+            android:name="dev.keel.foundation.notifications.LocalAlarmRestorer"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -112,9 +112,9 @@
                 <data android:scheme="${applicationId}" android:host="screen" />
             </intent-filter>
         </activity>
-        <!-- "Continue with Apple": the site's auth/apple/ page returns here (core:auth › AppleSignIn.android.kt). -->
+        <!-- "Continue with Apple": the site's auth/apple/ page returns here (foundation:auth › AppleSignIn.android.kt). -->
         <activity
-            android:name="dev.keel.core.auth.AppleSignInReturnActivity"
+            android:name="dev.keel.foundation.auth.AppleSignInReturnActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"

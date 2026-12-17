@@ -1,6 +1,6 @@
 package dev.keel.feature.profile.impl.ui
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 import dev.keel.feature.profile.impl.presentation.WhatsNewViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,16 +28,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.keel.core.designsystem.component.KeelTopBar
-import dev.keel.core.designsystem.layout.contentWidth
-import dev.keel.core.designsystem.model.TopBarModel
-import dev.keel.core.designsystem.motion.appearIn
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.designsystem.theme.color
-import dev.keel.core.onboarding.tips.WhatsNewItem
-import dev.keel.core.designsystem.component.KeelIcons
-import dev.keel.core.designsystem.component.KeelPanel
+import dev.keel.foundation.designsystem.component.KeelTopBar
+import dev.keel.foundation.designsystem.layout.contentWidth
+import dev.keel.foundation.designsystem.model.TopBarModel
+import dev.keel.foundation.designsystem.motion.appearIn
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.onboarding.tips.WhatsNewItem
+import dev.keel.foundation.designsystem.component.KeelIcons
+import dev.keel.foundation.designsystem.component.KeelPanel
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
@@ -95,7 +95,7 @@ internal fun WhatsNewScreen(onBack: () -> Unit, onAction: (String) -> Unit, view
             ),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            if (groups?.isEmpty() == true) item(key = "empty") { Empty(onOpenHome = { onAction(dev.keel.core.model.ActionUri.HOME) }) }
+            if (groups?.isEmpty() == true) item(key = "empty") { Empty(onOpenHome = { onAction(dev.keel.foundation.model.ActionUri.HOME) }) }
             if (both) item(key = "filters") {
                 Row(Modifier.padding(bottom = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     Filter.entries.forEach { f -> FilterChip(f.label, selected = f == filter) { filter = f } }

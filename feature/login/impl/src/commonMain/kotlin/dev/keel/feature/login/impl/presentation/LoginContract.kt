@@ -1,7 +1,7 @@
 package dev.keel.feature.login.impl.presentation
 
-import dev.keel.core.common.AppError
-import dev.keel.core.model.AppleCredential
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.model.AppleCredential
 
 data class LoginUiState(
     val email: String = "",

@@ -1,6 +1,6 @@
 package dev.keel.extras.drawing
 
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.Texts
 
 /*
  * A drawing in the app. It is saved as strokes and shapes, not as an image: it weighs

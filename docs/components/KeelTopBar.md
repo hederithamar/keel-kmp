@@ -1,12 +1,12 @@
 # KeelTopBar
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelTopBar.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelTopBar.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelTopBar.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelTopBar.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelTopBar.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelTopBar.kt)
 
 Catalog sample "top-bar" (Structure), in light and in dark:
 
-![top-bar, light](../../core/designsystem/src/jvmTest/snapshots/top-bar-light.png) ![top-bar, dark](../../core/designsystem/src/jvmTest/snapshots/top-bar-dark.png)
+![top-bar, light](../../foundation/designsystem/src/jvmTest/snapshots/top-bar-light.png) ![top-bar, dark](../../foundation/designsystem/src/jvmTest/snapshots/top-bar-dark.png)
 
 ## KeelTopBar
 
@@ -14,7 +14,7 @@ DS top bar. With [glass] it is glass: content marked with [glassSource]
 looks blurred as it passes underneath (put the list behind it using the Scaffold padding
 as contentPadding). Without [glass] it is solid.
 
-Actions are identified by id ([dev.keel.core.designsystem.model.TopBarAction.id]),
+Actions are identified by id ([dev.keel.foundation.designsystem.model.TopBarAction.id]),
 the same way they would arrive through SDUI.
 
 | Parameter | Type | Default |

@@ -13,9 +13,9 @@ cd "$(dirname "$0")/.."
 git remote get-url base >/dev/null 2>&1 || { echo "The base remote is missing: git remote add base <url of the base>"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "You have uncommitted changes: commit them or set them aside before updating."; exit 1; }
 git fetch --quiet base "refs/tags/$1:refs/tags/base-$1"
-generated="core/domain/src/commonMain/kotlin/dev/keel/core/domain/Permissions.kt
-core/domain/src/commonMain/kotlin/dev/keel/core/domain/RoleCatalog.kt
-core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/BrandMarkShapes.kt
+generated="foundation/domain/src/commonMain/kotlin/dev/keel/foundation/domain/Permissions.kt
+foundation/domain/src/commonMain/kotlin/dev/keel/foundation/domain/RoleCatalog.kt
+foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/BrandMarkShapes.kt
 backend/firebase/rules/31-catalog.rules
 backend/firebase/functions/catalog.json
 backend/firebase/functions/texts.json
@@ -26,11 +26,11 @@ apps/app-android/src/main/res/drawable
 apps/app-android/src/main/res/mipmap/ic_launcher.xml
 apps/app-desktop/icons
 iosApp/App/Assets.xcassets
-core/common/src/commonMain/kotlin/dev/keel/core/common/Texts.kt
+foundation/common/src/commonMain/kotlin/dev/keel/foundation/common/Texts.kt
 apps/app-android/src/main/res/xml/locales_config.xml
 iosApp/App/en.lproj
 iosApp/App/es.lproj
-core/designsystem/src/jvmTest/snapshots"
+foundation/designsystem/src/jvmTest/snapshots"
 python3 -I tools/migrations.py before "base-$1"
 if ! git merge --no-ff --no-commit "base-$1"; then
   # What is generated: the base's version is taken and it is regenerated below.
@@ -66,4 +66,4 @@ fi
 git commit --quiet -m "Update the base to $1"
 echo "Base updated to $1. Run tools/verify.sh before going on."
 echo "If your brand is not the factory one and the base changed components, record the catalog snapshots again:"
-echo "  KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests \"*CatalogSnapshotTest*\""
+echo "  KEEL_SNAPSHOTS_RECORD=1 ./gradlew :foundation:designsystem:jvmTest --tests \"*CatalogSnapshotTest*\""

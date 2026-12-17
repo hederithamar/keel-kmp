@@ -19,7 +19,7 @@ import tomllib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "config" / "brand.toml"
 IDENTITY = ROOT / "identity.properties"
-KOTLIN = ROOT / "core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/BrandMarkShapes.kt"
+KOTLIN = ROOT / "foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/BrandMarkShapes.kt"
 RES = ROOT / "apps/app-android/src/main/res"
 ICONS = ROOT / "apps/app-desktop/icons"
 IOS = ROOT / "iosApp/App/Assets.xcassets"
@@ -69,7 +69,7 @@ def num(value: float) -> str:
 def kotlin(shapes) -> str:
     rows = "\n".join(f'        BrandShape("{d}", {num(a)}f),' for d, a in shapes)
     return (
-        f"// {NOTE}\npackage dev.keel.core.designsystem.component\n\n"
+        f"// {NOTE}\npackage dev.keel.foundation.designsystem.component\n\n"
         "/** A filled shape of the logo: its path (SVG syntax, 120 box) and how solid it is. */\n"
         "internal class BrandShape(val path: String, val alpha: Float)\n\n"
         "/** The shapes of the project logo, in the order the loading light travels over them. */\n"

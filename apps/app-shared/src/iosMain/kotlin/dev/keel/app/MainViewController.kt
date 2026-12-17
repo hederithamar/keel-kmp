@@ -7,7 +7,7 @@ import platform.CoreGraphics.CGSizeMake
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGPointMake
 import kotlinx.cinterop.ExperimentalForeignApi
-import dev.keel.core.designsystem.layout.ScrollToTopRequests
+import dev.keel.foundation.designsystem.layout.ScrollToTopRequests
 import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import platform.Foundation.NSUserDefaults

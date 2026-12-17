@@ -17,11 +17,11 @@ PR (it skips it when only documentation changed); if this table and the script d
 | Dependency licenses, against the allowed list | `config/licenses.toml` | `python3 -I tools/licenses.py --check` | The computer | Step 5 |
 | Server functions | `backend/firebase/functions/test_role_notices.py` | `python3 -I backend/firebase/functions/test_role_notices.py` | The computer | Step 2 |
 | Firestore rules | `backend/firebase/tests/*_test.py` | `backend/firebase/tests/run.sh roles` | Firebase emulator | Step 2 (if the CLI is there) |
-| The app against the real rules | `core/data/src/jvmTest/.../RoleGrantsEmulatorTest.kt` | `backend/firebase/tests/run.sh` (no names) | Firebase emulator | Step 2 |
+| The app against the real rules | `foundation/data/src/jvmTest/.../RoleGrantsEmulatorTest.kt` | `backend/firebase/tests/run.sh` (no names) | Firebase emulator | Step 2 |
 | Architecture and design limits | `config/detekt/`, `tools/detekt-rules/` | `./gradlew -Pkeel.extras=all detekt` | The computer | Step 3 |
 | Logic (ViewModels, repositories, domain) | `src/commonTest` of each module | `./gradlew :feature:roles:impl:jvmTest` | JVM | Step 4 |
-| Components and screens in Compose | `src/jvmTest` (`runComposeUiTest`) | `./gradlew :core:designsystem:jvmTest` | JVM, windowless | Step 4 |
-| Catalog snapshots, light and dark | `core/designsystem/src/jvmTest/snapshots` | `./gradlew :core:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` | JVM (Skia) | Step 4 |
+| Components and screens in Compose | `src/jvmTest` (`runComposeUiTest`) | `./gradlew :foundation:designsystem:jvmTest` | JVM, windowless | Step 4 |
+| Catalog snapshots, light and dark | `foundation/designsystem/src/jvmTest/snapshots` | `./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` | JVM (Skia) | Step 4 |
 | Smoke: the whole app with the fake backend | `apps/app-desktop/src/test` | `./gradlew :apps:app-desktop:test` | JVM | Step 4 |
 | That everything compiles | — | `./gradlew compileAndroidMain compileKotlinIosSimulatorArm64` | Android, iOS, desktop | Step 5 |
 | End to end: the real app, tapped like a person would | `.maestro/` | `tools/e2e.sh` | Android phone or emulator, in English | No (see below) |
@@ -74,9 +74,9 @@ this table (and saying why) in the same commit.
 | --- | --- |
 | Navigate | `NavKey` routes in the feature's `api`; exits through callbacks ([recipes](recipes.md)) |
 | Put a text on screen | `config/texts/*.toml` → `Texts` |
-| Store something on the device | `Settings` behind an interface in `core/domain` (like `ThemeSettings`) |
-| Talk to the server | A repository in `core/data` behind an interface in `core/domain`, with its fake version |
-| A visual component | `Keel*` from `core/designsystem`; Material directly only where detekt allows it |
+| Store something on the device | `Settings` behind an interface in `foundation/domain` (like `ThemeSettings`) |
+| Talk to the server | A repository in `foundation/data` behind an interface in `foundation/domain`, with its fake version |
+| A visual component | `Keel*` from `foundation/designsystem`; Material directly only where detekt allows it |
 | Turn a part on or off | A `FeatureFlag` contributed to the graph |
 | Show that something is loading | `KeelSpinner` with `rememberSpinner(loading)` (completes its turn when it finishes); in a button, `ButtonModel(loading = …)` |
 | An external provider (payments, maps, errors) | Its module, its interface and its version that does nothing ([decision 008](decisions/008-one-module-per-provider.md)) |
@@ -101,9 +101,9 @@ feature that `tools/new_feature.py` creates is already born with its own.
 
 ### Shared doubles
 
-Before writing an `object : SomethingRepository` inside a test, see whether it is already in `core/testing`. Every
-`feature/*/impl` has it in its tests without declaring it; a module under `core/` or `extras/` adds it to its
-`commonTest` (`implementation(projects.core.testing)`).
+Before writing an `object : SomethingRepository` inside a test, see whether it is already in `foundation/testing`. Every
+`feature/*/impl` has it in its tests without declaring it; a module under `foundation/` or `extras/` adds it to its
+`commonTest` (`implementation(projects.foundation.testing)`).
 
 | Double | Instead of | Useful for |
 | --- | --- | --- |

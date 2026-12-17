@@ -11,17 +11,17 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            api(projects.core.common)
+            api(projects.foundation.common)
             api(libs.kotlinx.coroutines.core)
             // The base's server: `purchases/{uid}` in Firestore and the function that brings it up to date.
-            implementation(projects.core.data)
+            implementation(projects.foundation.data)
             implementation(libs.ktor.client.core)
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
-            implementation(projects.core.testing)
+            implementation(projects.foundation.testing)
             implementation(libs.ktor.client.mock)
         }
     }

@@ -1,11 +1,11 @@
 package dev.keel.feature.profile.impl.navigation
 
-import dev.keel.core.navigation.NavScreens
+import dev.keel.foundation.navigation.NavScreens
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import dev.keel.feature.profile.impl.ui.HiddenContentScreen
 import dev.keel.feature.profile.api.HiddenContentRoute
-import dev.keel.core.designsystem.motion.KeelSharedDestination
-import dev.keel.core.model.SavedItem
+import dev.keel.foundation.designsystem.motion.KeelSharedDestination
+import dev.keel.foundation.model.SavedItem
 import dev.keel.feature.profile.api.ProfileRoute
 import dev.keel.feature.profile.api.SavedRoute
 import dev.keel.feature.profile.api.WhatsNewRoute

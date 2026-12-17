@@ -32,7 +32,7 @@ android {
         if (testEnvironment) applicationIdSuffix = ".dev"
         manifestPlaceholders["appLabel"] = if (testEnvironment) "${identity.name} Test" else identity.name
         // Firebase starts on its own from these resources when the app opens (before the manual initialization of
-        // core:notifications), as if they came from google-services.json. From local.properties; without the app id it does not start.
+        // foundation:notifications), as if they came from google-services.json. From local.properties; without the app id it does not start.
         // The brand colors (identity.properties): the icon and startup background, and the logo's.
         resValue("color", "keel_brand", identity.brandColor)
         resValue("color", "keel_splash", identity.brandColor)
@@ -93,11 +93,11 @@ dependencies {
     // System startup with the logo on all Android versions, and exit with a fade.
     implementation(libs.androidx.core.splashscreen)
     // To give notifications the app's context and icon.
-    implementation(projects.core.notifications)
-    implementation(projects.core.audio)
+    implementation(projects.foundation.notifications)
+    implementation(projects.foundation.audio)
     // App Check (monitoring): Play Integrity in release; in debug, the test provider (its token is logged in the
     // console).
-    implementation(projects.core.network)
+    implementation(projects.foundation.network)
     implementation(libs.firebase.appcheck.playintegrity)
     debugImplementation(libs.firebase.appcheck.debug)
 }

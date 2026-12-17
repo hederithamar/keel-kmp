@@ -1,12 +1,12 @@
 # KeelButton
 
-<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelButton.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+<!-- Generated from foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelButton.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
 
-Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelButton.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelButton.kt)
+Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelButton.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelButton.kt)
 
 Catalog sample "buttons" (Actions), in light and in dark:
 
-![buttons, light](../../core/designsystem/src/jvmTest/snapshots/buttons-light.png) ![buttons, dark](../../core/designsystem/src/jvmTest/snapshots/buttons-dark.png)
+![buttons, light](../../foundation/designsystem/src/jvmTest/snapshots/buttons-light.png) ![buttons, dark](../../foundation/designsystem/src/jvmTest/snapshots/buttons-dark.png)
 
 ## KeelButton
 

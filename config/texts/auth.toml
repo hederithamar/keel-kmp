@@ -1,4 +1,4 @@
-# What login and sign-up share (core/auth): the Google and Apple buttons, the link to the notice and what the
+# What login and sign-up share (foundation/auth): the Google and Apple buttons, the link to the notice and what the
 # person sees in the browser when they finish signing in from the computer.
 continueWithGoogle = { en = "Continue with Google", es = "Continuar con Google" }
 continueWithApple = { en = "Continue with Apple", es = "Continuar con Apple" }

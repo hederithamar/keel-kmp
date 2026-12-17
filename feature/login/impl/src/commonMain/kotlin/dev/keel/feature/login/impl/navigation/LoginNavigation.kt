@@ -1,6 +1,6 @@
 package dev.keel.feature.login.impl.navigation
 
-import dev.keel.core.navigation.NavScreens
+import dev.keel.foundation.navigation.NavScreens
 import dev.keel.feature.login.api.LoginRoute
 import dev.keel.feature.login.impl.ui.LoginScreen
 

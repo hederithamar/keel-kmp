@@ -1,6 +1,6 @@
 package dev.keel.app
 
-import dev.keel.core.network.AppCheckTokens
+import dev.keel.foundation.network.AppCheckTokens
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 

@@ -1,7 +1,7 @@
 package dev.keel.extras.purchases
 
-import dev.keel.core.common.AppError
-import dev.keel.core.common.Outcome
+import dev.keel.foundation.common.AppError
+import dev.keel.foundation.common.Outcome
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant

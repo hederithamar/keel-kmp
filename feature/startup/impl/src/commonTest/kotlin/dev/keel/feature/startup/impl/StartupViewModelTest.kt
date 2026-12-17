@@ -1,11 +1,11 @@
 package dev.keel.feature.startup.impl
 
 import app.cash.turbine.test
-import dev.keel.core.startup.InitContext
-import dev.keel.core.startup.InitPhase
-import dev.keel.core.startup.Initializer
-import dev.keel.core.startup.StartupRunner
-import dev.keel.core.testing.FakeSession
+import dev.keel.foundation.startup.InitContext
+import dev.keel.foundation.startup.InitPhase
+import dev.keel.foundation.startup.Initializer
+import dev.keel.foundation.startup.StartupRunner
+import dev.keel.foundation.testing.FakeSession
 import dev.keel.feature.startup.impl.presentation.StartupEffect
 import dev.keel.feature.startup.impl.presentation.StartupIntent
 import dev.keel.feature.startup.impl.presentation.StartupViewModel

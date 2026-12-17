@@ -1,9 +1,9 @@
 package dev.keel.apps.shell
 
-import dev.keel.core.common.AppIdentity
-import dev.keel.core.common.Texts
+import dev.keel.foundation.common.AppIdentity
+import dev.keel.foundation.common.Texts
 
-import dev.keel.core.common.attempt
+import dev.keel.foundation.common.attempt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,18 +31,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.keel.core.content.AppUpdateState
-import dev.keel.core.content.AppUpdates
-import dev.keel.core.designsystem.component.KeelButton
-import dev.keel.core.designsystem.component.KeelMarkIcon
-import dev.keel.core.designsystem.component.KeelPanel
-import dev.keel.core.designsystem.component.LightStatusBarIcons
-import dev.keel.core.designsystem.model.ButtonModel
-import dev.keel.core.designsystem.model.ButtonStyle
-import dev.keel.core.designsystem.motion.appearIn
-import dev.keel.core.designsystem.theme.KeelTheme
-import dev.keel.core.designsystem.theme.Spacing
-import dev.keel.core.designsystem.theme.color
+import dev.keel.foundation.content.AppUpdateState
+import dev.keel.foundation.content.AppUpdates
+import dev.keel.foundation.designsystem.component.KeelButton
+import dev.keel.foundation.designsystem.component.KeelMarkIcon
+import dev.keel.foundation.designsystem.component.KeelPanel
+import dev.keel.foundation.designsystem.component.LightStatusBarIcons
+import dev.keel.foundation.designsystem.model.ButtonModel
+import dev.keel.foundation.designsystem.model.ButtonStyle
+import dev.keel.foundation.designsystem.motion.appearIn
+import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.Spacing
+import dev.keel.foundation.designsystem.theme.color
 
 /**
  * What `config/app.json` says about this version ([AppUpdates]), on top of the whole app:

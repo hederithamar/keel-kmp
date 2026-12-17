@@ -1,6 +1,6 @@
 package dev.keel.feature.home.impl.di
 
-import dev.keel.core.dashboard.DashboardDefinition
+import dev.keel.foundation.dashboard.DashboardDefinition
 import dev.keel.feature.home.impl.dashboard.AllDashboard
 import dev.keel.feature.home.impl.dashboard.HomeDashboard
 import dev.zacsweers.metro.AppScope

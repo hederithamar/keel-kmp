@@ -43,15 +43,15 @@ is not there is not tested together: if your project uses another, add it.
 
 ## Rules
 
-- `core/`, `apps/shell` and the base's features **do not depend on an optional module**: the base compiles with none (the
-  build rejects `:core:* → :extras:*`).
-- An optional module depends only on `core/` and other optional modules, never on a feature or an app.
+- `foundation/`, `apps/shell` and the base's features **do not depend on an optional module**: the base compiles with none (the
+  build rejects `:foundation:* → :extras:*`).
+- An optional module depends only on `foundation/` and other optional modules, never on a feature or an app.
 - Each one brings its own `README.md` and tests. The base's verification (`tools/verify.sh`) compiles and tests
-  all of them (`-Pkeel.extras=all`), used or not, so they do not fall behind when `core/` changes.
+  all of them (`-Pkeel.extras=all`), used or not, so they do not fall behind when `foundation/` changes.
 
 ## Adding one
 
 A folder `extras/<name>/` with its `build.gradle.kts` (plugin `keel.kmp.library` or `keel.kmp.compose`), package
 `dev.keel.extras.<name>`, nothing specific to a particular line of business, a row in the table above and its `[optional.<name>]` in
-`config/combinations.toml` (with at least one set that tests it). It goes here, and not in `core/`,
+`config/combinations.toml` (with at least one set that tests it). It goes here, and not in `foundation/`,
 if it is general but the shell does not need it (login, profile, home, roles).

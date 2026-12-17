@@ -1,9 +1,9 @@
 package dev.keel.app
 
-import dev.keel.core.notifications.IosRemoteTopics
-import dev.keel.core.notifications.PushTokens
-import dev.keel.core.notifications.handleIosRemoteData
-import dev.keel.core.notifications.installNotificationDelegate
+import dev.keel.foundation.notifications.IosRemoteTopics
+import dev.keel.foundation.notifications.PushTokens
+import dev.keel.foundation.notifications.handleIosRemoteData
+import dev.keel.foundation.notifications.installNotificationDelegate
 
 /**
  * Called by iOSApp.swift on startup, after configuring Firebase: subscribe and unsubscribe from a notice topic

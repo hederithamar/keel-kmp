@@ -1,6 +1,6 @@
 package dev.keel.extras.purchases
 
-import dev.keel.core.common.Outcome
+import dev.keel.foundation.common.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
