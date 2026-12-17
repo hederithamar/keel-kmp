@@ -2,6 +2,7 @@ package dev.keel.apps.shell
 
 import androidx.compose.runtime.snapshotFlow
 import androidx.navigation3.runtime.NavKey
+import dev.keel.foundation.navigation.NavScreens
 import dev.keel.foundation.navigation.Navigator
 import dev.keel.foundation.common.attempt
 import androidx.compose.runtime.Composable
@@ -53,9 +54,12 @@ val shellScreens = ScreenNames {
     screen<WhatsNewRoute>("whats-new")
 }
 
-/** The name of [route] for the frame; the one nobody named comes out with its class's ([fallbackScreen]). */
-internal fun shellScreen(route: NavKey): TrackedScreen? =
-    if (route in shellScreens) shellScreens.of(route) else fallbackScreen(route)
+/**
+ * The name of [route] for the frame; the one nobody named comes out with its class's ([fallbackScreen]), read from the
+ * name it is saved with ([name]) and not from the class, which R8 renames.
+ */
+internal fun shellScreen(route: NavKey, name: String?): TrackedScreen? =
+    if (route in shellScreens) shellScreens.of(route) else name?.let { fallbackScreen(routeNameOf(it)) }
 
 /**
  * Sends `screen_view` every time the screen changes, and carries the time of each visit to the person's diary
@@ -67,6 +71,7 @@ internal fun shellScreen(route: NavKey): TrackedScreen? =
 @Composable
 internal fun TrackScreens(
     navigator: Navigator,
+    navScreens: NavScreens,
     analytics: AnalyticsTracker,
     journal: ActivityJournal,
     onLeaveApp: () -> Unit,
@@ -83,7 +88,7 @@ internal fun TrackScreens(
         try {
         snapshotFlow { navigator.stack.size to navigator.current }.collect { (depth, route) ->
             if (route == null) return@collect
-            val screen = attempt { name(route) }.getOrNull() ?: shellScreen(route)
+            val screen = attempt { name(route) }.getOrNull() ?: shellScreen(route, navScreens.serialNameOf(route))
             if (screen == null) {
                 visits.leave()
                 return@collect

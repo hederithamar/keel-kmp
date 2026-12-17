@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.NavMetadataKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.get
 import androidx.savedstate.serialization.SavedStateConfiguration
+import kotlin.reflect.KClass
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -28,10 +29,19 @@ class NavScreens {
 
     @PublishedApi internal val routes = mutableListOf<PolymorphicModuleBuilder<NavKey>.() -> Unit>()
 
-    /** The screen for route [T]. [content] receives the route, with its data (`{ route -> route.screenId }`). */
-    inline fun <reified T : NavKey> screen(noinline content: @Composable (T) -> Unit) {
-        entries += { entry<T>(metadata = { route -> mapOf(RouteKey.toString() to route) }, content = content) }
+    @PublishedApi internal val serialNames = mutableMapOf<KClass<*>, String>()
+
+    /**
+     * The screen for route [T]. [content] receives the route, with its data (`{ route -> route.screenId }`). [metadata]
+     * says how it is shown when it is not a full screen: a dialog sheet is `DialogSceneStrategy.dialog(...)`.
+     */
+    inline fun <reified T : NavKey> screen(
+        metadata: Map<String, Any> = emptyMap(),
+        noinline content: @Composable (T) -> Unit,
+    ) {
+        entries += { entry<T>(metadata = { route -> metadata + (RouteKey.toString() to route) }, content = content) }
         routes += { subclass(T::class, serializer<T>()) }
+        serialNames[T::class] = serializer<T>().descriptor.serialName
     }
 
     /** What is drawn for each route. A route nobody registered fails when opened, saying which one it is. */
@@ -46,6 +56,12 @@ class NavScreens {
         get() = SavedStateConfiguration {
             serializersModule = SerializersModule { polymorphic(NavKey::class) { routes.forEach { it() } } }
         }
+
+    /**
+     * The name [route] is saved with ("com.example.feature.orders.api.OrderRoute"): it survives R8, which does change
+     * the class name. null if nobody registered its screen.
+     */
+    fun serialNameOf(route: NavKey): String? = serialNames[route::class]
 }
 
 /**

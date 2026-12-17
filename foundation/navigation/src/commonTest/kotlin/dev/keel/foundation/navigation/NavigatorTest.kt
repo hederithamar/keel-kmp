@@ -120,6 +120,42 @@ class NavigatorTest {
     }
 
     @Test
+    fun backToAMatchReturnsToTheLastOneThatFits() {
+        navigator.go(Content("lesson"))
+        navigator.go(Profile)
+        navigator.go(Saved)
+
+        assertTrue(navigator.backTo { it is Content })
+        assertEquals(listOf(Home, Content("lesson")), navigator.stack)
+        assertEquals(Home, navigator.previous)
+
+        // None matches: it does not move.
+        assertFalse(navigator.backTo { it == Forgotten })
+    }
+
+    @Test
+    fun goInsteadReplacesTheFormWithWhatWasPublished() {
+        navigator.go(Profile)
+        navigator.go(Content("form"))
+
+        assertTrue(navigator.goInstead(Saved) { it is Content })
+        assertEquals(listOf(Home, Profile, Saved), navigator.stack)
+
+        // Without saying which, it swaps the one on top.
+        assertTrue(navigator.goInstead(Content("other")))
+        assertEquals(listOf(Home, Profile, Content("other")), navigator.stack)
+
+        // If none matches, it opens on top.
+        assertTrue(navigator.goInstead(Saved) { it == Forgotten })
+        assertEquals(listOf(Home, Profile, Content("other"), Saved), navigator.stack)
+
+        // If the one below is already that one, it is not repeated.
+        navigator.go(Content("x"))
+        assertTrue(navigator.goInstead(Saved))
+        assertEquals(listOf(Home, Profile, Content("other"), Saved), navigator.stack)
+    }
+
+    @Test
     fun attachedStackIsTheOneThatMoves() {
         val saved = mutableListOf<NavKey>(Home, Profile)
         navigator.attach(saved)
@@ -140,6 +176,20 @@ class NavScreensTest {
     fun aRegisteredScreenKnowsItsRoute() {
         assertEquals(Content("a"), screens.provider(Content("a")).route)
         assertEquals(Home, screens.provider(Home).route)
+    }
+
+    @Test
+    fun aScreenKnowsTheNameItIsSavedWith() {
+        assertTrue(screens.serialNameOf(Content("a")).orEmpty().endsWith("Content"))
+        assertEquals(null, screens.serialNameOf(Forgotten))
+    }
+
+    @Test
+    fun aDialogCarriesItsDataAndItsRoute() {
+        val dialog = NavScreens().apply { screen<Home>(metadata = mapOf("sheet" to true)) { } }
+        val entry = dialog.provider(Home)
+        assertEquals(true, entry.metadata["sheet"])
+        assertEquals(Home, entry.route)
     }
 
     @Test

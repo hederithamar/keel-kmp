@@ -43,16 +43,18 @@ if [ -f BASE.md ]; then
   git show "base-$1:README.md" > BASE.md
   git add -- README.md BASE.md
 fi
-python3 -I tools/roles.py
-python3 -I tools/rules.py
-python3 -I tools/brand.py
-python3 -I tools/texts.py
-python3 -I tools/plans.py
-# shellcheck disable=SC2086
-git add -- $generated
+# A project may have removed a generator along with its module (tools/plans.py with extras/purchases): it is skipped.
+for g in roles rules brand texts plans; do
+  if [ -f "tools/$g.py" ]; then python3 -I "tools/$g.py"; fi
+done
+# Only what exists in this project: a removed module leaves its generated paths behind.
+for f in $generated; do
+  if [ -e "$f" ]; then git add -- "$f"; fi
+done
 if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
   # It is recorded in the same merge commit, also if you finish it by hand.
   python3 -I tools/migrations.py after "base-$1" "$1"
+  git add -- project.toml
 fi
 if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
   echo "There are conflicts left that are yours:"; git diff --name-only --diff-filter=U

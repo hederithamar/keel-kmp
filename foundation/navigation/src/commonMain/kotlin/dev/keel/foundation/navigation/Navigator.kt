@@ -27,6 +27,9 @@ class Navigator(stack: MutableList<NavKey> = mutableStateListOf()) {
     /** The screen in view; null before the app sets the first one. */
     val current: NavKey? get() = routes.lastOrNull()
 
+    /** The screen below the one in view; null if there is nowhere to go back to. */
+    val previous: NavKey? get() = routes.getOrNull(routes.lastIndex - 1)
+
     /**
      * Whether the screen in view has finished appearing. Whoever draws sets it; while a transition runs it is false and
      * [go], [back] and the others do nothing.
@@ -54,7 +57,7 @@ class Navigator(stack: MutableList<NavKey> = mutableStateListOf()) {
 
     /**
      * Same as [back] without waiting for the screen to finish appearing: for the system's back button and gesture, which
-     * report when their own animation has already run.
+     * report when their own animation has already run, and to close a sheet before opening something else.
      */
     fun pop(): Boolean {
         if (routes.size <= 1) return false
@@ -63,8 +66,14 @@ class Navigator(stack: MutableList<NavKey> = mutableStateListOf()) {
     }
 
     /** Goes back to [route] (it ends up in view). If it is not in the stack, it does nothing. */
-    fun backTo(route: NavKey): Boolean {
-        val at = routes.lastIndexOf(route)
+    fun backTo(route: NavKey): Boolean = backTo { it == route }
+
+    /**
+     * Goes back to the last screen in the stack that matches [match] (it ends up in view): e.g. the lesson, whichever
+     * course it belongs to. If none matches, it does nothing and returns false.
+     */
+    fun backTo(match: (NavKey) -> Boolean): Boolean {
+        val at = routes.indexOfLast(match)
         if (at < 0 || at == routes.lastIndex) return false
         routes.subList(at + 1, routes.size).clear()
         return true
@@ -81,6 +90,23 @@ class Navigator(stack: MutableList<NavKey> = mutableStateListOf()) {
         // First the new one enters and then what was in between leaves: the stack never loses its last screen.
         routes.add(route)
         if (at >= 0 && at + 1 < routes.lastIndex) routes.subList(at + 1, routes.lastIndex).clear()
+        return true
+    }
+
+    /**
+     * Opens [route] in place of the last screen that matches [replacing] (and whatever is on top of it): after
+     * publishing, the form is swapped for what was published and "back" no longer returns to it. If none matches, it
+     * opens [route] on top. If [route] is already right below, it goes back to it instead of repeating it. Without
+     * [replacing], it swaps the screen in view.
+     */
+    fun goInstead(route: NavKey, replacing: (NavKey) -> Boolean = { it == current }): Boolean {
+        if (!settled) return false
+        if (SectionGate.blocks(route)) return false
+        val at = routes.indexOfLast(replacing)
+        // First the new one enters and then what was in between leaves: the stack never loses its last screen.
+        routes.add(route)
+        if (at >= 0) routes.subList(at, routes.lastIndex).clear()
+        if (routes.size >= 2 && routes[routes.lastIndex - 1] == route) routes.removeAt(routes.lastIndex)
         return true
     }
 

@@ -92,7 +92,7 @@ private data class PlainColorFamily(
 ) : ColorFamily
 
 @Composable @ReadOnlyComposable
-internal fun isDarkTheme(): Boolean = KeelTheme.colors == KeelTheme.darkColors
+fun isDarkTheme(): Boolean = KeelTheme.colors == KeelTheme.darkColors
 
 /**
  * The color families Keel ships, named by their tone. [of] gives the one for a key ("teal"). A project adds its own

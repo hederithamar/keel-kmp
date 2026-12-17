@@ -176,6 +176,53 @@ fun AppShell(
                     }
             }
 
+            // The screens: those of the frame and those the app registers. Registering one already notes how its route is saved.
+            val navScreens = NavScreens().apply {
+                startupScreen(
+                    onFinish = { loggedIn ->
+                        val next = when {
+                            closedBeta -> if (loggedIn) AccessRoute else LoginRoute
+                            loggedIn || guestMode.explored -> homeRoute
+                            else -> LoginRoute
+                        }
+                        navigator.replaceAll(next)
+                    },
+                )
+                // A "to get started" row of "All set" (StartSuggestions): home first, then its action.
+                accessScreen(onGranted = { navigator.replaceAll(homeRoute) }, onClose = { navigator.back() }, onOpenAction = { onOpenAction?.invoke(navigator, it) })
+                loginScreen(
+                    onLoggedIn = { navigator.replaceAll(StartupRoute) },
+                    onNavigateToRegister = { navigator.go(RegisterRoute) },
+                    onExplore = if (closedBeta) {
+                        null
+                    } else {
+                        {
+                            guestMode.markExplored()
+                            navigator.replaceAll(homeRoute)
+                        }
+                    },
+                )
+                registerScreen(
+                    onRegisterSuccess = { navigator.replaceAll(StartupRoute) },
+                    onBack = { navigator.back() },
+                )
+                profileScreen(
+                    onBack = { navigator.back() },
+                    onSignIn = { navigator.go(LoginRoute) },
+                    onRegister = { navigator.go(RegisterRoute) },
+                    onOpenRoles = onOpenRoles?.let { open -> { open(navigator) } },
+                    onOpenStep = { stepId -> navigator.go(ExperienceRoute(stepId)) },
+                    onOpenSavedItems = onOpenSavedItems?.let { open -> { open(navigator) } },
+                    onOpenWhatsNew = onOpenWhatsNew?.let { open -> { open(navigator) } },
+                    onOpenHiddenItems = { navigator.go(HiddenContentRoute) },
+                    onOpenAction = onOpenAction?.let { open -> { action -> open(navigator, action) } },
+                )
+                // In all apps: what is hidden from the "⋯" menu is undone here.
+                hiddenContentScreen(onBack = { navigator.back() })
+
+                content(navigator)
+            }
+
             // On top of everything, what config/app.json says for this version (mandatory update or new version).
             androidx.compose.foundation.layout.Box(modifier.fillMaxSize().themeCurtain(curtain)) {
             // Large screens: the side bar on the left and the content in what remains.
@@ -194,57 +241,11 @@ fun AppShell(
                 CompositionLocalProvider(dev.keel.foundation.designsystem.component.LocalCitationOpener provides citationOpener, linker) {
                 // The transition from the card (KeelSharedTransitions) needs to wrap all of the navigation.
                 KeelSharedTransitions {
-                // The screens: those of the frame and those the app registers. Registering one already notes how its route is saved.
-                val screens = NavScreens().apply {
-                    startupScreen(
-                        onFinish = { loggedIn ->
-                            val next = when {
-                                closedBeta -> if (loggedIn) AccessRoute else LoginRoute
-                                loggedIn || guestMode.explored -> homeRoute
-                                else -> LoginRoute
-                            }
-                            navigator.replaceAll(next)
-                        },
-                    )
-                    // A "to get started" row of "All set" (StartSuggestions): home first, then its action.
-                    accessScreen(onGranted = { navigator.replaceAll(homeRoute) }, onClose = { navigator.back() }, onOpenAction = { onOpenAction?.invoke(navigator, it) })
-                    loginScreen(
-                        onLoggedIn = { navigator.replaceAll(StartupRoute) },
-                        onNavigateToRegister = { navigator.go(RegisterRoute) },
-                        onExplore = if (closedBeta) {
-                            null
-                        } else {
-                            {
-                                guestMode.markExplored()
-                                navigator.replaceAll(homeRoute)
-                            }
-                        },
-                    )
-                    registerScreen(
-                        onRegisterSuccess = { navigator.replaceAll(StartupRoute) },
-                        onBack = { navigator.back() },
-                    )
-                    profileScreen(
-                        onBack = { navigator.back() },
-                        onSignIn = { navigator.go(LoginRoute) },
-                        onRegister = { navigator.go(RegisterRoute) },
-                        onOpenRoles = onOpenRoles?.let { open -> { open(navigator) } },
-                        onOpenStep = { stepId -> navigator.go(ExperienceRoute(stepId)) },
-                        onOpenSavedItems = onOpenSavedItems?.let { open -> { open(navigator) } },
-                        onOpenWhatsNew = onOpenWhatsNew?.let { open -> { open(navigator) } },
-                        onOpenHiddenItems = { navigator.go(HiddenContentRoute) },
-                        onOpenAction = onOpenAction?.let { open -> { action -> open(navigator, action) } },
-                    )
-                    // In all apps: what is hidden from the "⋯" menu is undone here.
-                    hiddenContentScreen(onBack = { navigator.back() })
-
-                    content(navigator)
-                }
-                AppNavDisplay(navigator, screens, motion, hubSegment)
+                AppNavDisplay(navigator, navScreens, motion, hubSegment)
                 }
                 }
                 onNavigationReady(navigator)
-                TrackScreens(navigator, graph.analytics, graph.activity, graph.activitySync::push, screens)
+                TrackScreens(navigator, navScreens, graph.analytics, graph.activity, graph.activitySync::push, screens)
             }
             }
             AppUpdateGate(graph.appUpdates)

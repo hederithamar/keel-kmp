@@ -1,5 +1,7 @@
 package dev.keel.foundation.domain
 
+import dev.keel.foundation.common.attempt
+
 /**
  * A change in the shape of what is stored on the phone: a key that is renamed, a value whose format changes,
  * something old that no longer works. Whoever updates the app has the previous version's data stored; [run] leaves it as the
@@ -32,7 +34,7 @@ class StoreMigrator(private val store: DeviceStore, migrations: Collection<Store
     fun migrate(): List<StoreMigration> {
         val done = mutableListOf<StoreMigration>()
         for (migration in ordered.filter { it.version > store.getInt(KEY, 0) }) {
-            val ok = runCatching { migration.run(store) }.isSuccess
+            val ok = attempt { migration.run(store) }.isSuccess
             if (!ok) break
             store.putInt(KEY, migration.version)
             done += migration

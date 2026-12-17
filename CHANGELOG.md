@@ -8,6 +8,31 @@ needs one.
 Each version says three things: **what's new**, **what changes in your project** (even if you do nothing) and **what
 you have to do** (if anything). A version that asks for nothing says so.
 
+## Unreleased
+
+**What's new**
+
+- `Navigator`: `backTo { … }` goes back to the last screen that matches (the lesson, whichever course it belongs to),
+  `goInstead(route) { … }` swaps a screen for another (after publishing, the form gives way to what was published and
+  "back" no longer returns to it) and `previous` is the screen below the one in view.
+- `NavScreens.screen(metadata = …)` registers a screen that is not full screen (a sheet:
+  `DialogSceneStrategy.dialog(...)`), and `serialNameOf(route)` gives the name a route is saved with.
+- Analytics: a screen nobody named takes its name from the name its route is saved with, not from its class, so it
+  keeps its name in a minified (R8) Android build. `routeName<T>()` gives that name without writing it by hand.
+- The language step in Profile only appears when the app ships more than one language.
+- `isDarkTheme()` is public, for a project's own pieces that draw differently in the dark.
+
+**What changes in your project**
+
+- The theme curtain, the server flags and the stored-data migrations use `attempt` instead of `runCatching`: a
+  cancelled screen no longer counts as a failure.
+- `tools/update_base.sh` skips a generator the project removed along with its module (`tools/plans.py` without
+  `extras/purchases`) and only stages the generated paths that exist; it also stages `project.toml`.
+- `tools/migrations.py` records the commit a version tag points to (an annotated tag no longer records the tag
+  object).
+
+**What you have to do**: nothing.
+
 ## 0.1.0 · December 17, 2026
 
 The first version: what the base brings.

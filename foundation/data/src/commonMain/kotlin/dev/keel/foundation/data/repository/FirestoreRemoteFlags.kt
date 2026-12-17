@@ -17,6 +17,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
+import dev.keel.foundation.common.attempt
 
 /**
  * The feature flags the server decides: the Firestore document `config/flags`, one field per flag
@@ -55,7 +56,7 @@ internal class FirestoreRemoteFlags(
     }
 
     private fun saved(): Map<String, Boolean> =
-        settings.getStringOrNull(KEY)?.let { runCatching { booleans(Json.parseToJsonElement(it).jsonObject) }.getOrNull() }.orEmpty()
+        settings.getStringOrNull(KEY)?.let { attempt { booleans(Json.parseToJsonElement(it).jsonObject) }.getOrNull() }.orEmpty()
 
     private fun booleans(json: JsonObject): Map<String, Boolean> =
         json.mapNotNull { (id, value) -> (value as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull?.let { id to it } }.toMap()

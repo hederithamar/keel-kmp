@@ -2,6 +2,7 @@ package dev.keel.apps.shell
 
 import androidx.navigation3.runtime.NavKey
 import kotlin.reflect.KClass
+import kotlinx.serialization.serializer
 
 /**
  * What each screen is called in analytics (`screen_view`) and in the person's diary. Each name is tied to the
@@ -9,7 +10,7 @@ import kotlin.reflect.KClass
  * metric, and deleting a route that has a name does not compile.
  *
  * A feature's `internal` routes cannot be named from the app: they come out with their class name
- * ([fallbackScreen]).
+ * ([fallbackScreen]), read from the name the route is saved with, which R8 does not change.
  */
 class ScreenNames(build: Builder.() -> Unit) {
     private val byClass: Map<KClass<*>, (NavKey) -> TrackedScreen?> = Builder().apply(build).byClass.toMap()
@@ -40,6 +41,11 @@ class ScreenNames(build: Builder.() -> Unit) {
     fun of(route: NavKey): TrackedScreen? = byClass[route::class]?.invoke(route)
 }
 
+/** "com.example.feature.profile.api.SavedRoute" → "SavedRoute": a route's class name, as it is saved. */
+fun routeNameOf(serialName: String): String = serialName.substringBefore('/').substringBefore('?').substringAfterLast('.')
+
+/** The name route [T] is saved with ("LoginRoute"), without writing it by hand: it survives R8. */
+inline fun <reified T : Any> routeName(): String = routeNameOf(serializer<T>().descriptor.serialName)
+
 /** The name of a route nobody named: its class's ("WhatsNewRoute" → "whats-new"). */
-fun fallbackScreen(route: NavKey): TrackedScreen? =
-    route::class.simpleName?.let { TrackedScreen(it.removeSuffix("Route").replace(Regex("([a-z])([A-Z])"), "$1-$2").lowercase()) }
+fun fallbackScreen(route: String): TrackedScreen = TrackedScreen(route.removeSuffix("Route").replace(Regex("([a-z])([A-Z])"), "$1-$2").lowercase())

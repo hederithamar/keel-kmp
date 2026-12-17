@@ -101,7 +101,7 @@ def after(ref: str, version: str) -> None:
         print(f"\nMigration {m['id']} ({m['version']}): {m['title']}\n  Why: {m['why']}")
         if m.get("manual"):
             print(f"  MANUAL: {m['manual']}")
-    write_state(version, git("rev-parse", "--short", ref), [m["id"] for m in at(ref)])
+    write_state(version, git("rev-parse", "--short", ref + "^{commit}"), [m["id"] for m in at(ref)])
     git("add", "--", STATE.name)
 
 

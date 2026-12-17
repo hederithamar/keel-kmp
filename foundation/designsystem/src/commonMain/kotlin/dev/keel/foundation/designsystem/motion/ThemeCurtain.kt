@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.common.attempt
 
 /**
  * The theme change as a curtain: how the app looked is captured, the theme is changed underneath and the old one is
@@ -48,7 +49,7 @@ fun rememberThemeCurtain(wanted: Boolean, animated: Boolean = true): ThemeCurtai
         val layer = state.layer
         try {
             if (animate && state.animate && layer != null && layer.size.width > 0) {
-                state.old = runCatching { layer.toImageBitmap() }.getOrNull()
+                state.old = attempt { layer.toImageBitmap() }.getOrNull()
                 state.progress.snapTo(0f)
             }
             state.dark = wanted

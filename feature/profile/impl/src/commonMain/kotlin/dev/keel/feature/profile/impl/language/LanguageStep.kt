@@ -43,6 +43,9 @@ class LanguageStep(private val settings: LanguageSettings) : OnboardingStep {
     override val id = "idioma"
     override val order = 61
 
+    /** Only if the app ships more than one language (`config/texts/project/languages.toml`): otherwise there is nothing to choose. */
+    override val available: Boolean get() = Texts.languages.size > 1
+
     override suspend fun isDone(seen: Set<String>) = true
 
     override suspend fun profileShortcut() =
