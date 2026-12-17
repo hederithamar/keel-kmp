@@ -50,3 +50,13 @@ kotlin {
 compose.resources {
     packageOfResClass = "dev.keel.foundation.designsystem.resources"
 }
+
+// KEEL_SNAPSHOTS_RECORD=1 records the catalog snapshots (CatalogSnapshotTest): the tests write files that are not
+// their outputs. Without saying so, Gradle took a recording run for one it already had and restored it from the build
+// cache without running it, and the snapshots stayed as they were.
+tasks.withType<Test>().configureEach {
+    val recording = providers.environmentVariable("KEEL_SNAPSHOTS_RECORD").orElse("")
+    inputs.property("snapshotsRecord", recording)
+    outputs.cacheIf { recording.get() != "1" }
+    outputs.upToDateWhen { recording.get() != "1" }
+}
