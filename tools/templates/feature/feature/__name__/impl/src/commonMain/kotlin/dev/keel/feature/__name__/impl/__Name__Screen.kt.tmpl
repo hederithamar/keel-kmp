@@ -1,0 +1,54 @@
+package dev.keel.feature.{{name}}.impl
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.keel.core.common.Texts
+import dev.keel.core.designsystem.component.KeelTopBar
+import dev.keel.core.designsystem.layout.contentWidth
+import dev.keel.core.designsystem.model.TopBarModel
+import dev.keel.core.designsystem.theme.KeelTheme
+import dev.keel.core.designsystem.theme.Spacing
+import dev.keel.core.designsystem.theme.color
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+
+@Composable
+internal fun {{Name}}Screen(onBack: () -> Unit, viewModel: {{Name}}ViewModel = metroViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    Scaffold(
+        topBar = { KeelTopBar(TopBarModel(title = Texts.{{Name}}.title, showBack = true), onBack = onBack) },
+        containerColor = KeelTheme.colors.background.color,
+    ) { padding ->
+        LazyColumn(
+            // Test ids are not translated or renamed: the app's tests use them.
+            Modifier.fillMaxSize().contentWidth().testTag("{{name}}.list"),
+            contentPadding = PaddingValues(
+                start = Spacing.m,
+                end = Spacing.m,
+                top = padding.calculateTopPadding() + Spacing.m,
+                bottom = padding.calculateBottomPadding() + Spacing.l,
+            ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m),
+        ) {
+            when {
+                state.loading -> item(key = "loading") { Note(Texts.{{Name}}.loading) }
+                state.items.isEmpty() -> item(key = "empty") { Note(Texts.{{Name}}.empty) }
+                else -> items(state.items, key = { it }) { Note(it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Note(text: String) {
+    Text(text, style = KeelTheme.typography.bodyMedium, color = KeelTheme.colors.textSecondary.color)
+}

@@ -1,0 +1,9 @@
+package dev.keel.feature.{{name}}.impl
+
+import dev.keel.core.navigation.NavScreens
+import dev.keel.feature.{{name}}.api.{{Name}}Route
+
+/** {{title}}. The app decides where it is opened from; what leaves the feature is callbacks ([onBack]). */
+fun NavScreens.{{name}}Screen(onBack: () -> Unit) {
+    screen<{{Name}}Route> { {{Name}}Screen(onBack = onBack) }
+}

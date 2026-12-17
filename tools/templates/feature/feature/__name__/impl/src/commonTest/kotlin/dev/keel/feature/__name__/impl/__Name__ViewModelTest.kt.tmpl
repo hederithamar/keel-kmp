@@ -1,0 +1,30 @@
+package dev.keel.feature.{{name}}.impl
+
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+
+/** {{title}}: what it shows. Every new thing the feature does comes in with its test here. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class {{Name}}ViewModelTest {
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun itStartsEmptyAndStopsLoading() {
+        val state = {{Name}}ViewModel().state.value
+
+        assertFalse(state.loading)
+        assertTrue(state.items.isEmpty())
+    }
+}

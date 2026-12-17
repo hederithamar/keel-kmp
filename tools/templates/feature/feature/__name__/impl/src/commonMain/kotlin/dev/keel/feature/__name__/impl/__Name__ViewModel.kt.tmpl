@@ -1,0 +1,37 @@
+package dev.keel.feature.{{name}}.impl
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class {{Name}}UiState(
+    val loading: Boolean = true,
+    /** What is shown. Replace it with your feature's model. */
+    val items: List<String> = emptyList(),
+)
+
+/**
+ * {{title}}. Whatever it needs (repositories from `core:domain`, or your own) is requested in the constructor: Metro
+ * provides it, and if it is missing, says so at compile time.
+ */
+@Inject
+@ViewModelKey
+@ContributesIntoMap(AppScope::class)
+class {{Name}}ViewModel : ViewModel() {
+    private val _state = MutableStateFlow({{Name}}UiState())
+    val state: StateFlow<{{Name}}UiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch { load() }
+    }
+
+    private fun load() = _state.update { it.copy(loading = false) }
+}
