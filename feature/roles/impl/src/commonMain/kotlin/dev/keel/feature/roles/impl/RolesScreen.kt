@@ -154,7 +154,7 @@ internal fun RolesContent(
             title = Texts.Roles.Leave.title,
             text = Texts.Roles.Leave.text(role.text),
             confirmLabel = Texts.Roles.Leave.confirm,
-            dismissLabel = "Cancelar",
+            dismissLabel = Texts.Common.cancel,
             destructive = true,
             onConfirm = {
                 leaving = null
@@ -168,7 +168,7 @@ internal fun RolesContent(
             title = Texts.Roles.Remove.title(member.name),
             text = Texts.Roles.Remove.text(member.kind.roleName(), member.place.name),
             confirmLabel = Texts.Roles.Remove.confirm,
-            dismissLabel = "Cancelar",
+            dismissLabel = Texts.Common.cancel,
             destructive = true,
             onConfirm = {
                 removing = null
@@ -345,7 +345,7 @@ private fun ChangeDialog(member: RoleMember, kinds: List<String>, onDismiss: () 
             Texts.Roles.Change.pick(member.kind.roleName(), member.place.name)
         },
         confirmLabel = Texts.Roles.Change.confirm,
-        dismissLabel = "Cancelar",
+        dismissLabel = Texts.Common.cancel,
         confirmEnabled = chosen != null,
         onConfirm = { chosen?.let(onConfirm) },
         content = if (kinds.size == 1) {
@@ -379,7 +379,7 @@ private fun InviteDialog(invite: RoleInvite, onDismiss: () -> Unit, onShare: (Ro
         onDismiss = onDismiss,
         title = Texts.Roles.codeReady,
         confirmLabel = Texts.Roles.shareCode,
-        dismissLabel = "Cerrar",
+        dismissLabel = Texts.Common.close,
         onConfirm = {
             onShare(invite)
             onDismiss()

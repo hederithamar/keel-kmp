@@ -115,8 +115,8 @@ class SectionsParsingTest {
         val card = (sections[0] as LiveCardSection).card
         assertEquals("Presentación de temporada", card.title)
         assertEquals(listOf("youtube", "facebook"), card.platforms)
-        assertEquals("Ver ahora", card.ctaLabel)
-        assertEquals("En vivo", card.liveLabel)
+        assertEquals("Watch now", card.ctaLabel)
+        assertEquals("Live", card.liveLabel)
     }
 
     @Test

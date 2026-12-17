@@ -46,9 +46,9 @@ class DesktopSmokeTest {
 
     @Test
     fun startsSignsInWithTheDemoAccountAndReachesHome() = runComposeUiTest {
-        // The walkthrough looks for and taps Spanish texts across the whole app: the language is fixed so it does not depend on this
-        // computer's (without this, on an English one the app comes out in English and does not find «Entrar»).
-        AppLanguage.chosen = "es"
+        // The walkthrough looks for and taps English texts across the whole app: the language is fixed so it does not depend on this
+        // computer's.
+        AppLanguage.chosen = "en"
         val graph = createAppGraph(secureStore = InMemorySecureStore())
         setContent { KeelApp(graph) }
         runCatching { walkthrough() }.onFailure {
@@ -63,34 +63,36 @@ class DesktopSmokeTest {
         val fields = onAllNodes(hasSetTextAction())
         ui { fields[0].performTextInput("demo@keel.dev") }
         ui { fields[1].performTextInput("123456") }
-        tap("Entrar")
-        waitFor("Empezar")
-        tap("Empezar")
-        waitFor("Leí y acepto")
-        tap("Leí y acepto")
-        tap("Aceptar y continuar")
+        // By its id: the text is also part of the screen's subtitle.
+        ui { onNodeWithTag("login.enter").performClick() }
+        waitForIdle()
+        waitFor("Get started")
+        tap("Get started")
+        waitFor("I have read and accept")
+        tap("I have read and accept")
+        tap("Accept and continue")
 
         // The home the server assembles (the packaged one, with the fake backend), already with the account's name.
-        waitFor("Hola, Demo")
-        check(has("Accesos")) { "Home did not paint its sections" }
+        waitFor("Hello, Demo")
+        check(has("Shortcuts")) { "Home did not paint its sections" }
 
         // Profile: its options, which a layout also assembles.
-        tap("Tu perfil")
-        waitFor("Cerrar sesión")
-        check(has("Cambiar nombre") && has("Guardados".uppercase())) { "Profile did not paint its options" }
+        tap("Your profile")
+        waitFor("Sign out")
+        check(has("Change name") && has("Saved".uppercase())) { "Profile did not paint its options" }
 
-        // My roles, with the demo ones: the account is an owner, creates a «Personal» code and redeems it itself.
-        tap("Mis funciones".uppercase())
-        waitFor("Dueño de Organización de ejemplo")
-        tap("Crear código")
-        waitFor("Código listo")
+        // My roles, with the demo ones: the account is an owner, creates a «Staff» code and redeems it itself.
+        tap("My roles".uppercase())
+        waitFor("Owner of Sample organization")
+        tap("Create code")
+        waitFor("Code ready")
         val code = onNodeWithTag("roles.code-created").fetchSemanticsNode().config[SemanticsProperties.Text].first().text
-        tap("Cerrar")
+        tap("Close")
         ui { onNodeWithTag("roles.code").performTextInput(code) }
         waitForIdle()
-        // By its id: «Canjear» is also part of the section title.
+        // By its id: «Redeem» is also part of the section title.
         ui { onNodeWithTag("roles.redeem").performClick() }
         waitForIdle()
-        waitFor("Personal de Sucursal Centro")
+        waitFor("Staff at Downtown branch")
     }
 }

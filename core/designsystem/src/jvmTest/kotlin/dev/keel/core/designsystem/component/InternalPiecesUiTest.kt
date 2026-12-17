@@ -136,7 +136,7 @@ class InternalPiecesUiTest {
                 }
             }
         }
-        onNodeWithText("EN VIVO").assertIsDisplayed()
+        onNodeWithText("LIVE").assertIsDisplayed()
         onNodeWithText("RECORDED").assertIsDisplayed()
     }
 

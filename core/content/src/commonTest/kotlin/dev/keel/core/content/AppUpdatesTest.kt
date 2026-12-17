@@ -73,7 +73,7 @@ class AppUpdatesTest {
     @Test
     fun beforeTheDeadlineItCanWaitAndAfterItIsRequired() {
         val updates = updates("1.0.0").apply { now = { noonInAppTime("2026-12-12") } }
-        assertEquals(AppUpdateState.Upcoming("15 de diciembre", 3, null, null), updates.evaluate(upcoming))
+        assertEquals(AppUpdateState.Upcoming("December 15", 3, null, null), updates.evaluate(upcoming))
         updates.now = { noonInAppTime("2026-12-15") }
         assertIs<AppUpdateState.Required>(updates.evaluate(upcoming))
         // 1.1 no longer sees anything.

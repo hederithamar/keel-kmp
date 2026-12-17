@@ -71,3 +71,11 @@ dependencies {
     // Keel's (tools/detekt-rules; config/detekt/detekt.yml › keel).
     detektPlugins(project(":detekt-rules"))
 }
+
+// Tests run in English on every machine: what they check must not depend on the language of whoever runs them.
+subprojects {
+    tasks.withType<Test>().configureEach {
+        systemProperty("user.language", "en")
+        systemProperty("user.country", "US")
+    }
+}
