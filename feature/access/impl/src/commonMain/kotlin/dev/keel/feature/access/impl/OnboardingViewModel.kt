@@ -1,5 +1,13 @@
 package dev.keel.feature.access.impl
 
+import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.flowOf
+import dev.keel.foundation.dashboard.ScreenVariables
+import dev.keel.foundation.domain.MyBranchRepository
+import dev.keel.foundation.onboarding.StartWelcome
+import dev.keel.foundation.onboarding.StartSuggestions
+import dev.keel.foundation.onboarding.StartLine
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.onboarding.tips.Tips
 import dev.keel.foundation.domain.NoAnalytics
@@ -46,6 +54,15 @@ data class OnboardingUiState(
     val steps: List<OnboardingStep> = emptyList(),
     val index: Int = 0,
     val summary: List<SummaryLine> = emptyList(),
+    /** "To get started" in "All set" (the project's [StartSuggestions]) and its title. */
+    val start: List<StartLine> = emptyList(),
+    val startTitle: String = "",
+    /** Someone just looking around (no branch): their "to get started", and at the end [welcome] and [exploringNote]. */
+    val exploring: Boolean = false,
+    val welcome: StartWelcome? = null,
+    val exploringNote: String? = null,
+    /** What opens on entering: the "to get started" row that was tapped. */
+    val openAfter: String? = null,
     val firstName: String = "",
     val code: String = "",
     val working: Boolean = false,
@@ -75,6 +92,12 @@ class OnboardingViewModel(
     /** A new account (it went through the welcome) gets the tour on reaching home. */
     private val tips: Tips,
     private val analytics: AnalyticsTracker = NoAnalytics,
+    /** No branch: the "All set" of someone just looking around. */
+    private val myBranch: MyBranchRepository? = null,
+    /** The app's screen variables: "to get started" is built with them ([StartSuggestions]). */
+    private val variables: Set<ScreenVariables> = emptySet(),
+    /** What the project suggests in "All set"; with none, "How it turned out". */
+    private val suggestions: Set<StartSuggestions> = emptySet(),
     /** Whether the code is asked for before the steps ([REQUIRE_CODE]; tests turn it on to check that path). */
     private val requireCode: Boolean = REQUIRE_CODE,
 ) : ViewModel() {
@@ -166,13 +189,45 @@ class OnboardingViewModel(
         val summary = if (showSummary) allSteps.sortedBy { it.order }.mapNotNull { step -> step.summary()?.let { (label, value) -> SummaryLine(step.summaryIcon, label, value, step.summaryInHero) } } else emptyList()
         val hasOptional = _state.value.steps.any { !it.required && it.id != WelcomeStep.ID }
         when {
-            showSummary && hasOptional -> _state.update { it.copy(phase = OnboardingPhase.Summary, summary = summary) }
+            showSummary && hasOptional -> {
+                val exploring = myBranch?.exploring() ?: false
+                val start = suggestions.firstOrNull()
+                _state.update {
+                    it.copy(
+                        phase = OnboardingPhase.Summary,
+                        summary = summary,
+                        exploring = exploring,
+                        startTitle = start?.title(exploring).orEmpty(),
+                        welcome = start?.welcome.takeIf { exploring },
+                        exploringNote = start?.exploringNote.takeIf { exploring },
+                    )
+                }
+                if (start != null) followStart(start)
+            }
             else -> afterSummary()
+        }
+    }
+
+    /** While "All set" shows, "to get started" updates as things load (the screen variables arrive later). */
+    private fun followStart(start: StartSuggestions) {
+        val sources = variables.toList()
+        val changes = if (sources.isEmpty()) flowOf(Unit) else merge(flowOf(Unit), *sources.map { it.changes }.toTypedArray())
+        viewModelScope.launch {
+            changes.takeWhile { _state.value.phase == OnboardingPhase.Summary }.collect {
+                val vars = buildMap { sources.forEach { putAll(it.current()) } }
+                _state.update { it.copy(start = start.lines(vars, it.exploring)) }
+            }
         }
     }
 
     /** "Enter" on the summary. */
     fun enter() = afterSummary()
+
+    /** A "to get started" row: enter, then open what it leads to. */
+    fun enterTo(action: String) {
+        _state.update { it.copy(openAfter = action) }
+        enter()
+    }
 
     private fun afterSummary() {
         _state.update { it.copy(phase = OnboardingPhase.Done) }

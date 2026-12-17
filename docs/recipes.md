@@ -147,6 +147,16 @@ A field in `DebugOverrides` (`foundation/common`), whoever reads it in its repos
 `feature/profile/impl/.../debug/DebugStep.kt`. If the automated tests want it too, a `keel.debug.*` argument in
 `DebugLogin.request`.
 
+## Suggest where to start at the end of onboarding
+
+"All set" shows "How it turned out" (what each step chose). To suggest where to start instead, contribute a
+`StartSuggestions` (`foundation:onboarding`) with `@ContributesIntoSet(AppScope::class, binding = binding<StartSuggestions>())`:
+
+- `lines(vars, exploring)` builds the rows from the screen variables (`ScreenVariables`, the same ones home uses); it
+  is called again as they load, and what has not loaded yet is simply left out.
+- `title(exploring)` names the list; `welcome` and `exploringNote` are for someone just looking around (no branch).
+- A tapped row enters the app and then opens its `action` (`accessScreen(onOpenAction = …)`, wired in `AppShell`).
+
 ## Another app from the same code
 
 For an app with its own name, id, colors and features that shares the accounts, the server and the version:

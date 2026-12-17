@@ -1,5 +1,6 @@
 package dev.keel.feature.access.impl
 
+import dev.keel.foundation.onboarding.StartLine
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.common.AppIdentity
 
@@ -92,13 +93,19 @@ internal fun OnboardingScreen(
     editing: Boolean,
     onFinish: () -> Unit,
     only: String? = null,
+    /** A "to get started" row of "All set": after [onFinish], the app opens its action. */
+    onOpen: (String) -> Unit = {},
     viewModel: OnboardingViewModel = metroViewModel(),
 ) {
     remember(viewModel, editing, only) { viewModel.start(editing, only) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentOnFinished by rememberUpdatedState(onFinish)
+    val currentOnOpen by rememberUpdatedState(onOpen)
     LaunchedEffect(state.phase) {
-        if (state.phase == OnboardingPhase.Done) currentOnFinished()
+        if (state.phase == OnboardingPhase.Done) {
+            currentOnFinished()
+            state.openAfter?.let { currentOnOpen(it) }
+        }
     }
     val colors = KeelTheme.colors
     // A step can ask for the whole screen (with its own header). We keep which step asked for it: during the transition
@@ -144,7 +151,7 @@ internal fun OnboardingScreen(
                 }
                 }
             }
-            OnboardingPhase.Summary -> Summary(state, editing, onEnter = viewModel::enter)
+            OnboardingPhase.Summary -> Summary(state, editing, onEnter = viewModel::enter, onOpen = viewModel::enterTo)
             OnboardingPhase.Code -> CodeStep(state, onCode = viewModel::onCode, onRedeem = viewModel::redeem, onSignOut = viewModel::signOut)
             OnboardingPhase.Offline -> Column(
                 Modifier.align(Alignment.Center).padding(Spacing.l),
@@ -197,7 +204,7 @@ private fun RowScope.StepTop(state: OnboardingUiState, editing: Boolean, onBrand
  * choice. The gold button enters the app; it sits at the bottom, as in the other steps.
  */
 @Composable
-internal fun Summary(state: OnboardingUiState, editing: Boolean, onEnter: () -> Unit) {
+internal fun Summary(state: OnboardingUiState, editing: Boolean, onEnter: () -> Unit, onOpen: (String) -> Unit = {}) {
     val colors = KeelTheme.colors
     KeelHeroPage(
         eyebrow = Texts.Access.Summary.eyebrow,
@@ -213,7 +220,10 @@ internal fun Summary(state: OnboardingUiState, editing: Boolean, onEnter: () -> 
         // At the bottom, as in the previous steps: the button does not change place on arriving here.
         bottom = { KeelHeroGoldButton(if (editing) Texts.Common.done else Texts.Access.Summary.enter(app = AppIdentity.NAME), onEnter, Modifier.fillMaxWidth()) },
     ) {
-        if (state.summary.isNotEmpty()) {
+        if (state.start.isNotEmpty()) {
+            Text(state.startTitle, style = KeelTheme.typography.titleMedium, color = colors.textPrimary.color, modifier = Modifier.padding(top = Spacing.xs))
+            StartRows(state.start, onOpen)
+        } else if (state.summary.isNotEmpty()) {
             Text(Texts.Access.Summary.title, style = KeelTheme.typography.titleMedium, color = colors.textPrimary.color, modifier = Modifier.padding(top = Spacing.xs))
             KeelTypeRowCard {
                 state.summary.forEachIndexed { i, line ->
@@ -222,7 +232,33 @@ internal fun Summary(state: OnboardingUiState, editing: Boolean, onEnter: () -> 
                 }
             }
         }
-        Text(Texts.Access.Summary.changeLater, style = KeelTheme.typography.bodySmall, color = colors.textSecondary.color)
+        state.welcome?.let { welcome ->
+            Text(welcome.title, style = KeelTheme.typography.titleMedium, color = colors.textPrimary.color, modifier = Modifier.padding(top = Spacing.s))
+            Text(welcome.text, style = KeelTheme.typography.bodyMedium, color = colors.textSecondary.color)
+            StartRows(welcome.lines, onOpen)
+        }
+        Text(state.exploringNote ?: Texts.Access.Summary.changeLater, style = KeelTheme.typography.bodySmall, color = colors.textSecondary.color)
+    }
+}
+
+/** Rows of "All set": each with its color tile, what it is and its button; tapping one enters and opens its action. */
+@Composable
+private fun StartRows(lines: List<StartLine>, onOpen: (String) -> Unit) {
+    val colors = KeelTheme.colors
+    KeelTypeRowCard {
+        lines.forEachIndexed { i, line ->
+            if (i > 0) KeelTileRowDivider()
+            KeelTileRow(
+                title = line.title,
+                family = line.family,
+                eyebrow = line.eyebrow,
+                detail = line.detail,
+                onClick = { onOpen(line.action) },
+                modifier = Modifier.testTag("allset.start.${line.family.key}"),
+            ) {
+                Text(line.cta, style = KeelTheme.typography.labelLarge, color = colors.textPrimary.color)
+            }
+        }
     }
 }
 

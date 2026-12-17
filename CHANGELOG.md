@@ -29,6 +29,8 @@ The first version: what the base brings.
   family can draw its own tile and cover band. **Group badges** (`GroupBadges.install`, `TileModel.badge`) for the
   directory's circles and app tiles, and **your own share art** (`KeelShareCard(art = …)`). The logo can bring a
   **loading comet** (`[comet]` in `config/brand.toml`) instead of the light over its shapes.
+- **Your own "to get started"** at the end of onboarding (`StartSuggestions` with `@IntoSet`): "All set" shows
+  rows built from the screen variables, and a tapped row enters and opens its action; without one, "How it turned out".
 - Test builds: a demo backend, a debug menu with feature flags, simulated offline and the component catalog.
 
 **The server** (`backend/firebase`)

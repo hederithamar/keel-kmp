@@ -204,10 +204,8 @@ fun AppShell(
                             navigator.replaceAll(next)
                         },
                     )
-                    accessScreen(
-                        onGranted = { navigator.replaceAll(homeRoute) },
-                        onClose = { navigator.back() },
-                    )
+                    // A "to get started" row of "All set" (StartSuggestions): home first, then its action.
+                    accessScreen(onGranted = { navigator.replaceAll(homeRoute) }, onClose = { navigator.back() }, onOpenAction = { onOpenAction?.invoke(navigator, it) })
                     loginScreen(
                         onLoggedIn = { navigator.replaceAll(StartupRoute) },
                         onNavigateToRegister = { navigator.go(RegisterRoute) },

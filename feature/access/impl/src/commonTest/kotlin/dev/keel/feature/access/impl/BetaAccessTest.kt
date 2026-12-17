@@ -1,5 +1,10 @@
 package dev.keel.feature.access.impl
 
+import dev.keel.foundation.designsystem.component.ColorFamilies
+import dev.keel.foundation.dashboard.ScreenVariables
+import dev.keel.foundation.onboarding.StartWelcome
+import dev.keel.foundation.onboarding.StartSuggestions
+import dev.keel.foundation.onboarding.StartLine
 import androidx.compose.runtime.Composable
 import dev.keel.foundation.common.AppError
 import dev.keel.foundation.common.Outcome
@@ -219,5 +224,56 @@ class BetaAccessTest {
         vm.check()
         assertFalse(vm.state.value.asking)
         assertEquals(3, auth.refreshes)
+    }
+
+    /** An optional step already done: onboarding ends on "All set". */
+    private class OptionalStep : OnboardingStep {
+        override val id = "theme"
+        override val order = 20
+        override val required = false
+        override suspend fun isDone(seen: Set<String>) = false
+
+        @Composable
+        override fun Content(onDone: () -> Unit) = Unit
+    }
+
+    private object Suggestions : StartSuggestions {
+        override fun title(exploring: Boolean) = if (exploring) "To get started" else "This week"
+        override fun lines(vars: Map<String, String>, exploring: Boolean) = listOfNotNull(
+            vars["lesson"]?.let { StartLine(ColorFamilies.Teal, "Lesson", it, null, "Start", "lesson") },
+        )
+        override val welcome = StartWelcome("Who we are", "Come and see.", emptyList())
+    }
+
+    private object Vars : ScreenVariables {
+        override fun current() = mapOf("lesson" to "Lesson 1")
+        override val changes = kotlinx.coroutines.flow.emptyFlow<Unit>()
+    }
+
+    @Test
+    fun allSetShowsWhatTheProjectSuggestsAndARowOpensItsAction() = runTest {
+        val vm = OnboardingViewModel(
+            setOf(OptionalStep()), profiles, FakeAccess(AccessStatus.Granted), FakeAuth(), FakeSession(), NoTips,
+            variables = setOf(Vars), suggestions = setOf(Suggestions), requireCode = false,
+        )
+        vm.start(editing = false)
+        vm.next()
+        val state = vm.state.value
+        assertEquals(OnboardingPhase.Summary, state.phase)
+        assertEquals("This week", state.startTitle)
+        assertEquals(listOf("lesson"), state.start.map { it.action })
+        assertEquals(null, state.welcome, "the welcome is only for someone just looking around")
+        vm.enterTo("lesson")
+        assertEquals(OnboardingPhase.Done, vm.state.value.phase)
+        assertEquals("lesson", vm.state.value.openAfter)
+    }
+
+    @Test
+    fun withoutSuggestionsAllSetIsHowItTurnedOut() = runTest {
+        val vm = onboarding(FakeAccess(AccessStatus.Granted), steps = setOf(OptionalStep()), requireCode = false)
+        vm.start(editing = false)
+        vm.next()
+        assertEquals(OnboardingPhase.Summary, vm.state.value.phase)
+        assertTrue(vm.state.value.start.isEmpty())
     }
 }
