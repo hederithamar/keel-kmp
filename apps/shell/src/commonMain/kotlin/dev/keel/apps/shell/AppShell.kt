@@ -189,7 +189,9 @@ fun AppShell(
                 val citationOpener: ((String) -> Unit)? = remember(navigator, onOpenAction) {
                     onOpenAction?.let { open -> { action: String -> open(navigator, action); Unit } }
                 }
-                CompositionLocalProvider(dev.keel.foundation.designsystem.component.LocalCitationOpener provides citationOpener) {
+                // The project's recognizer (a ReferenceLinker contributed with @IntoSet), if it has one.
+                val linker = dev.keel.foundation.designsystem.component.LocalReferenceLinker provides graph.referenceLinkers.firstOrNull()
+                CompositionLocalProvider(dev.keel.foundation.designsystem.component.LocalCitationOpener provides citationOpener, linker) {
                 // The transition from the card (KeelSharedTransitions) needs to wrap all of the navigation.
                 KeelSharedTransitions {
                 // The screens: those of the frame and those the app registers. Registering one already notes how its route is saved.

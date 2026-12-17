@@ -32,7 +32,10 @@ interface ReferenceLinker {
     fun actionFor(reference: String): String?
 }
 
-/** The project's reference recognizer. The app shell sets it; there is none by default. */
+/**
+ * The project's reference recognizer. The app shell sets it from the graph: a project contributes one with
+ * `@ContributesIntoSet(AppScope::class, binding = binding<ReferenceLinker>())`. There is none by default.
+ */
 val LocalReferenceLinker = staticCompositionLocalOf<ReferenceLinker?> { null }
 
 /**

@@ -14,6 +14,9 @@ import dev.zacsweers.metrox.viewmodel.ViewModelGraph
  * `@DependencyGraph(AppScope::class)` that extends this interface.
  */
 interface ShellGraph : ViewModelGraph {
+    /** What turns into a link inside a text (a project's citations, folios…); the first one goes into `LocalReferenceLinker`. */
+    val referenceLinkers: Set<dev.keel.foundation.designsystem.component.ReferenceLinker>
+
     val sessionRepository: SessionRepository
 
     /** Turned-off sections: the frame passes them to the design system (lock) and to navigation (SectionGate). */
@@ -43,4 +46,11 @@ interface ShellGraph : ViewModelGraph {
 
     /** The copy of the diary in the account: it brings theirs on entry and uploads what is pending when the app goes to the background. */
     val activitySync: dev.keel.foundation.activity.ActivitySync
+}
+
+/** With no recognizer contributed, the set stays empty and texts stay plain text. */
+@dev.zacsweers.metro.ContributesTo(dev.zacsweers.metro.AppScope::class)
+interface ReferenceLinkerBindings {
+    @dev.zacsweers.metro.Multibinds(allowEmpty = true)
+    val referenceLinkers: Set<dev.keel.foundation.designsystem.component.ReferenceLinker>
 }
