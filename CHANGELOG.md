@@ -19,7 +19,8 @@ The first version: what the base brings.
 - **Roles from configuration** (`config/roles.toml`): permissions, codes to give a role, changing someone's role,
   handover roles (an organization is never left without an owner) and choosing which role you act in.
 - **Organizations and branches**: the person's main branch and the others they visit, with notices per branch.
-- Texts in `config/texts` (English and Spanish); the person picks the language and the theme in Profile.
+- Texts in `config/texts` (English and Spanish); the person picks the language and the theme in Profile. A project
+  that speaks fewer languages keeps only those with `config/texts/project/languages.toml` (`only = ["es"]`).
 - Screens the server can arrange (`foundation:sdui` and `foundation:dashboard`), with **section types of your own**
   next to the base's (`SectionKind`, contributed with `@IntoSet`) and **your own way of drawing a base type**
   (`SectionStyle`); notices, moderation, analytics with

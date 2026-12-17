@@ -21,6 +21,14 @@ what is missing comes out in English.
 What belongs to the project goes in config/texts/project/*.toml, with the same format: it adds sections and keys,
 changes the wording of one of the base's texts (same section and key) or adds a language to it. The base does not touch
 that folder, so updating it does not clash.
+
+A project that speaks fewer languages than the base says which in config/texts/project/languages.toml:
+
+    only = ["es"]                                                    # the first one is the fallback
+
+Then Texts.kt, the iOS and Android language lists and the server's texts carry only those, and the project's own texts
+only need the first one. The parameters of each text still follow the holes of the base's English, so a call written
+against the base passes them in the same order. A platform whose folder the project does not have is left out.
 """
 import json
 import pathlib
@@ -40,6 +48,8 @@ SERVER = ROOT / "backend/firebase/functions/texts.json"
 SERVER_SECTIONS = ("push",)
 FALLBACK = "en"
 BASE = ("en", "es")
+# The languages the project keeps (config/texts/project/languages.toml); None = all of them.
+ONLY = None
 LANGUAGE = re.compile(r"^[a-z]{2,3}$")
 KEY = re.compile(r"^[a-z][A-Za-z0-9]*$")
 PLURAL = {"zero", "one", "other"}
@@ -64,10 +74,23 @@ def merge(into: dict, extra: dict) -> None:
 
 def load():
     """The sections (the base's and, on top, the project's) and the format errors."""
+    global FALLBACK, ONLY
     sections, errors = {}, []
+    chosen = SOURCE / "project/languages.toml"
+    if chosen.exists():
+        try:
+            only = tomllib.loads(chosen.read_text(encoding="utf-8")).get("only")
+        except tomllib.TOMLDecodeError as e:
+            only, errors = None, [f"{chosen.relative_to(ROOT)}: {e}"]
+        if not only or not isinstance(only, list) or not all(isinstance(l, str) and LANGUAGE.match(l) for l in only):
+            errors.append(f"{chosen.relative_to(ROOT)}: it goes like only = [\"es\"], with the languages the app keeps")
+        else:
+            ONLY, FALLBACK = list(only), only[0]
     for folder, own in ((SOURCE, False), (SOURCE / "project", True)):
         for path in sorted(folder.glob("*.toml")):
             name = path.stem
+            if own and name == "languages":
+                continue
             if not KEY.match(name):
                 errors.append(f"{path.relative_to(ROOT)}: the file name is the section; it goes like \"login\" or \"myOrders\"")
                 continue
@@ -106,17 +129,17 @@ def check(node: dict, where: str, errors: list) -> None:
             errors.append(f"{here}: the key goes like \"title\" or \"signInWithGoogle\", and cannot be a Kotlin keyword")
         if is_text(value):
             if FALLBACK not in value:
-                errors.append(f"{here}: missing in English, which is the fallback language")
+                errors.append(f"{here}: missing in {FALLBACK}, which is the fallback language")
                 continue
             plural = isinstance(value[FALLBACK], dict)
             expected = holes(value[FALLBACK]) - ({"count"} if plural else set())
             for language, text in value.items():
                 if isinstance(text, dict) != plural:
-                    errors.append(f"{here}: in {language} and in English it must be the same kind (with a number or without)")
+                    errors.append(f"{here}: in {language} and in {FALLBACK} it must be the same kind (with a number or without)")
                 elif plural and "other" not in text:
                     errors.append(f"{here}: in {language} \"other\" is missing")
                 elif holes(text) - ({"count"} if plural else set()) != expected:
-                    errors.append(f"{here}: in {language} the holes {{…}} are not the same as in English")
+                    errors.append(f"{here}: in {language} the holes {{…}} are not the same as in {FALLBACK}")
             if not plural and "count" in expected:
                 errors.append(f"{here}: \"count\" is the hole of texts with a number (one/other); use another name")
         elif isinstance(value, dict):
@@ -153,11 +176,14 @@ def render(node: dict, languages: list, depth: int) -> list:
     for key, value in node.items():
         if is_text(value):
             english = value[FALLBACK]
+            # The parameters follow the base's English even when the project leaves it out, so that a call written
+            # against the base passes them in the same order.
+            order = value.get("en", english)
             sample = english if isinstance(english, str) else english["other"]
             lines.append(f"{pad}/** {' '.join(sample.split()).replace('*/', '* /')} */")
             branches = [f"{languages.index(l)} -> {expression(value[l])}" for l in languages if l != FALLBACK and l in value]
             body = expression(english) if not branches else "when (l) { " + "; ".join(branches) + f"; else -> {expression(english)} }}"
-            params = (["count: Int"] if isinstance(english, dict) else []) + [f"{h}: Any" for h in ordered_holes(english)]
+            params = (["count: Int"] if isinstance(english, dict) else []) + [f"{h}: Any" for h in ordered_holes(order)]
             lines.append(f"{pad}fun {key}({', '.join(params)}): String = {body}" if params else f"{pad}val {key}: String get() = {body}")
         else:
             lines += [f"{pad}object {key[0].upper() + key[1:]} {{", *render(value, languages, depth + 1), f"{pad}}}", ""]
@@ -185,8 +211,7 @@ def all_languages(node: dict, found: set) -> set:
 
 
 def generate(sections: dict) -> str:
-    found = all_languages(sections, set(BASE))
-    languages = [FALLBACK] + sorted(found - {FALLBACK})
+    languages = languages_of(sections)
     names = sections.get("common", {}).get("languageName", {})
     lines = [
         "// Generated from config/texts (python3 -I tools/texts.py): do not edit by hand.",
@@ -196,7 +221,7 @@ def generate(sections: dict) -> str:
         "",
         "/**",
         " * The app's texts, in the person's language ([AppLanguage]). Each section is a file in `config/texts`;",
-        " * the comment on each text is what it says in English, so you can find it.",
+        f" * the comment on each text is what it says in {'English' if FALLBACK == 'en' else FALLBACK}, so you can find it.",
         " */",
         "object Texts {",
         "    /** The languages the app has. The first one is the fallback: what another one is missing comes out in it. */",
@@ -213,13 +238,15 @@ def generate(sections: dict) -> str:
 
 
 def languages_of(sections: dict) -> list:
+    if ONLY:
+        return list(ONLY)
     return [FALLBACK] + sorted(all_languages(sections, set(BASE)) - {FALLBACK})
 
 
 def outputs(sections: dict) -> dict:
     """Everything that comes from config/texts: the code, and what each platform needs to know about the languages."""
     languages, files = languages_of(sections), {OUTPUT: generate(sections)}
-    for language in languages:
+    for language in languages if IOS.is_dir() else []:
         lines = ["/* Generated from config/texts (python3 -I tools/texts.py): do not edit by hand. */"]
         for key, where in PLIST.items():
             section, name = where.split(".")
@@ -230,13 +257,29 @@ def outputs(sections: dict) -> dict:
             lines.append(f'"{key}" = "{said}";')
         files[IOS / f"{language}.lproj/InfoPlist.strings"] = "\n".join(lines) + "\n"
     # Android 13+: with this the person picks the app's language in the phone's settings.
-    files[ANDROID_LOCALES] = "\n".join(
-        ['<?xml version="1.0" encoding="utf-8"?>', "<!-- Generated from config/texts (python3 -I tools/texts.py): do not edit by hand. -->",
-         '<locale-config xmlns:android="http://schemas.android.com/apk/res/android">']
-        + [f'    <locale android:name="{l}" />' for l in languages] + ["</locale-config>"]) + "\n"
-    server = {name: {key: value for key, value in sections.get(name, {}).items() if is_text(value)} for name in SERVER_SECTIONS}
-    files[SERVER] = json.dumps({"languages": languages, **server}, ensure_ascii=False, indent=2) + "\n"
+    if ANDROID_LOCALES.parent.parent.is_dir():
+        files[ANDROID_LOCALES] = "\n".join(
+            ['<?xml version="1.0" encoding="utf-8"?>', "<!-- Generated from config/texts (python3 -I tools/texts.py): do not edit by hand. -->",
+             '<locale-config xmlns:android="http://schemas.android.com/apk/res/android">']
+            + [f'    <locale android:name="{l}" />' for l in languages] + ["</locale-config>"]) + "\n"
+    if SERVER.parent.is_dir():
+        server = {name: {key: only_kept(value) for key, value in sections.get(name, {}).items() if is_text(value)} for name in SERVER_SECTIONS}
+        files[SERVER] = json.dumps({"languages": languages, **server}, ensure_ascii=False, indent=2) + "\n"
     return files
+
+
+def dropped(sections: dict) -> list:
+    """The iOS language files this tool wrote for a language the app no longer has (languages.toml left it out)."""
+    if not IOS.is_dir():
+        return []
+    keep = set(languages_of(sections))
+    return [f for f in sorted(IOS.glob("*.lproj/InfoPlist.strings"))
+            if f.parent.stem not in keep and f.read_text(encoding="utf-8").startswith("/* Generated from config/texts")]
+
+
+def only_kept(text: dict) -> dict:
+    """[text] with only the languages the project keeps."""
+    return {l: v for l, v in text.items() if not ONLY or l in ONLY}
 
 
 # --- Loose texts: what was left written in the code and should be in config/texts ---
@@ -290,6 +333,7 @@ def main() -> None:
     text = files[OUTPUT]
     if args == ["--check"]:
         stale = [p.relative_to(ROOT).as_posix() for p, content in files.items() if not p.exists() or p.read_text(encoding="utf-8") != content]
+        stale += [p.relative_to(ROOT).as_posix() for p in dropped(sections)]
         if stale:
             sys.exit("Out of date with config/texts: " + ", ".join(stale) + ". Run: python3 -I tools/texts.py")
         found = loose()
@@ -301,6 +345,10 @@ def main() -> None:
         for path, content in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
+        for path in dropped(sections):
+            path.unlink()
+            if not any(path.parent.iterdir()):
+                path.parent.rmdir()
         print(f"Texts.kt: {text.count(' get() = ') + text.count('    fun ')} texts in {len(sections)} sections.")
     else:
         sys.exit(__doc__)

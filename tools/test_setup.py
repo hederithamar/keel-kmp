@@ -147,6 +147,16 @@ def main() -> None:
               (project / "feature/agenda/api/build.gradle.kts").read_text(encoding="utf-8").startswith("// From the project: agenda"))
         check("a repeated name is rejected", run(sys.executable, "-I", "tools/new_feature.py", "orders", "--title", "X", cwd=project, ok=False).returncode != 0)
         check("the project's texts are still well formed", run(sys.executable, "-I", "tools/texts.py", "--check", cwd=project, ok=False).returncode == 0)
+        only = project / "config/texts/project/languages.toml"
+        only.write_text('only = ["es"]\n', encoding="utf-8")
+        run(sys.executable, "-I", "tools/texts.py", cwd=project)
+        texts = (project / "foundation/common/src/commonMain/kotlin/dev/keel/foundation/common/Texts.kt").read_text(encoding="utf-8")
+        locales = (project / "apps/app-android/src/main/res/xml/locales_config.xml").read_text(encoding="utf-8")
+        check("a project that speaks only Spanish keeps only Spanish, with the base's order of parameters",
+              'listOf("es")' in texts and "when (l)" not in texts and 'fun shortDate(month: Any, day: Any): String = "${day} ${month}"' in texts
+              and 'android:name="en"' not in locales and not (project / "iosApp/Shared/en.lproj/InfoPlist.strings").exists())
+        only.unlink()
+        run(sys.executable, "-I", "tools/texts.py", cwd=project)
 
         # --- The feature is connected to the app with the project's files only (the base does not touch them when updating) ---
         own_file = project / "project.properties"

@@ -9,5 +9,7 @@ what is yours.
   wins.
 - **Another language**: add the language key (`fr = "…"`) to the texts, in files with the same name as the base's.
   What you do not translate comes out in English.
+- **Fewer languages**: `languages.toml` with `only = ["es"]` keeps only those (the first one is the fallback): the
+  app, iOS, Android and the server's notices stop offering the others, and your own texts only need the first one.
 
 After editing: `python3 -I tools/texts.py`.
