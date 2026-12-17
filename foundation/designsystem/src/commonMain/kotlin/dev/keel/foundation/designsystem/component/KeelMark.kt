@@ -1,5 +1,12 @@
 package dev.keel.foundation.designsystem.component
 
+import kotlin.math.pow
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.Path
 import dev.keel.foundation.designsystem.theme.KeelTheme
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
@@ -64,8 +71,9 @@ object KeelMark {
 
 /**
  * The logo in [color]. With [loading], a light runs through its shapes one after another (the faint ones light up and return to their
- * tone), so it starts out the same as the still logo of the system launch. With animations off, it stays
- * still.
+ * tone), so it starts out the same as the still logo of the system launch; if the brand has a comet (`[comet]` in
+ * `config/brand.toml`), the comet runs along its path instead, faster and with a longer tail on faster segments. With
+ * animations off, it stays still.
  */
 @Composable
 fun KeelMarkIcon(
@@ -74,6 +82,7 @@ fun KeelMarkIcon(
     loading: Boolean = false,
 ) {
     val shapes = remember { BrandMarkShapes.all.map { PathParser().parsePathString(it.path).toPath() to it.alpha } }
+    val comet = remember { BrandMarkShapes.comet.takeIf { it.isNotEmpty() }?.let(::CometTrack) }
     val phase = sharedLoadingPhase
     val animate = loading && KeelTheme.motion.animates
     if (animate) {
@@ -83,7 +92,11 @@ fun KeelMarkIcon(
                 withFrameNanos { now ->
                     if (last != 0L) {
                         val dt = ((now - last) / 1e9f).coerceAtMost(0.05f)
-                        phase.floatValue = (phase.floatValue + dt / KeelMark.LAP_SECONDS) % 1f
+                        phase.floatValue = if (comet != null) {
+                            (phase.floatValue + comet.speedAt(phase.floatValue) * dt) % comet.length
+                        } else {
+                            (phase.floatValue + dt / KeelMark.LAP_SECONDS) % 1f
+                        }
                     }
                     last = now
                 }
@@ -95,8 +108,10 @@ fun KeelMarkIcon(
         translate(left = (size.width - 90f * unit) / 2f - 15f * unit, top = (size.height - 90f * unit) / 2f - 15f * unit) {
             scale(unit, unit, pivot = Offset.Zero) {
                 shapes.forEachIndexed { i, (path, base) ->
-                    drawPath(path, color, alpha = if (animate) KeelMark.litAlpha(base, i, shapes.size, phase.floatValue) else base)
+                    val lit = animate && comet == null
+                    drawPath(path, color, alpha = if (lit) KeelMark.litAlpha(base, i, shapes.size, phase.floatValue) else base)
                 }
+                if (animate && comet != null) comet.draw(this, phase.floatValue, Color(BrandMarkShapes.COMET_HEAD), tail = color)
             }
         }
     }
@@ -104,6 +119,71 @@ fun KeelMarkIcon(
 
 /** Where the loading light is, shared: the launch splash and the sign-in one continue the same turn without jumps. */
 private val sharedLoadingPhase = mutableFloatStateOf(0f)
+
+/**
+ * The comet's path: the segments of [segments] joined into one path, measured once. The speed changes from one
+ * segment to the next with a smooth transition around each crossing.
+ */
+internal class CometTrack(segments: List<CometSegment>) {
+    private val path = PathParser().parsePathString(segments.joinToString("") { it.path }).toPath()
+    private val measure = PathMeasure().apply { setPath(path, false) }
+    val length = measure.length
+
+    /** Where each segment after the first starts (along the path) and how much the speed changes there. */
+    private val changes: List<Pair<Float, Float>> = segments.indices.drop(1).mapNotNull { k ->
+        val start = PathMeasure().apply {
+            setPath(PathParser().parsePathString(segments.take(k).joinToString("") { it.path }).toPath(), false)
+        }.length
+        (start to segments[k].speed - segments[k - 1].speed).takeIf { it.second != 0f }
+    }
+    private val firstSpeed = segments.first().speed
+    private val piece = Path()
+
+    /** Units per second: a lap in ~4.5 s at speed 1. */
+    fun speedAt(s: Float) = length * BASE * relativeSpeed(s)
+
+    /** The speed of the segment at [s] (1 = normal), with the smooth transition around each crossing. */
+    internal fun relativeSpeed(s: Float): Float {
+        val w = length * 0.024f
+        return firstSpeed + changes.sumOf { (at, delta) -> (delta * smooth((s - at + w) / (2 * w))).toDouble() }.toFloat()
+    }
+
+    private fun smooth(x: Float) = x.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+
+    /** 30 pieces from the head to the tail, each thinner, fainter and closer to [tail]. */
+    fun draw(scope: DrawScope, head: Float, light: Color, tail: Color) {
+        val spacing = length * 0.0026f * relativeSpeed(head)
+        for (i in SEGMENTS - 1 downTo 0) {
+            val t = i / (SEGMENTS - 1f)
+            val end = head - i * spacing
+            val start = end - spacing - 0.4f
+            piece.reset()
+            addWrapped(start, end)
+            scope.drawPath(
+                piece,
+                lerp(light, tail, t),
+                alpha = (1f - t).pow(2.2f),
+                style = Stroke(width = 0.8f + 4.2f * (1f - t).pow(1.3f), cap = if (i == 0) StrokeCap.Round else StrokeCap.Butt),
+            )
+        }
+    }
+
+    private fun addWrapped(start: Float, end: Float) {
+        val a = ((start % length) + length) % length
+        val b = ((end % length) + length) % length
+        if (a <= b) {
+            measure.getSegment(a, b, piece, true)
+        } else {
+            measure.getSegment(a, length, piece, true)
+            measure.getSegment(0f, b, piece, true)
+        }
+    }
+
+    private companion object {
+        const val SEGMENTS = 30
+        const val BASE = 0.185f
+    }
+}
 
 /**
  * The brand splash: plain `brand` background (same as the system launch, so the handoff goes unnoticed) and the

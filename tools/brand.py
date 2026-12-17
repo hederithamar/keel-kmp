@@ -46,6 +46,24 @@ ANDROID = [
 ]
 
 
+def load_comet():
+    """The optional loading comet: its path in segments (only the first starts with M) and each one's speed."""
+    comet = tomllib.loads(SOURCE.read_text(encoding="utf-8")).get("comet", {})
+    segments = []
+    for i, seg in enumerate(comet.get("segment", []), 1):
+        d = " ".join(str(seg.get("d", "")).split())
+        speed = seg.get("speed", 1)
+        if not d or not PATH.match(d) or (d[0] in "Mm") != (i == 1):
+            sys.exit(f"config/brand.toml: comet segment {i} needs `d`; only the first starts with M (it is a single path)")
+        if isinstance(speed, bool) or not isinstance(speed, (int, float)) or speed <= 0:
+            sys.exit(f"config/brand.toml: `speed` of comet segment {i} is a positive number")
+        segments.append((d, float(speed)))
+    head = comet.get("head", "#FFFFFF")
+    if not re.match(r"^#[0-9A-Fa-f]{6}$", head):
+        sys.exit("config/brand.toml: the comet's `head` is a #RRGGBB color")
+    return segments, head
+
+
 def load():
     shapes = tomllib.loads(SOURCE.read_text(encoding="utf-8")).get("shape", [])
     if not shapes:
@@ -68,12 +86,19 @@ def num(value: float) -> str:
 
 def kotlin(shapes) -> str:
     rows = "\n".join(f'        BrandShape("{d}", {num(a)}f),' for d, a in shapes)
+    segments, head = load_comet()
+    comet = "".join(f'        CometSegment("{d}", {num(v)}f),\n' for d, v in segments)
     return (
         f"// {NOTE}\npackage dev.keel.foundation.designsystem.component\n\n"
         "/** A filled shape of the logo: its path (SVG syntax, 120 box) and how solid it is. */\n"
         "internal class BrandShape(val path: String, val alpha: Float)\n\n"
-        "/** The shapes of the project logo, in the order the loading light travels over them. */\n"
-        "internal object BrandMarkShapes {\n    val all: List<BrandShape> = listOf(\n" + rows + "\n    )\n}\n"
+        "/** A piece of the loading comet's path: its path (it continues the previous one) and its speed (1 = normal). */\n"
+        "internal class CometSegment(val path: String, val speed: Float)\n\n"
+        "/**\n * The shapes of the project logo, in the order the loading light travels over them, and the comet that runs\n"
+        " * over it instead while loading (without segments: the light).\n */\n"
+        "internal object BrandMarkShapes {\n    val all: List<BrandShape> = listOf(\n" + rows + "\n    )\n\n"
+        "    val comet: List<CometSegment> = listOf(\n" + comet + "    )\n\n"
+        f"    const val COMET_HEAD = 0xFF{head[1:].upper()}\n}}\n"
     )
 
 

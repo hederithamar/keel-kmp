@@ -27,7 +27,8 @@ The first version: what the base brings.
 - A design system with its catalog, previews and snapshot tests; the brand comes from `config/brand.toml`.
   **Color families of your own** (`ColorFamilies.install`): the base's pieces take a `ColorFamily`, and a project's
   family can draw its own tile and cover band. **Group badges** (`GroupBadges.install`, `TileModel.badge`) for the
-  directory's circles and app tiles, and **your own share art** (`KeelShareCard(art = …)`).
+  directory's circles and app tiles, and **your own share art** (`KeelShareCard(art = …)`). The logo can bring a
+  **loading comet** (`[comet]` in `config/brand.toml`) instead of the light over its shapes.
 - Test builds: a demo backend, a debug menu with feature flags, simulated offline and the component catalog.
 
 **The server** (`backend/firebase`)

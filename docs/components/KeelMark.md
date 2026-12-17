@@ -7,8 +7,9 @@ Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/design
 ## KeelMarkIcon
 
 The logo in [color]. With [loading], a light runs through its shapes one after another (the faint ones light up and return to their
-tone), so it starts out the same as the still logo of the system launch. With animations off, it stays
-still.
+tone), so it starts out the same as the still logo of the system launch; if the brand has a comet (`[comet]` in
+`config/brand.toml`), the comet runs along its path instead, faster and with a longer tail on faster segments. With
+animations off, it stays still.
 
 | Parameter | Type | Default |
 | --- | --- | --- |

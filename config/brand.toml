@@ -12,6 +12,18 @@
 # It is a single color: on the brand color, the accent; in a notification, white. While the app loads, a light
 # travels over the shapes in the order they have here.
 #
+# Optional: instead of the light, a comet that runs along a path. [comet] has `head` (the color of its head; the tail
+# takes the logo's) and one [[comet.segment]] per piece of the path: `d` (only the first one starts with M: it is a
+# single path) and `speed` (1 = normal; faster pieces stretch its tail). For example, around a ring of radius 36:
+#
+#   [comet]
+#   head = "#FFF8E8"
+#   [[comet.segment]]
+#   d = "M24 60A36 36 0 0 1 96 60"
+#   [[comet.segment]]
+#   d = "A36 36 0 0 1 24 60"
+#   speed = 1.5
+#
 # This is the sample one: three blocks and a dot. Replace it with yours.
 
 [[shape]]
