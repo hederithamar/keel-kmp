@@ -38,6 +38,12 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      # The emulator needs about 7 GB for its data partition and a GitHub machine starts with about 6 GB free: this
+      # removes toolchains the flows never use (.NET, Haskell, CodeQL, Boost).
+      - name: Room for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
       # Without this the emulator runs without acceleration and does not finish in time.
       - name: Emulator acceleration
         run: |
@@ -53,6 +59,7 @@ jobs:
           disable-animations: true
           # The first boot on a GitHub machine can take more than the 10 minutes the action waits by default.
           emulator-boot-timeout: 1200
+          disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: tools/e2e.sh --no-build
       - name: What Maestro saw
