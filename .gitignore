@@ -1,0 +1,35 @@
+*.iml
+.gradle/
+.kotlin/
+build/
+# The project's credentials and server: each person has their own, never in the repository.
+local.properties
+GoogleService-Info.plist
+google-services.json
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+xcuserdata/
+.firebase/
+firebase-debug.log
+firestore-debug.log
+__pycache__/
+
+# Claude Code: worktrees and personal settings.
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Release signing keystore (it lives outside the repo).
+*.jks
+*.keystore
+
+# iOS: what tools/ios.sh generates (XcodeGen and ./gradlew syncIosVersion) and each person's signing team.
+iosApp/*.xcodeproj/
+iosApp/Identity.xcconfig
+iosApp/Local.xcconfig
+iosApp/App/Info.plist
+iosApp/App/App.entitlements
+iosApp/build/

@@ -1,0 +1,168 @@
+# Keel's code limits. Few and clear: what already existed
+# stayed in the baseline (baseline.xml); new code cannot exceed them. Run with `./gradlew detekt`.
+# It builds on detekt's default configuration; only what changes goes here.
+
+complexity:
+  # A function over 120 lines gets split (a screen, into sections; a method, into steps).
+  LongMethod:
+    active: true
+    allowedLines: 120
+  # More than 4 levels of nested if/when/for: extract a function or return early.
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 5
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 25
+    ignoreSimpleWhenEntries: true
+  LargeClass:
+    active: true
+    allowedLines: 600
+  # In Compose, functions take many parameters and callbacks: it is not a sign of anything.
+  LongParameterList:
+    active: false
+  TooManyFunctions:
+    active: false
+  ComplexCondition:
+    active: true
+    allowedConditions: 5
+
+style:
+  # Noise in a Compose app (dp, colors, long texts in Spanish): not checked.
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  WildcardImport:
+    active: false
+  ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
+  LoopWithTooManyJumpStatements:
+    active: false
+  UnusedPrivateFunction:
+    active: false
+  UnusedVariable:
+    active: false
+  UnusedPrivateProperty:
+    active: false
+  UnusedParameter:
+    active: false
+  ForbiddenComment:
+    active: false
+  NewLineAtEndOfFile:
+    active: false
+  FunctionOnlyReturningConstant:
+    active: false
+  UtilityClassWithPublicConstructor:
+    active: false
+  StringShouldBeRawString:
+    active: false
+  ExplicitItLambdaMultipleParameters:
+    active: false
+
+naming:
+  # @Composable functions start with a capital letter and tests use long names.
+  FunctionNaming:
+    active: false
+  TopLevelPropertyNaming:
+    active: false
+  MatchingDeclarationName:
+    active: false
+  ConstructorParameterNaming:
+    active: false
+
+exceptions:
+  # The app catches Exception on purpose at the edges (network, disk) and carries on with the saved copy.
+  TooGenericExceptionCaught:
+    active: false
+  SwallowedException:
+    active: false
+  TooGenericExceptionThrown:
+    active: false
+
+empty-blocks:
+  EmptyFunctionBlock:
+    active: false
+
+# Compose rules (io.nlopez.compose.rules; the version goes together with detekt's in libs.versions.toml).
+# The code meets them with nothing in the baseline. A rule is only turned off with its count, and turned on by first
+# fixing what it flags, never by sending it to the baseline.
+Compose:
+  # A lambda used inside LaunchedEffect keeps the old version: use rememberUpdatedState.
+  LambdaParameterInRestartableEffect:
+    active: true
+  # A counter in mutableStateOf boxes the number: mutableIntStateOf.
+  MutableStateAutoboxing:
+    active: true
+  # CompositionLocals are dependencies you cannot see: only the design system's and those of the onboarding steps (full screen, back and their top row over the hero); LocalSectionLocks carries what the server turned off to every entry point drawn with a lock.
+  # LocalSideNav: with the side bar in view (landscape tablet and desktop) the hub bars drop the segments and the avatar; AppShell sets it, since it is the one that knows whether the bar shows on the current route.
+  # LocalCitationOpener and LocalReferenceLinker: references go inside any text (server screens, cards); passing a callback through every piece that draws text would touch dozens of signatures. The app frame (AppShell) sets it with its openAction.
+  CompositionLocalAllowlist:
+    active: true
+    allowedCompositionLocals: LocalTipAnchors,LocalWindowWidth,LocalKeelMotion,LocalSharedTransition,LocalNavScene,LocalKeelColors,LocalKeelShapes,LocalKeelGlass,LocalKeelSpec,LocalKeelTextStyles,LocalStepFullScreen,LocalStepBack,LocalStepTop,LocalCitationOpener,LocalReferenceLinker,LocalSectionLocks,LocalSideNav
+  # Parameter shape: `modifier: Modifier = Modifier` after the required ones; required events go
+  # first (they are passed by name, not as a trailing lambda); in the present tense (`onFinish`, not `onFinished`).
+  ModifierWithoutDefault:
+    active: true
+  ModifierMissing:
+    active: true
+  ModifierNaming:
+    active: true
+  ComposableParamOrder:
+    active: true
+  LambdaParameterEventTrailing:
+    active: true
+  ParameterNaming:
+    active: true
+  # A @Composable draws a single piece (or is an extension of ColumnScope/RowScope) and, if it draws, does not return a value.
+  MultipleEmitters:
+    active: true
+  ContentEmitterReturningValues:
+    active: true
+  ComposableNaming:
+    active: true
+  # A stateful modifier is a Modifier.Node, not `composed` (it is created again on every recomposition). The three
+  # that need the composition (appearIn, popIn, keelSharedBounds) say so in their KDoc and carry @Suppress.
+  ModifierComposed:
+    active: true
+  # The ViewModel is requested in the screen's signature (`viewModel: X = metroViewModel()`), not inside the body, and
+  # is not passed to other pieces: they receive the state and the events they use.
+  ViewModelForwarding:
+    active: true
+  ViewModelInjection:
+    active: true
+
+# Keel's rules (tools/detekt-rules): what the base promises and a compiler does not check.
+keel:
+  # A Material component that the design system already wraps is used through its Keel version (`Material=Keel`).
+  # To wrap another one, add it here with the name of your component.
+  MaterialOutsideDesignSystem:
+    active: true
+    allowedPaths: ['/core/designsystem/']
+    components:
+      - 'Button=KeelButton'
+      - 'OutlinedButton=KeelButton'
+      - 'FilledTonalButton=KeelButton'
+      - 'ElevatedButton=KeelButton'
+      - 'TextField=KeelTextField'
+      - 'OutlinedTextField=KeelTextField'
+      - 'Card=KeelCard'
+      - 'ElevatedCard=KeelCard'
+      - 'OutlinedCard=KeelCard'
+      - 'AlertDialog=KeelDialog'
+      - 'ModalBottomSheet=KeelSheet'
+      - 'TopAppBar=KeelTopBar'
+      - 'CenterAlignedTopAppBar=KeelTopBar'
+      - 'HorizontalDivider=KeelDivider'
+      - 'AssistChip=KeelChip'
+      - 'FilterChip=KeelChip'
+  # A provider's SDK is only imported where it is wrapped (`package=comma-separated paths`). When you add a
+  # provider (payments, maps), add it with its module.
+  ProviderSdkOutsideItsModule:
+    active: true
+    providers:
+      - 'com.google.firebase=/core/analytics/,/core/notifications/,/apps/app-android/'
+      - 'dev.gitlive.firebase=/core/data/'
+      - 'com.revenuecat=/extras/revenuecat/'

@@ -1,0 +1,49 @@
+# The configuration of your server and your signing. Copy this file as local.properties (which does not enter the
+# repository) and fill in what you use. Everything is optional: with an empty key, that part turns off and the app
+# keeps running.
+#
+# Without keel.firebase.apiKey the app runs with a fake backend (sign in with the demo account the sign-in screen
+# shows): it lets you try the base with no server.
+
+# Android: where the SDK is (Android Studio writes it on its own).
+# sdk.dir=/Users/your-user/Library/Android/sdk
+
+# --- Firebase (Firebase console › Project settings) ---
+# Firebase Auth: the project's web key. Empty = fake backend.
+keel.firebase.apiKey=
+# Firestore: the project id.
+keel.firebase.projectId=
+# The Android app in Firebase (push notifications), from google-services.json: its id, its key and the project number.
+keel.firebase.androidAppId=
+keel.firebase.androidApiKey=
+keel.firebase.senderId=
+# iOS has no keys here: download GoogleService-Info.plist and put it in iosApp/App/ (it does not enter the repository either).
+
+# --- Screens the server builds ---
+# Where the screens' JSON files are downloaded from (Firebase Hosting), with a trailing slash. Empty = the bundled ones.
+keel.layouts.baseUrl=
+
+# --- Signing in with Google and with Apple ---
+# Google's web client (empty = no button) and the desktop one with its secret.
+keel.google.webClientId=
+keel.google.desktopClientId=
+keel.google.desktopClientSecret=
+# "Continue with Apple": true once the Apple provider is active in Firebase.
+keel.apple.enabled=
+
+# --- Test environment (optional) ---
+# A second Firebase project for testing: the same keys with `keel.dev.` (keel.dev.firebase.apiKey, …).
+# With them, debug builds go against test. `keel.env=prod` forces production.
+# keel.dev.firebase.apiKey=
+# keel.dev.firebase.projectId=
+# keel.env=
+
+# --- Signing the store release (Android) ---
+# The keystore lives outside the repository; here, its path and its passwords.
+# keel.release.storeFile=
+# keel.release.storePassword=
+# keel.release.keyAlias=
+# keel.release.keyPassword=
+
+# Network logging in the console (URLs with codes and keys): for debugging only, never in a store release.
+# keel.logNetwork=true

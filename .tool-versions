@@ -1,0 +1,5 @@
+# Las versiones con que se verifica la base (las mismas del flujo de GitHub). Las lee mise (https://mise.jdx.dev);
+# tools/doctor.sh revisa que lo instalado alcance.
+java temurin-21
+python 3.12
+nodejs 22

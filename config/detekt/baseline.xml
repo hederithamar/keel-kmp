@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DefaultSavedRepository.kt:DefaultSavedRepository$private suspend fun pull</ID>
+    <ID>CyclomaticComplexMethod:HubDashboard.kt:@Composable internal fun HubDashboard</ID>
+    <ID>CyclomaticComplexMethod:KeelSearchField.kt:@Composable fun KeelSearchField</ID>
+    <ID>LongMethod:HomeSectionRenderer.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun HomeSectionView</ID>
+    <ID>LongMethod:HubDashboard.kt:@Composable internal fun HubDashboard</ID>
+  </CurrentIssues>
+</SmellBaseline>
