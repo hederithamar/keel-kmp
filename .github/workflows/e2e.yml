@@ -28,6 +28,12 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      # Built before the emulator starts, and Gradle stopped: both at once do not fit in the machine's memory (the
+      # first attempt was killed while compiling, with no message).
+      - name: The app
+        run: |
+          ./gradlew :apps:app-android:assembleDebug -q
+          ./gradlew --stop
       - name: Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -45,7 +51,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: tools/e2e.sh
+          script: tools/e2e.sh --no-build
       - name: What Maestro saw
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
