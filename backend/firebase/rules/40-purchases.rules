@@ -1,0 +1,18 @@
+// ---------- Purchases ----------
+// This file belongs to the base. What each person has (subscriptions and credits) is written **only by the server**,
+// after confirming it with the payment provider (functions/purchases_*.py). The app reads it and nothing else: a
+// modified app cannot grant itself access or credits.
+
+match /purchases/{uid} {
+  allow read: if isOwner(uid);
+  // No `allow write`: no creating, changing or deleting. Same for `credited/` (which purchases already gave credits): if
+  // the app could delete it, the next query to the provider would grant them again.
+}
+
+// Does the signed-in person have access through plan [plan] (config/plans.toml) right now? For the rules of what is
+// paid, in 90-project.rules:  allow read: if hasAccess() && hasPlan('pro');
+function hasPlan(plan) {
+  let path = /databases/$(database)/documents/purchases/$(request.auth.uid);
+  return signedIn() && exists(path)
+    && get(path).data.get('subscriptions', {}).get(plan, {}).get('accessUntil', timestamp.value(0)) > request.time;
+}

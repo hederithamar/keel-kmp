@@ -1,0 +1,11 @@
+// ---------- App settings the server decides ----------
+// This file belongs to the base.
+//   config/flags   { "<feature flag id>": true | false }   turns a part of the app on or off for everyone, without
+//                  publishing a version. The app reads it at startup (RemoteFlags); a flag that is not listed takes
+//                  the value the code says.
+// Anyone can read it, even signed out (some flags are on the sign-in screen): nothing private goes here.
+// Whoever operates the app writes it, from the Firebase console or with their session.
+match /config/{doc} {
+  allow read: if true;
+  allow write: if isAdmin();
+}

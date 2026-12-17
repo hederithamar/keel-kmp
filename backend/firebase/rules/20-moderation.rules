@@ -1,0 +1,124 @@
+// ---------- Moderation: reports, trash and what is retired ----------
+// reports/{uid}_{path}     someone reports something published; whoever operates the app handles it.
+// trash/{path with ~}      what someone removed, with its exact copy: it can be restored or deleted for good.
+// retired/{kind~id}        what is retired from the app: the whole app reads it so as not to show it.
+// Turned-off sections do not live here: the app reads them from Hosting (config/sections.json).
+
+function docAt(p) {
+  return path('/databases/' + database + '/documents/' + p);
+}
+
+function trashOf(p) {
+  return path('/databases/' + database + '/documents/trash/' + p.replace('/', '~'));
+}
+
+// Delete p only if its copy ends up in the trash in the same commit. For the `delete` rule of what is published.
+function toTrash(p) {
+  return existsAfter(trashOf(p)) && getAfter(trashOf(p)).data.removedAt == request.time;
+}
+
+// Restore p: it is created equal to its copy and the copy leaves the trash in the same commit. For its `create` rule.
+function restoring(p) {
+  return isAdmin() && exists(trashOf(p)) && !existsAfter(trashOf(p))
+    && request.resource.data == get(trashOf(p)).data.data;
+}
+
+// What can go to the trash: notices. A project adds its collections here (`(notices|posts)/…`); the kind of the
+// others is the name of their collection, as the app sends it.
+function trashable(p) {
+  return p.matches('^(notices)/[^/]{1,150}$');
+}
+
+function trashKind(p) {
+  return p.matches('^notices/.*') ? 'notice' : p.split('/')[0];
+}
+
+// The copy is written in the same commit that deletes the original and must equal it; who can remove it is decided by the
+// original's rule (its `delete` requires toTrash). Only whoever operates the app sees it, restores it or deletes it for
+// good (content.purge permission, admin only).
+match /trash/{tid} {
+  allow read, delete: if isAdmin();
+  // A second time with the same path (something that was created again) replaces the previous copy.
+  allow create, update: if signedIn()
+    && request.resource.data.keys().hasOnly(['path', 'kind', 'title', 'where', 'data', 'removedAt', 'removedBy', 'removedByName'])
+    && request.resource.data.path is string
+    && trashable(request.resource.data.path)
+    && tid == request.resource.data.path.replace('/', '~')
+    && request.resource.data.kind == trashKind(request.resource.data.path)
+    && request.resource.data.title is string && request.resource.data.title.size() <= 120
+    && request.resource.data.where is string && request.resource.data.where.size() <= 120
+    && request.resource.data.removedAt == request.time
+    && request.resource.data.removedBy == request.auth.uid
+    && request.resource.data.removedByName is string && request.resource.data.removedByName.size() <= 80
+    && exists(docAt(request.resource.data.path)) && !existsAfter(docAt(request.resource.data.path))
+    && request.resource.data.data == get(docAt(request.resource.data.path)).data;
+}
+
+// What moderation does with a notice: read it to handle its report, remove it (to the trash) and restore it. Who else
+// reads, publishes or removes it goes in the notice rules (the rules for the same document add up).
+match /notices/{nid} {
+  allow get: if isAdmin();
+  // TODO roles: can('notice.remove', …) or can('content.hide', …) of the notice's place.
+  allow delete: if isAdmin() && toTrash('notices/' + nid);
+  allow create: if restoring('notices/' + nid);
+}
+
+// What is retired from the app: the whole app reads it so as not to show it. Marking it to delete it for good (purge) is
+// for whoever operates the app (content.purge), and once marked it cannot be unmarked.
+match /retired/{rid} {
+  allow read: if hasAccess();
+  // TODO roles: can('content.hide', …).
+  allow create: if isAdmin()
+    && request.resource.data.keys().hasOnly(['kind', 'id', 'title', 'hiddenBy', 'hiddenByName', 'hiddenAt', 'purge'])
+    && request.resource.data.kind is string && request.resource.data.kind.matches('^[a-z][a-z0-9-]{0,29}$')
+    && text(request.resource.data, 'id', 120)
+    && rid == request.resource.data.kind + '~' + request.resource.data.id.replace('/', '~')
+    && request.resource.data.title is string && request.resource.data.title.size() <= 120
+    && request.resource.data.hiddenBy == request.auth.uid
+    && request.resource.data.hiddenByName is string && request.resource.data.hiddenByName.size() <= 100
+    && request.resource.data.hiddenAt == request.time
+    && request.resource.data.purge == false;
+  allow update: if isAdmin()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['purge'])
+    && request.resource.data.purge == true;
+  // TODO roles: can('content.hide', …).
+  allow delete: if isAdmin() && resource.data.purge == false;
+}
+
+// What can be reported: a notice that exists. If the report says who published it, it has to be who published it
+// (otherwise anyone could point at another person); empty = unknown. A project adds its kinds here.
+function reportable(d) {
+  return d.kind == 'notice'
+    && d.targetPath.matches('^notices/[A-Za-z0-9_-]{1,60}$')
+    && exists(docAt(d.targetPath))
+    && (d.authorUid == '' || get(docAt(d.targetPath)).data.get('createdBy', '') == d.authorUid);
+}
+
+match /reports/{rid} {
+  // Whoever operates the app reads them. Each person, their own: the app looks them up to delete them with their account.
+  // TODO roles: can('content.hide', …) of the place of what was reported (here and in `update`).
+  allow read: if signedIn() && (resource.data.reporterUid == request.auth.uid || isAdmin());
+  // One per person and content (the id says so), of something not theirs, and always pending.
+  allow create: if canAct()
+    && request.resource.data.keys().hasOnly(['kind', 'targetPath', 'title', 'author', 'authorUid', 'reason', 'note', 'reporterUid', 'createdAt', 'status'])
+    && request.resource.data.reporterUid == request.auth.uid
+    && request.resource.data.authorUid is string && request.resource.data.authorUid != request.auth.uid
+    && request.resource.data.targetPath is string
+    && rid == request.auth.uid + '_' + request.resource.data.targetPath.replace('/', '_')
+    && request.resource.data.title is string && request.resource.data.title.size() <= 200
+    && request.resource.data.author is string && request.resource.data.author.size() <= 160
+    && request.resource.data.reason in ['offensive', 'false', 'spam', 'other']
+    && optText(request.resource.data, 'note', 500)
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.status == 'pending'
+    && reportable(request.resource.data);
+  // Resolve: once, with who and when. What was reported does not change.
+  allow update: if isAdmin()
+    && resource.data.status == 'pending'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedBy', 'resolvedByName', 'resolvedAt'])
+    && request.resource.data.status in ['removed', 'dismissed']
+    && request.resource.data.resolvedBy == request.auth.uid
+    && request.resource.data.resolvedByName is string && request.resource.data.resolvedByName.size() <= 100
+    && request.resource.data.resolvedAt == request.time;
+  allow delete: if signedIn() && resource.data.reporterUid == request.auth.uid;
+}

@@ -1,0 +1,62 @@
+{
+  "owner": {
+    "name": {
+      "en": "Owner",
+      "es": "Dueño"
+    },
+    "tagline": {
+      "en": "Owner of {organization}",
+      "es": "Dueño de {organization}"
+    },
+    "scope": "organization",
+    "granted_by": [
+      "owner",
+      "admin"
+    ]
+  },
+  "staff": {
+    "name": {
+      "en": "Staff",
+      "es": "Personal"
+    },
+    "tagline": {
+      "en": "Staff at {branch}",
+      "es": "Personal de {branch}"
+    },
+    "scope": "branch",
+    "granted_by": [
+      "owner",
+      "admin"
+    ]
+  },
+  "group-lead": {
+    "name": {
+      "en": "Group lead",
+      "es": "Responsable de grupo"
+    },
+    "tagline": {
+      "en": "Lead of {group}",
+      "es": "Responsable de {group}"
+    },
+    "scope": "group",
+    "granted_by": [
+      "staff",
+      "owner",
+      "admin"
+    ]
+  },
+  "client": {
+    "name": {
+      "en": "Customer",
+      "es": "Cliente"
+    },
+    "tagline": {
+      "en": "Customer of {organization}",
+      "es": "Cliente de {organization}"
+    },
+    "scope": "organization",
+    "granted_by": [
+      "self"
+    ]
+  }
+}

@@ -1,0 +1,290 @@
+// ---------- The account: profile, each person's own data, "Love" and access ----------
+// users/{uid}                  the profile: name, email, createdAt and what the person chooses (branch, otherBranches,
+//                              consent, groups, onboarding, preferences). `tier` and `createdAt` are changed only by
+//                              the server (Admin SDK, which does not go through these rules).
+// users/{uid}/devices/{id}     their phones, to notify only them ({ token, platform, language?, updatedAt }).
+// users/{uid}/saved/{id}       what they saved; what they removed stays as { deleted: true, updatedAt }.
+// users/{uid}/activity/{month} their activity log, one document per month ({ data, updatedAt }).
+// users/{uid}/reactions/{key}  their "Love" ({ on, updatedAt }); reactions/{key}: the count ({ count }).
+// admins/{uid}                 whoever operates the app: created by hand in the Firebase console.
+// betaTesters/{uid}            who already has access while the app is closed: created when redeeming a code.
+// invites/{code}               single-use codes, valid for up to 14 days.
+
+// A chosen branch: a reference to the public directory, with no personal data.
+function validBranchRef(b) {
+  return b is map
+    && b.keys().hasOnly(['id', 'name', 'organization'])
+    && b.id is string && b.id.size() > 0 && b.id.size() <= 40
+    && b.name is string && b.name.size() <= 120
+    && optText(b, 'organization', 40);
+}
+
+function validBranch(d) {
+  return !('branch' in d) || validBranchRef(d.branch);
+}
+
+// The other branches they also visit: up to 3 (rules do not iterate over lists, hence one by one).
+function validOtherBranches(d) {
+  return !('otherBranches' in d)
+    || (d.otherBranches is list && d.otherBranches.size() <= 3
+        && (d.otherBranches.size() < 1 || validBranchRef(d.otherBranches[0]))
+        && (d.otherBranches.size() < 2 || validBranchRef(d.otherBranches[1]))
+        && (d.otherBranches.size() < 3 || validBranchRef(d.otherBranches[2])));
+}
+
+// Accepted privacy notice: text version, when, and whether they agreed to save their branch.
+function validConsent(d) {
+  return !('consent' in d)
+    || (d.consent is map
+        && d.consent.keys().hasOnly(['version', 'acceptedAt', 'sensitive'])
+        && d.consent.keys().hasAll(['version', 'acceptedAt', 'sensitive'])
+        && d.consent.version is string && d.consent.version.size() <= 20
+        && d.consent.acceptedAt is timestamp
+        && d.consent.sensitive is bool);
+}
+
+// What they chose for the app: their reminder, which notices they get and whether they appear in the list of people.
+function validPreferences(d) {
+  return !('preferences' in d)
+    || (d.preferences is map
+        && d.preferences.keys().hasOnly(['reminder', 'notices', 'listed'])
+        && d.preferences.get('listed', false) is bool
+        && (!('reminder' in d.preferences)
+            || (d.preferences.reminder is map
+                && d.preferences.reminder.keys().hasOnly(['enabled', 'minute', 'days'])
+                && d.preferences.reminder.enabled is bool
+                && d.preferences.reminder.minute is int
+                && d.preferences.reminder.minute >= 0 && d.preferences.reminder.minute <= 1439
+                && d.preferences.reminder.days is list && d.preferences.reminder.days.size() <= 7))
+        && (!('notices' in d.preferences)
+            || (d.preferences.notices is map
+                && d.preferences.notices.keys().hasOnly(['general', 'branch', 'groups'])
+                && d.preferences.notices.get('general', true) is bool
+                && d.preferences.notices.get('branch', true) is bool
+                && d.preferences.notices.get('groups', true) is bool)));
+}
+
+// An optional list of up to [max] items (group ids, steps already seen).
+function optList(d, key, max) {
+  return !(key in d) || (d[key] is list && d[key].size() <= max);
+}
+
+match /users/{uid} {
+  // Everyone sees only their own profile.
+  allow read: if isOwner(uid);
+
+  // On first sign-in the app creates the profile with what the login gives: the email is the token's (or empty if the
+  // account has none) and the date is set by the server. It does not have access yet: that is why being theirs is enough.
+  allow create: if isOwner(uid)
+    && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt'])
+    && request.resource.data.name is string && request.resource.data.name.size() <= 100
+    && request.resource.data.email == request.auth.token.get('email', '')
+    && request.resource.data.createdAt == request.time;
+
+  // The person changes their name and what they choose; never their email, their `tier` or their creation date.
+  allow update: if isOwner(uid)
+    && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['name', 'branch', 'otherBranches', 'consent', 'groups', 'onboarding', 'preferences'])
+    && request.resource.data.name is string && request.resource.data.name.size() <= 100
+    && validBranch(request.resource.data)
+    && validOtherBranches(request.resource.data)
+    && validConsent(request.resource.data)
+    && optList(request.resource.data, 'groups', 30)
+    && optList(request.resource.data, 'onboarding', 30)
+    && validPreferences(request.resource.data);
+
+  // "Delete my account": the person deletes their profile (and what is below it, one by one).
+  allow delete: if isOwner(uid);
+
+  // Their phones: the id belongs to the installation and the push token is rewritten there. Only its owner.
+  match /devices/{device} {
+    allow read, delete: if isOwner(uid);
+    allow create, update: if isOwner(uid)
+      && device.matches('^[a-z0-9]{8,40}$')
+      && request.resource.data.keys().hasOnly(['token', 'platform', 'language', 'updatedAt'])
+      // The phone's language ("es", "es-MX"), so the server talks to them in it. Optional: without it, the fallback.
+      && (!('language' in request.resource.data) || (request.resource.data.language is string && request.resource.data.language.matches('^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$')))
+      && request.resource.data.token is string && request.resource.data.token.size() >= 20
+      && request.resource.data.token.size() <= 4096
+      && request.resource.data.platform in ['android', 'ios']
+      && request.resource.data.updatedAt == request.time;
+  }
+
+  // Saved items. Removing one leaves a tombstone so the other phones see it in their changes query; `updatedAt`
+  // is always the server time.
+  match /saved/{item} {
+    allow read, delete: if isOwner(uid);
+    allow create, update: if isOwner(uid)
+      && item.size() <= 80
+      && (savedItem(request.resource.data) || savedTombstone(request.resource.data));
+  }
+
+  // The kind is free text (a project adds its own), but shaped like an identifier.
+  function savedItem(d) {
+    return d.keys().hasOnly(['kind', 'title', 'subtitle', 'action', 'savedAt', 'updatedAt'])
+      && d.kind is string && d.kind.matches('^[a-z][a-z0-9-]{0,29}$')
+      && text(d, 'title', 200)
+      && optText(d, 'subtitle', 200)
+      && text(d, 'action', 600)
+      && d.savedAt is int
+      && d.updatedAt == request.time;
+  }
+
+  function savedTombstone(d) {
+    return d.keys().hasOnly(['deleted', 'updatedAt'])
+      && d.deleted == true
+      && d.updatedAt == request.time;
+  }
+
+  // Activity log: what the person opened and for how long, one document per month ("2026-12"). Only for its owner:
+  // not even whoever operates the app reads it.
+  match /activity/{month} {
+    allow read, delete: if isOwner(uid);
+    allow create, update: if isOwner(uid)
+      && month.matches('^[0-9]{4}-[0-9]{2}$')
+      && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+      && request.resource.data.data is string && request.resource.data.data.size() <= 200000
+      && request.resource.data.updatedAt == request.time;
+  }
+
+  // This account's "Love". Removing leaves { on: false } (the changes query sees it). Changing `on` only counts together
+  // with the count ±1 in the same commit; writing the same `on` (it was already so) does not touch the count. Deleting a
+  // marked one (when deleting the account) subtracts 1.
+  match /reactions/{key} {
+    allow read: if isOwner(uid);
+    allow create, update: if isOwner(uid)
+      && reactionKey(key)
+      && request.resource.data.keys().hasOnly(['on', 'updatedAt'])
+      && request.resource.data.keys().hasAll(['on', 'updatedAt'])
+      && request.resource.data.on is bool
+      && request.resource.data.updatedAt == request.time
+      && reactionCountFollows(key, resource != null && resource.data.on == true, request.resource.data.on);
+    allow delete: if isOwner(uid) && (resource.data.on != true || reactionCountMoves(key, -1));
+  }
+}
+
+// ---------- Love: the count ----------
+
+// reactions/{key}: { count }, how many people have `on: true`. Anyone with access reads it (never who). It only moves
+// one at a time and only if, in the same operation, the `on` of whoever asks changes in that direction; it is not deleted.
+match /reactions/{key} {
+  allow read: if hasAccess();
+  allow create: if hasAccess()
+    && reactionKey(key)
+    && request.resource.data.keys().hasOnly(['count'])
+    && request.resource.data.count == 1
+    && reactionTurns(key, true);
+  allow update: if hasAccess()
+    && request.resource.data.keys().hasOnly(['count'])
+    && request.resource.data.count is int
+    && ((request.resource.data.count == resource.data.count + 1 && reactionTurns(key, true))
+      || (request.resource.data.count == resource.data.count - 1 && request.resource.data.count >= 0 && reactionTurns(key, false)));
+}
+
+// The shape of a key: `{kind}~{id}` (the same one the app checks before sending it).
+function reactionKey(key) {
+  return key.matches('^[a-z]+~[A-Za-z0-9~._-]{1,120}$');
+}
+
+// The count of [key] ends up as what it was before + [delta] (0 if it did not exist) when this operation finishes.
+function reactionCountMoves(key, delta) {
+  let p = /databases/$(database)/documents/reactions/$(key);
+  return existsAfter(p) && getAfter(p).data.count == (exists(p) ? get(p).data.count : 0) + delta;
+}
+
+// If `on` changes from [before] to [after], the count moves 1 in that direction; if it does not change, nothing is needed.
+function reactionCountFollows(key, before, after) {
+  return before == after || (after ? reactionCountMoves(key, 1) : reactionCountMoves(key, -1));
+}
+
+// In this operation the `on` of whoever asks becomes [on] (it was not before; not existing counts as off).
+function reactionTurns(key, on) {
+  let p = /databases/$(database)/documents/users/$(request.auth.uid)/reactions/$(key);
+  let was = exists(p) && get(p).data.on == true;
+  let now = existsAfter(p) && getAfter(p).data.on == true;
+  return was != on && now == on;
+}
+
+// ---------- Whoever operates the app ----------
+
+// Everyone can ask whether they are one (the app checks on sign-in); nobody becomes admin from the app.
+match /admins/{uid} {
+  allow read: if isOwner(uid) || isAdmin();
+  allow write: if false;
+}
+
+// ---------- Codes and access ----------
+
+// What every code shares when created: single use, from whoever creates it and valid for up to 14 days.
+function inviteBase(code, d) {
+  return code.matches('^[A-Z0-9]{8,16}$')
+    && d.kind is string
+    && d.createdBy == request.auth.uid
+    && optText(d, 'createdByName', 100)
+    && d.createdAt == request.time
+    && d.expiresAt is timestamp
+    && d.expiresAt > request.time
+    && d.expiresAt <= request.time + duration.value(14, 'd')
+    && d.usedBy == null;
+}
+
+// An app access code: created by whoever operates the app (access.invite permission, admin only) and carries no scope.
+function betaInvite(d) {
+  return d.kind == 'beta'
+    && isAdmin()
+    && d.keys().hasOnly(['kind', 'createdBy', 'createdByName', 'createdAt', 'expiresAt', 'usedBy', 'usedAt']);
+}
+
+// A valid, unused code that this same commit marks as used by whoever redeems it.
+function redeems(code) {
+  let before = get(/databases/$(database)/documents/invites/$(code)).data;
+  let after = getAfter(/databases/$(database)/documents/invites/$(code)).data;
+  return before.get('usedBy', null) == null && before.expiresAt > request.time && after.usedBy == request.auth.uid;
+}
+
+match /invites/{code} {
+  // Whoever has the code can see it (to know what they are redeeming; whoever redeems the access one does not have it
+  // yet: that is why a session is enough). Listing, only whoever created them or whoever operates the app.
+  allow get: if signedIn();
+  allow list: if isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid);
+
+  allow create: if signedIn()
+    && inviteBase(code, request.resource.data)
+    && (
+      betaInvite(request.resource.data)
+      // A role code: created by whoever can grant it in that place (30-roles.rules).
+      || (request.resource.data.kind != 'beta' && roleInvite(request.resource.data))
+    );
+
+  // Redeem: only mark usedBy/usedAt, once, and in the same commit that creates the access (or the role).
+  allow update: if signedIn()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedAt'])
+    && resource.data.get('usedBy', null) == null
+    && resource.data.expiresAt > request.time
+    && request.resource.data.usedBy == request.auth.uid
+    && request.resource.data.usedAt == request.time
+    && (
+      (resource.data.kind == 'beta'
+        && !exists(/databases/$(database)/documents/betaTesters/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/betaTesters/$(request.auth.uid)).data.invite == code)
+      // A role code: this commit leaves the role granted (30-roles.rules).
+      || (resource.data.kind != 'beta' && redeemsRole(code, resource.data))
+    );
+
+  allow delete: if isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid);
+}
+
+// Who can get in while the app is closed (besides whoever operates it); hasAccess() asks for it. It is created when
+// redeeming an access code, in the same commit that marks it as used. No confirmed email needed: that is required to publish.
+match /betaTesters/{uid} {
+  allow read: if isOwner(uid) || isAdmin();
+  allow create: if isOwner(uid)
+    && request.resource.data.keys().hasOnly(['uid', 'invite', 'createdAt'])
+    && request.resource.data.uid == uid
+    && request.resource.data.invite is string
+    && request.resource.data.createdAt == request.time
+    && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.kind == 'beta'
+    && redeems(request.resource.data.invite);
+  // The person deletes it with their account; whoever operates the app removes their access.
+  allow delete: if isOwner(uid) || isAdmin();
+}

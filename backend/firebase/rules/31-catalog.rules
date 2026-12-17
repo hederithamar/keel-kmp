@@ -1,0 +1,64 @@
+// Generated from config/roles.toml (python3 -I tools/roles.py): do not edit by hand.
+// `p` is a place: { org, branch, group } (see place() in 30-roles.rules). The admin can do everything.
+
+function roleKinds() {
+  return ['owner', 'staff', 'group-lead', 'client'];
+}
+
+// The collection each role lives in: the one of its scope.
+function roleColl(kind) {
+  return {'owner': 'organizations', 'staff': 'branches', 'group-lead': 'groups', 'client': 'organizations'}[kind];
+}
+
+// How many days it lasts at most (0: it does not expire).
+function roleDays(kind) {
+  return {'owner': 0, 'staff': 0, 'group-lead': 0, 'client': 0}[kind];
+}
+
+// The ones the person gives themselves.
+function selfGrantedRole(kind) {
+  return kind in ['client'];
+}
+
+// The ones requested from the app that someone approves.
+function requestableRole(kind) {
+  return kind in ['staff'];
+}
+
+// The ones that are not left without a handover: to leave it, another person must hold it, still valid, in that place.
+function handoverRole(kind) {
+  return kind in ['owner'];
+}
+
+// Days to wait before requesting a role again, and if it was rejected.
+function requestWaitDays() {
+  return 1;
+}
+
+function rejectedWaitDays() {
+  return 30;
+}
+
+// Who grants it (with a code or by approving whoever requests it).
+function grantsRole(kind, p) {
+  return isAdmin()
+    || (kind == 'owner' && (has('owner', p)))
+    || (kind == 'staff' && (has('owner', p)))
+    || (kind == 'group-lead' && (has('staff', p) || has('owner', p)));
+}
+
+// Who revokes it, besides the person themselves.
+function revokesRole(kind, p) {
+  return isAdmin()
+    || (kind == 'staff' && (has('owner', p)))
+    || (kind == 'group-lead' && (has('staff', p) || has('owner', p)))
+    || (kind == 'client' && (has('owner', p)));
+}
+
+// Can whoever is asking do [perm] in that place? What no role carries is admin only.
+function can(perm, p) {
+  return isAdmin()
+    || (perm in ['org.edit', 'branch.open', 'branch.edit', 'roles.see', 'roles.grant', 'group.lead', 'notice.publish', 'notice.remove', 'content.hide'] && has('owner', p))
+    || (perm in ['branch.edit', 'roles.see', 'group.lead', 'notice.publish'] && has('staff', p))
+    || (perm in ['group.lead'] && has('group-lead', p));
+}

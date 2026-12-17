@@ -1,0 +1,9 @@
+// ---------- Project rules ----------
+// This file is yours: the base never touches it again, so pulling its improvements does not clash with what you put here.
+// The rules for your own collections go here or in other files in this folder (they are joined in name order).
+
+// Is the app already open to anyone with an account? While it says false, only whoever redeemed an access code gets in.
+// It goes together with the app's access (`AccessRepository` in the graph): both open at the same time.
+function accessIsOpen() {
+  return false;
+}

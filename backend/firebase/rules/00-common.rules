@@ -1,0 +1,44 @@
+// ---------- What all the rules share ----------
+// This file belongs to the base: a project does not change it (project rules go in `90-project.rules` and in its own files).
+
+function signedIn() {
+  return request.auth != null;
+}
+
+function isOwner(uid) {
+  return signedIn() && request.auth.uid == uid;
+}
+
+// Whoever operates the app: `admins/{uid}` is created by hand in the Firebase console. Can do everything, everywhere.
+function isAdmin() {
+  return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+}
+
+// Access to the app. While it is closed (`accessIsOpen()` in 90-project.rules says false), whoever redeemed an access
+// code (`betaTesters/{uid}`) or whoever operates the app gets in; once open, being signed in is enough.
+function hasAccess() {
+  return signedIn()
+    && (accessIsOpen() || exists(/databases/$(database)/documents/betaTesters/$(request.auth.uid)) || isAdmin());
+}
+
+// Confirmed email: the token says so. Apple with a hidden email may not carry it, and Google and Apple already confirmed
+// the account's email: they are accepted by their provider, as in the app (DefaultAuthRepository).
+function emailVerified() {
+  return request.auth.token.get('email_verified', false) == true
+    || request.auth.token.get('firebase', {}).get('sign_in_provider', '') in ['apple.com', 'google.com'];
+}
+
+// With access and a confirmed email: what is required to write something others can see.
+function canAct() {
+  return hasAccess() && emailVerified();
+}
+
+// A required text of 1 to [max] characters.
+function text(d, key, max) {
+  return d[key] is string && d[key].size() > 0 && d[key].size() <= max;
+}
+
+// An optional text of up to [max] characters.
+function optText(d, key, max) {
+  return !(key in d) || (d[key] is string && d[key].size() <= max);
+}

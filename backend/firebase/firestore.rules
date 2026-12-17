@@ -1,0 +1,893 @@
+rules_version = '2';
+
+// Built from rules/*.rules (python3 -I tools/rules.py): do not edit by hand.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===== rules/00-common.rules =====
+    // ---------- What all the rules share ----------
+    // This file belongs to the base: a project does not change it (project rules go in `90-project.rules` and in its own files).
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Whoever operates the app: `admins/{uid}` is created by hand in the Firebase console. Can do everything, everywhere.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Access to the app. While it is closed (`accessIsOpen()` in 90-project.rules says false), whoever redeemed an access
+    // code (`betaTesters/{uid}`) or whoever operates the app gets in; once open, being signed in is enough.
+    function hasAccess() {
+      return signedIn()
+        && (accessIsOpen() || exists(/databases/$(database)/documents/betaTesters/$(request.auth.uid)) || isAdmin());
+    }
+
+    // Confirmed email: the token says so. Apple with a hidden email may not carry it, and Google and Apple already confirmed
+    // the account's email: they are accepted by their provider, as in the app (DefaultAuthRepository).
+    function emailVerified() {
+      return request.auth.token.get('email_verified', false) == true
+        || request.auth.token.get('firebase', {}).get('sign_in_provider', '') in ['apple.com', 'google.com'];
+    }
+
+    // With access and a confirmed email: what is required to write something others can see.
+    function canAct() {
+      return hasAccess() && emailVerified();
+    }
+
+    // A required text of 1 to [max] characters.
+    function text(d, key, max) {
+      return d[key] is string && d[key].size() > 0 && d[key].size() <= max;
+    }
+
+    // An optional text of up to [max] characters.
+    function optText(d, key, max) {
+      return !(key in d) || (d[key] is string && d[key].size() <= max);
+    }
+
+    // ===== rules/10-account.rules =====
+    // ---------- The account: profile, each person's own data, "Love" and access ----------
+    // users/{uid}                  the profile: name, email, createdAt and what the person chooses (branch, otherBranches,
+    //                              consent, groups, onboarding, preferences). `tier` and `createdAt` are changed only by
+    //                              the server (Admin SDK, which does not go through these rules).
+    // users/{uid}/devices/{id}     their phones, to notify only them ({ token, platform, language?, updatedAt }).
+    // users/{uid}/saved/{id}       what they saved; what they removed stays as { deleted: true, updatedAt }.
+    // users/{uid}/activity/{month} their activity log, one document per month ({ data, updatedAt }).
+    // users/{uid}/reactions/{key}  their "Love" ({ on, updatedAt }); reactions/{key}: the count ({ count }).
+    // admins/{uid}                 whoever operates the app: created by hand in the Firebase console.
+    // betaTesters/{uid}            who already has access while the app is closed: created when redeeming a code.
+    // invites/{code}               single-use codes, valid for up to 14 days.
+
+    // A chosen branch: a reference to the public directory, with no personal data.
+    function validBranchRef(b) {
+      return b is map
+        && b.keys().hasOnly(['id', 'name', 'organization'])
+        && b.id is string && b.id.size() > 0 && b.id.size() <= 40
+        && b.name is string && b.name.size() <= 120
+        && optText(b, 'organization', 40);
+    }
+
+    function validBranch(d) {
+      return !('branch' in d) || validBranchRef(d.branch);
+    }
+
+    // The other branches they also visit: up to 3 (rules do not iterate over lists, hence one by one).
+    function validOtherBranches(d) {
+      return !('otherBranches' in d)
+        || (d.otherBranches is list && d.otherBranches.size() <= 3
+            && (d.otherBranches.size() < 1 || validBranchRef(d.otherBranches[0]))
+            && (d.otherBranches.size() < 2 || validBranchRef(d.otherBranches[1]))
+            && (d.otherBranches.size() < 3 || validBranchRef(d.otherBranches[2])));
+    }
+
+    // Accepted privacy notice: text version, when, and whether they agreed to save their branch.
+    function validConsent(d) {
+      return !('consent' in d)
+        || (d.consent is map
+            && d.consent.keys().hasOnly(['version', 'acceptedAt', 'sensitive'])
+            && d.consent.keys().hasAll(['version', 'acceptedAt', 'sensitive'])
+            && d.consent.version is string && d.consent.version.size() <= 20
+            && d.consent.acceptedAt is timestamp
+            && d.consent.sensitive is bool);
+    }
+
+    // What they chose for the app: their reminder, which notices they get and whether they appear in the list of people.
+    function validPreferences(d) {
+      return !('preferences' in d)
+        || (d.preferences is map
+            && d.preferences.keys().hasOnly(['reminder', 'notices', 'listed'])
+            && d.preferences.get('listed', false) is bool
+            && (!('reminder' in d.preferences)
+                || (d.preferences.reminder is map
+                    && d.preferences.reminder.keys().hasOnly(['enabled', 'minute', 'days'])
+                    && d.preferences.reminder.enabled is bool
+                    && d.preferences.reminder.minute is int
+                    && d.preferences.reminder.minute >= 0 && d.preferences.reminder.minute <= 1439
+                    && d.preferences.reminder.days is list && d.preferences.reminder.days.size() <= 7))
+            && (!('notices' in d.preferences)
+                || (d.preferences.notices is map
+                    && d.preferences.notices.keys().hasOnly(['general', 'branch', 'groups'])
+                    && d.preferences.notices.get('general', true) is bool
+                    && d.preferences.notices.get('branch', true) is bool
+                    && d.preferences.notices.get('groups', true) is bool)));
+    }
+
+    // An optional list of up to [max] items (group ids, steps already seen).
+    function optList(d, key, max) {
+      return !(key in d) || (d[key] is list && d[key].size() <= max);
+    }
+
+    match /users/{uid} {
+      // Everyone sees only their own profile.
+      allow read: if isOwner(uid);
+
+      // On first sign-in the app creates the profile with what the login gives: the email is the token's (or empty if the
+      // account has none) and the date is set by the server. It does not have access yet: that is why being theirs is enough.
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.email == request.auth.token.get('email', '')
+        && request.resource.data.createdAt == request.time;
+
+      // The person changes their name and what they choose; never their email, their `tier` or their creation date.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['name', 'branch', 'otherBranches', 'consent', 'groups', 'onboarding', 'preferences'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && validBranch(request.resource.data)
+        && validOtherBranches(request.resource.data)
+        && validConsent(request.resource.data)
+        && optList(request.resource.data, 'groups', 30)
+        && optList(request.resource.data, 'onboarding', 30)
+        && validPreferences(request.resource.data);
+
+      // "Delete my account": the person deletes their profile (and what is below it, one by one).
+      allow delete: if isOwner(uid);
+
+      // Their phones: the id belongs to the installation and the push token is rewritten there. Only its owner.
+      match /devices/{device} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && device.matches('^[a-z0-9]{8,40}$')
+          && request.resource.data.keys().hasOnly(['token', 'platform', 'language', 'updatedAt'])
+          // The phone's language ("es", "es-MX"), so the server talks to them in it. Optional: without it, the fallback.
+          && (!('language' in request.resource.data) || (request.resource.data.language is string && request.resource.data.language.matches('^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$')))
+          && request.resource.data.token is string && request.resource.data.token.size() >= 20
+          && request.resource.data.token.size() <= 4096
+          && request.resource.data.platform in ['android', 'ios']
+          && request.resource.data.updatedAt == request.time;
+      }
+
+      // Saved items. Removing one leaves a tombstone so the other phones see it in their changes query; `updatedAt`
+      // is always the server time.
+      match /saved/{item} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && item.size() <= 80
+          && (savedItem(request.resource.data) || savedTombstone(request.resource.data));
+      }
+
+      // The kind is free text (a project adds its own), but shaped like an identifier.
+      function savedItem(d) {
+        return d.keys().hasOnly(['kind', 'title', 'subtitle', 'action', 'savedAt', 'updatedAt'])
+          && d.kind is string && d.kind.matches('^[a-z][a-z0-9-]{0,29}$')
+          && text(d, 'title', 200)
+          && optText(d, 'subtitle', 200)
+          && text(d, 'action', 600)
+          && d.savedAt is int
+          && d.updatedAt == request.time;
+      }
+
+      function savedTombstone(d) {
+        return d.keys().hasOnly(['deleted', 'updatedAt'])
+          && d.deleted == true
+          && d.updatedAt == request.time;
+      }
+
+      // Activity log: what the person opened and for how long, one document per month ("2026-12"). Only for its owner:
+      // not even whoever operates the app reads it.
+      match /activity/{month} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && month.matches('^[0-9]{4}-[0-9]{2}$')
+          && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 200000
+          && request.resource.data.updatedAt == request.time;
+      }
+
+      // This account's "Love". Removing leaves { on: false } (the changes query sees it). Changing `on` only counts together
+      // with the count ±1 in the same commit; writing the same `on` (it was already so) does not touch the count. Deleting a
+      // marked one (when deleting the account) subtracts 1.
+      match /reactions/{key} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && reactionKey(key)
+          && request.resource.data.keys().hasOnly(['on', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['on', 'updatedAt'])
+          && request.resource.data.on is bool
+          && request.resource.data.updatedAt == request.time
+          && reactionCountFollows(key, resource != null && resource.data.on == true, request.resource.data.on);
+        allow delete: if isOwner(uid) && (resource.data.on != true || reactionCountMoves(key, -1));
+      }
+    }
+
+    // ---------- Love: the count ----------
+
+    // reactions/{key}: { count }, how many people have `on: true`. Anyone with access reads it (never who). It only moves
+    // one at a time and only if, in the same operation, the `on` of whoever asks changes in that direction; it is not deleted.
+    match /reactions/{key} {
+      allow read: if hasAccess();
+      allow create: if hasAccess()
+        && reactionKey(key)
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1
+        && reactionTurns(key, true);
+      allow update: if hasAccess()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count is int
+        && ((request.resource.data.count == resource.data.count + 1 && reactionTurns(key, true))
+          || (request.resource.data.count == resource.data.count - 1 && request.resource.data.count >= 0 && reactionTurns(key, false)));
+    }
+
+    // The shape of a key: `{kind}~{id}` (the same one the app checks before sending it).
+    function reactionKey(key) {
+      return key.matches('^[a-z]+~[A-Za-z0-9~._-]{1,120}$');
+    }
+
+    // The count of [key] ends up as what it was before + [delta] (0 if it did not exist) when this operation finishes.
+    function reactionCountMoves(key, delta) {
+      let p = /databases/$(database)/documents/reactions/$(key);
+      return existsAfter(p) && getAfter(p).data.count == (exists(p) ? get(p).data.count : 0) + delta;
+    }
+
+    // If `on` changes from [before] to [after], the count moves 1 in that direction; if it does not change, nothing is needed.
+    function reactionCountFollows(key, before, after) {
+      return before == after || (after ? reactionCountMoves(key, 1) : reactionCountMoves(key, -1));
+    }
+
+    // In this operation the `on` of whoever asks becomes [on] (it was not before; not existing counts as off).
+    function reactionTurns(key, on) {
+      let p = /databases/$(database)/documents/users/$(request.auth.uid)/reactions/$(key);
+      let was = exists(p) && get(p).data.on == true;
+      let now = existsAfter(p) && getAfter(p).data.on == true;
+      return was != on && now == on;
+    }
+
+    // ---------- Whoever operates the app ----------
+
+    // Everyone can ask whether they are one (the app checks on sign-in); nobody becomes admin from the app.
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // ---------- Codes and access ----------
+
+    // What every code shares when created: single use, from whoever creates it and valid for up to 14 days.
+    function inviteBase(code, d) {
+      return code.matches('^[A-Z0-9]{8,16}$')
+        && d.kind is string
+        && d.createdBy == request.auth.uid
+        && optText(d, 'createdByName', 100)
+        && d.createdAt == request.time
+        && d.expiresAt is timestamp
+        && d.expiresAt > request.time
+        && d.expiresAt <= request.time + duration.value(14, 'd')
+        && d.usedBy == null;
+    }
+
+    // An app access code: created by whoever operates the app (access.invite permission, admin only) and carries no scope.
+    function betaInvite(d) {
+      return d.kind == 'beta'
+        && isAdmin()
+        && d.keys().hasOnly(['kind', 'createdBy', 'createdByName', 'createdAt', 'expiresAt', 'usedBy', 'usedAt']);
+    }
+
+    // A valid, unused code that this same commit marks as used by whoever redeems it.
+    function redeems(code) {
+      let before = get(/databases/$(database)/documents/invites/$(code)).data;
+      let after = getAfter(/databases/$(database)/documents/invites/$(code)).data;
+      return before.get('usedBy', null) == null && before.expiresAt > request.time && after.usedBy == request.auth.uid;
+    }
+
+    match /invites/{code} {
+      // Whoever has the code can see it (to know what they are redeeming; whoever redeems the access one does not have it
+      // yet: that is why a session is enough). Listing, only whoever created them or whoever operates the app.
+      allow get: if signedIn();
+      allow list: if isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid);
+
+      allow create: if signedIn()
+        && inviteBase(code, request.resource.data)
+        && (
+          betaInvite(request.resource.data)
+          // A role code: created by whoever can grant it in that place (30-roles.rules).
+          || (request.resource.data.kind != 'beta' && roleInvite(request.resource.data))
+        );
+
+      // Redeem: only mark usedBy/usedAt, once, and in the same commit that creates the access (or the role).
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedAt'])
+        && resource.data.get('usedBy', null) == null
+        && resource.data.expiresAt > request.time
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.usedAt == request.time
+        && (
+          (resource.data.kind == 'beta'
+            && !exists(/databases/$(database)/documents/betaTesters/$(request.auth.uid))
+            && getAfter(/databases/$(database)/documents/betaTesters/$(request.auth.uid)).data.invite == code)
+          // A role code: this commit leaves the role granted (30-roles.rules).
+          || (resource.data.kind != 'beta' && redeemsRole(code, resource.data))
+        );
+
+      allow delete: if isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid);
+    }
+
+    // Who can get in while the app is closed (besides whoever operates it); hasAccess() asks for it. It is created when
+    // redeeming an access code, in the same commit that marks it as used. No confirmed email needed: that is required to publish.
+    match /betaTesters/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'invite', 'createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.invite is string
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.kind == 'beta'
+        && redeems(request.resource.data.invite);
+      // The person deletes it with their account; whoever operates the app removes their access.
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ===== rules/20-moderation.rules =====
+    // ---------- Moderation: reports, trash and what is retired ----------
+    // reports/{uid}_{path}     someone reports something published; whoever operates the app handles it.
+    // trash/{path with ~}      what someone removed, with its exact copy: it can be restored or deleted for good.
+    // retired/{kind~id}        what is retired from the app: the whole app reads it so as not to show it.
+    // Turned-off sections do not live here: the app reads them from Hosting (config/sections.json).
+
+    function docAt(p) {
+      return path('/databases/' + database + '/documents/' + p);
+    }
+
+    function trashOf(p) {
+      return path('/databases/' + database + '/documents/trash/' + p.replace('/', '~'));
+    }
+
+    // Delete p only if its copy ends up in the trash in the same commit. For the `delete` rule of what is published.
+    function toTrash(p) {
+      return existsAfter(trashOf(p)) && getAfter(trashOf(p)).data.removedAt == request.time;
+    }
+
+    // Restore p: it is created equal to its copy and the copy leaves the trash in the same commit. For its `create` rule.
+    function restoring(p) {
+      return isAdmin() && exists(trashOf(p)) && !existsAfter(trashOf(p))
+        && request.resource.data == get(trashOf(p)).data.data;
+    }
+
+    // What can go to the trash: notices. A project adds its collections here (`(notices|posts)/…`); the kind of the
+    // others is the name of their collection, as the app sends it.
+    function trashable(p) {
+      return p.matches('^(notices)/[^/]{1,150}$');
+    }
+
+    function trashKind(p) {
+      return p.matches('^notices/.*') ? 'notice' : p.split('/')[0];
+    }
+
+    // The copy is written in the same commit that deletes the original and must equal it; who can remove it is decided by the
+    // original's rule (its `delete` requires toTrash). Only whoever operates the app sees it, restores it or deletes it for
+    // good (content.purge permission, admin only).
+    match /trash/{tid} {
+      allow read, delete: if isAdmin();
+      // A second time with the same path (something that was created again) replaces the previous copy.
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['path', 'kind', 'title', 'where', 'data', 'removedAt', 'removedBy', 'removedByName'])
+        && request.resource.data.path is string
+        && trashable(request.resource.data.path)
+        && tid == request.resource.data.path.replace('/', '~')
+        && request.resource.data.kind == trashKind(request.resource.data.path)
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.where is string && request.resource.data.where.size() <= 120
+        && request.resource.data.removedAt == request.time
+        && request.resource.data.removedBy == request.auth.uid
+        && request.resource.data.removedByName is string && request.resource.data.removedByName.size() <= 80
+        && exists(docAt(request.resource.data.path)) && !existsAfter(docAt(request.resource.data.path))
+        && request.resource.data.data == get(docAt(request.resource.data.path)).data;
+    }
+
+    // What moderation does with a notice: read it to handle its report, remove it (to the trash) and restore it. Who else
+    // reads, publishes or removes it goes in the notice rules (the rules for the same document add up).
+    match /notices/{nid} {
+      allow get: if isAdmin();
+      // TODO roles: can('notice.remove', …) or can('content.hide', …) of the notice's place.
+      allow delete: if isAdmin() && toTrash('notices/' + nid);
+      allow create: if restoring('notices/' + nid);
+    }
+
+    // What is retired from the app: the whole app reads it so as not to show it. Marking it to delete it for good (purge) is
+    // for whoever operates the app (content.purge), and once marked it cannot be unmarked.
+    match /retired/{rid} {
+      allow read: if hasAccess();
+      // TODO roles: can('content.hide', …).
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kind', 'id', 'title', 'hiddenBy', 'hiddenByName', 'hiddenAt', 'purge'])
+        && request.resource.data.kind is string && request.resource.data.kind.matches('^[a-z][a-z0-9-]{0,29}$')
+        && text(request.resource.data, 'id', 120)
+        && rid == request.resource.data.kind + '~' + request.resource.data.id.replace('/', '~')
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.hiddenBy == request.auth.uid
+        && request.resource.data.hiddenByName is string && request.resource.data.hiddenByName.size() <= 100
+        && request.resource.data.hiddenAt == request.time
+        && request.resource.data.purge == false;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['purge'])
+        && request.resource.data.purge == true;
+      // TODO roles: can('content.hide', …).
+      allow delete: if isAdmin() && resource.data.purge == false;
+    }
+
+    // What can be reported: a notice that exists. If the report says who published it, it has to be who published it
+    // (otherwise anyone could point at another person); empty = unknown. A project adds its kinds here.
+    function reportable(d) {
+      return d.kind == 'notice'
+        && d.targetPath.matches('^notices/[A-Za-z0-9_-]{1,60}$')
+        && exists(docAt(d.targetPath))
+        && (d.authorUid == '' || get(docAt(d.targetPath)).data.get('createdBy', '') == d.authorUid);
+    }
+
+    match /reports/{rid} {
+      // Whoever operates the app reads them. Each person, their own: the app looks them up to delete them with their account.
+      // TODO roles: can('content.hide', …) of the place of what was reported (here and in `update`).
+      allow read: if signedIn() && (resource.data.reporterUid == request.auth.uid || isAdmin());
+      // One per person and content (the id says so), of something not theirs, and always pending.
+      allow create: if canAct()
+        && request.resource.data.keys().hasOnly(['kind', 'targetPath', 'title', 'author', 'authorUid', 'reason', 'note', 'reporterUid', 'createdAt', 'status'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.authorUid is string && request.resource.data.authorUid != request.auth.uid
+        && request.resource.data.targetPath is string
+        && rid == request.auth.uid + '_' + request.resource.data.targetPath.replace('/', '_')
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.author is string && request.resource.data.author.size() <= 160
+        && request.resource.data.reason in ['offensive', 'false', 'spam', 'other']
+        && optText(request.resource.data, 'note', 500)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'pending'
+        && reportable(request.resource.data);
+      // Resolve: once, with who and when. What was reported does not change.
+      allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedBy', 'resolvedByName', 'resolvedAt'])
+        && request.resource.data.status in ['removed', 'dismissed']
+        && request.resource.data.resolvedBy == request.auth.uid
+        && request.resource.data.resolvedByName is string && request.resource.data.resolvedByName.size() <= 100
+        && request.resource.data.resolvedAt == request.time;
+      allow delete: if signedIn() && resource.data.reporterUid == request.auth.uid;
+    }
+
+    // ===== rules/30-roles.rules =====
+    // ---------- Organizations, branches, groups and roles ----------
+    // The model (docs in backend/firebase/README.md):
+    //   organizations/{oid}                 { name }
+    //   branches/{bid}                      { name, organization?, … }      a branch says which organization it belongs to
+    //   groups/{gid}                        { name, organization?, branch?, owner, createdAt }
+    //   {scope}/roles/{uid}_{kind}          a role: the scope is organizations/{oid}, branches/{bid} or groups/{gid}
+    //   {scope}/roleRequests/{uid}_{kind}   whoever requests a role that needs approval
+    //   invites/{code}                      single-use codes (10-account.rules): for access and for a role
+    // Which roles exist, who grants them and what they allow comes from config/roles.toml (31-catalog.rules, generated).
+    // No role is assigned by itself except those the catalog marks as "self". Removing does not delete: it marks.
+    // A role reaches someone because they did something (redeemed a code, requested it or gave it to themselves). The only
+    // exception is changing it: for someone who already has one in a place, whoever can grant the new one and remove the old
+    // one changes it right there.
+
+    function scopeColls() {
+      return ['organizations', 'branches', 'groups'];
+    }
+
+    // The place of a scope document, with its data [d]: { org, branch, group } ('' for what does not apply).
+    function placeFrom(coll, sid, d) {
+      return coll == 'organizations' ? {'org': sid, 'branch': '', 'group': ''}
+        : coll == 'branches' ? {'org': d.get('organization', ''), 'branch': sid, 'group': ''}
+        : {'org': d.get('organization', ''), 'branch': d.get('branch', ''), 'group': sid};
+    }
+
+    // The place of a scope that already exists (a branch or a group that does not exist has no place: the rule fails).
+    function place(coll, sid) {
+      return placeFrom(coll, sid, coll == 'organizations' ? {} : get(/databases/$(database)/documents/$(coll)/$(sid)).data);
+    }
+
+    function rolePath(coll, sid, rid) {
+      return /databases/$(database)/documents/$(coll)/$(sid)/roles/$(rid);
+    }
+
+    // The role at [p] exists, is active and has not expired.
+    function activeRoleAt(p) {
+      return exists(p) && get(p).data.state == 'active'
+        && get(p).data.get('expiresAt', request.time + duration.value(1, 'd')) > request.time;
+    }
+
+    // The scope id of [kind] within place [p]: an organization role is looked up in p.org, etc.
+    function placeId(kind, p) {
+      return roleColl(kind) == 'organizations' ? p.org : roleColl(kind) == 'branches' ? p.branch : p.group;
+    }
+
+    // Whoever asks has role [kind] in place [p] or higher up: so the organization owner can act in their
+    // branches and groups, and a branch's staff in its groups.
+    function has(kind, p) {
+      return signedIn() && placeId(kind, p) != ''
+        && activeRoleAt(rolePath(roleColl(kind), placeId(kind, p), request.auth.uid + '_' + kind));
+    }
+
+    // ---------- The places ----------
+
+    match /organizations/{oid} {
+      allow read: if hasAccess();
+      // An organization is opened by whoever operates the app (who gives it its owner with a code).
+      allow create: if isAdmin() && text(request.resource.data, 'name', 100);
+      allow update: if canAct() && can('org.edit', place('organizations', oid)) && text(request.resource.data, 'name', 100);
+      allow delete: if isAdmin();
+    }
+
+    match /branches/{bid} {
+      allow read: if hasAccess();
+      // Opened by whoever can in its organization; a branch without an organization, only the admin.
+      allow create: if canAct() && text(request.resource.data, 'name', 100)
+        && (request.resource.data.get('organization', '') == ''
+            ? isAdmin()
+            : (request.resource.data.organization is string
+                && exists(/databases/$(database)/documents/organizations/$(request.resource.data.organization))
+                && can('branch.open', placeFrom('organizations', request.resource.data.organization, {}))));
+      // Its data is changed by whoever can there; which organization it belongs to does not change (it would move whoever can in it along with it).
+      allow update: if canAct() && can('branch.edit', placeFrom('branches', bid, resource.data))
+        && text(request.resource.data, 'name', 100)
+        && request.resource.data.get('organization', '') == resource.data.get('organization', '');
+      allow delete: if isAdmin();
+    }
+
+    match /groups/{gid} {
+      // What a group names about its place is true: its branch belongs to that organization.
+      function placed(d) {
+        return d.get('organization', '') is string && d.get('branch', '') is string
+          && (d.get('organization', '') != '' || d.get('branch', '') != '')
+          && (d.get('branch', '') == ''
+              || get(/databases/$(database)/documents/branches/$(d.branch)).data.get('organization', '') == d.get('organization', ''));
+      }
+      allow read: if hasAccess();
+      allow create: if canAct() && text(request.resource.data, 'name', 100)
+        && request.resource.data.owner == request.auth.uid && request.resource.data.createdAt == request.time
+        && placed(request.resource.data)
+        && can('group.lead', placeFrom('groups', '', request.resource.data));
+      // Where it is and who set it up do not change.
+      allow update: if canAct() && can('group.lead', placeFrom('groups', gid, resource.data))
+        && text(request.resource.data, 'name', 100)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['organization', 'branch', 'owner', 'createdAt']);
+      allow delete: if canAct() && can('group.lead', placeFrom('groups', gid, resource.data));
+    }
+
+    // ---------- The roles ----------
+    // Fields: uid, kind, name, state (active | revoked), organization, branch, branchName, group (those of its place),
+    // grantedBy, grantedByName, grantedVia (code | request | self | change), grantedAt, invite, replaces (the role they
+    // had, if it was changed), expiresAt (only for those that expire),
+    // revokedBy, revokedByName, revokedAt, remains (who takes over, when leaving a role that needs a handover), renewedBy,
+    // renewedAt.
+
+    // The validity that applies: roles that do not expire carry no date; the others, a date within their term.
+    function validExpiry(d) {
+      return roleDays(d.kind) == 0
+        ? !('expiresAt' in d)
+        : (d.expiresAt is timestamp && d.expiresAt > request.time && d.expiresAt <= request.time + duration.value(roleDays(d.kind), 'd'));
+    }
+
+    // A freshly granted role: active, from now, with no trace of having been removed, and in the place it says. Granting it
+    // again writes the same document, whether removed, expired or valid: that is how it is renewed too.
+    function validRole(d, rid, coll, p) {
+      return d.keys().hasOnly(['uid', 'kind', 'name', 'state', 'organization', 'branch', 'branchName', 'group', 'grantedBy', 'grantedByName', 'grantedVia', 'grantedAt', 'invite', 'replaces', 'expiresAt'])
+        && ('replaces' in d) == (d.grantedVia == 'change')
+        && d.kind in roleKinds() && roleColl(d.kind) == coll
+        && d.uid is string && rid == d.uid + '_' + d.kind
+        && text(d, 'name', 100) && optText(d, 'grantedByName', 100) && optText(d, 'branchName', 100)
+        && d.get('organization', '') == p.org && d.get('branch', '') == p.branch && d.get('group', '') == p.group
+        && d.state == 'active'
+        && d.grantedBy is string
+        && d.grantedAt == request.time
+        && validExpiry(d);
+    }
+
+    // A role code: created by whoever can grant it in that place, and it states the full place so whoever redeems it
+    // writes their role without reading anything else. Fields: kind, scope (the collection), scopeId, organization, branch,
+    // branchName, group, createdBy, createdByName, createdAt, expiresAt (up to 14 days), usedBy (null until redeemed), usedAt.
+    function roleInvite(d) {
+      return d.keys().hasOnly(['kind', 'scope', 'scopeId', 'organization', 'branch', 'branchName', 'group', 'createdBy', 'createdByName', 'createdAt', 'expiresAt', 'usedBy'])
+        && d.kind in roleKinds() && d.scope == roleColl(d.kind) && d.scopeId is string && d.scopeId.size() > 0
+        && (d.scope != 'organizations' || exists(/databases/$(database)/documents/organizations/$(d.scopeId)))
+        && roleInvitePlaced(d, place(d.scope, d.scopeId))
+        && optText(d, 'createdByName', 100) && optText(d, 'branchName', 100)
+        && d.createdBy == request.auth.uid && d.createdAt == request.time
+        && d.expiresAt is timestamp && d.expiresAt > request.time && d.expiresAt <= request.time + duration.value(14, 'd')
+        && d.usedBy == null;
+    }
+
+    function roleInvitePlaced(d, p) {
+      return d.get('organization', '') == p.org && d.get('branch', '') == p.branch && d.get('group', '') == p.group
+        && canAct() && grantsRole(d.kind, p);
+    }
+
+    // With a code: created by whoever redeems it, for themselves; the code is for that role and that place, and this commit marks it.
+    function grantedByCode(d, coll, sid) {
+      let inv = get(/databases/$(database)/documents/invites/$(d.invite)).data;
+      return d.uid == request.auth.uid && d.grantedVia == 'code' && hasAccess()
+        && inv.kind == d.kind && inv.scope == coll && inv.scopeId == sid
+        && d.grantedBy == inv.createdBy
+        && d.get('grantedByName', '') == inv.get('createdByName', '')
+        && redeems(d.invite);
+    }
+
+    // Redeeming a role code (required by `match /invites/{code}` in 10-account.rules): this commit leaves the redeemer's
+    // role granted with that code.
+    function redeemsRole(code, inv) {
+      let role = getAfter(rolePath(inv.scope, inv.scopeId, request.auth.uid + '_' + inv.kind)).data;
+      return inv.kind in roleKinds() && role.invite == code && role.grantedAt == request.time && role.state == 'active';
+    }
+
+    // By themselves: the roles the catalog lets a person give themselves (e.g. being a customer of an organization).
+    function grantedBySelf(d) {
+      return selfGrantedRole(d.kind) && d.uid == request.auth.uid && d.grantedVia == 'self'
+        && d.grantedBy == request.auth.uid && !('invite' in d) && canAct();
+    }
+
+    // Approving whoever requested it: created by whoever can grant it, and this commit marks the request as approved.
+    function grantedByRequest(d, coll, sid, rid, p) {
+      let before = get(/databases/$(database)/documents/$(coll)/$(sid)/roleRequests/$(rid)).data;
+      let after = getAfter(/databases/$(database)/documents/$(coll)/$(sid)/roleRequests/$(rid)).data;
+      return d.grantedVia == 'request' && d.grantedBy == request.auth.uid && !('invite' in d)
+        && canAct() && grantsRole(d.kind, p)
+        && before.state == 'pending' && before.uid == d.uid && before.kind == d.kind
+        && after.state == 'approved';
+    }
+
+    // By changing it: for someone who already has another valid role in that same place, whoever can grant the new one and
+    // remove the old one changes it, and this commit removes the old one. This way the person is never left with none or
+    // with both, and nobody receives a role in a place where they were not. Nobody changes their own: that is leaving and redeeming.
+    function grantedByChange(d, coll, sid, p) {
+      let old = rolePath(coll, sid, d.uid + '_' + d.replaces);
+      return d.grantedVia == 'change' && d.grantedBy == request.auth.uid && !('invite' in d)
+        && d.uid != request.auth.uid
+        && d.replaces is string && d.replaces != d.kind && d.replaces in roleKinds() && roleColl(d.replaces) == coll
+        && canAct() && grantsRole(d.kind, p) && revokesRole(d.replaces, p)
+        && activeRoleAt(old)
+        && getAfter(old).data.state == 'revoked' && getAfter(old).data.revokedAt == request.time
+        && getAfter(old).data.revokedBy == request.auth.uid;
+    }
+
+    function granted(d, coll, sid, rid, p) {
+      return validRole(d, rid, coll, p)
+        && (coll != 'organizations' || exists(/databases/$(database)/documents/organizations/$(sid)))
+        && ('invite' in d ? grantedByCode(d, coll, sid)
+            : d.grantedVia == 'self' ? grantedBySelf(d)
+            : d.grantedVia == 'change' ? grantedByChange(d, coll, sid, p)
+            : grantedByRequest(d, coll, sid, rid, p));
+    }
+
+    // Removing it: only the state changes and it records who and when (and, if it needs a handover, who takes over).
+    function revoking(r, d) {
+      return d.diff(r).affectedKeys().hasOnly(['state', 'revokedBy', 'revokedByName', 'revokedAt', 'remains'])
+        && r.state == 'active' && d.state == 'revoked'
+        && d.revokedBy == request.auth.uid && d.revokedAt == request.time
+        && optText(d, 'revokedByName', 100);
+    }
+
+    // Leaving your own: those that need a handover (`handover` in the catalog), only if this commit names another person who
+    // holds it validly in that same place. This way an organization is never left without an owner by accident. (Deleting the
+    // account does delete the role: that right is not conditioned; whoever operates the app sees the organization without an owner and gives it one.)
+    function leaving(r, d, coll, sid) {
+      return r.uid == request.auth.uid
+        && (!handoverRole(r.kind)
+            || (d.get('remains', '') is string && d.get('remains', '') != '' && d.remains != r.uid
+                && activeRoleAt(rolePath(coll, sid, d.remains + '_' + r.kind))));
+    }
+
+    // Renewing it: only moves the date (within its term) and records who and when.
+    function renewing(r, d) {
+      return d.diff(r).affectedKeys().hasOnly(['expiresAt', 'renewedBy', 'renewedAt'])
+        && r.state == 'active' && roleDays(r.kind) > 0 && validExpiry(d)
+        && d.renewedBy == request.auth.uid && d.renewedAt == request.time;
+    }
+
+    // The person changed their name: it updates it in their roles.
+    function renaming(r, d) {
+      return d.diff(r).affectedKeys().hasOnly(['name'])
+        && r.uid == request.auth.uid && text(d, 'name', 100);
+    }
+
+    match /{coll}/{sid}/roles/{rid} {
+      // Seen by the person, whoever operates the app and whoever can see the roles of that place.
+      allow read: if coll in scopeColls()
+        && ((signedIn() && resource.data.uid == request.auth.uid) || isAdmin() || can('roles.see', place(coll, sid)));
+      allow create: if coll in scopeColls() && granted(request.resource.data, coll, sid, rid, place(coll, sid));
+      allow update: if coll in scopeColls() && (
+        granted(request.resource.data, coll, sid, rid, place(coll, sid))
+        || (revoking(resource.data, request.resource.data)
+            && (leaving(resource.data, request.resource.data, coll, sid) || revokesRole(resource.data.kind, place(coll, sid))))
+        || (renewing(resource.data, request.resource.data) && grantsRole(resource.data.kind, place(coll, sid)))
+        || renaming(resource.data, request.resource.data));
+      // Deleting (not just removing): the person when deleting their account, and whoever operates the app.
+      allow delete: if coll in scopeColls() && ((signedIn() && resource.data.uid == request.auth.uid) || isAdmin());
+    }
+
+    // ---------- Requesting a role ----------
+    // Fields: uid, kind, name, note, organization, branch, group, state (pending | approved | rejected | cancelled),
+    // createdAt, decidedBy, decidedByName, decidedAt. One per person, kind and place (the same id the role would have).
+    match /{coll}/{sid}/roleRequests/{rid} {
+      // They belong there: they chose that branch (their own or one of the others, up to 3) or a branch of that organization.
+      function belongs() {
+        let u = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+        let mine = u.get('branch', {});
+        let also = u.get('otherBranches', []);
+        return coll == 'organizations' ? mine.get('organization', '') == sid
+          : coll == 'branches' && (mine.get('id', '') == sid
+              || (also.size() > 0 && also[0].id == sid)
+              || (also.size() > 1 && also[1].id == sid)
+              || (also.size() > 2 && also[2].id == sid));
+      }
+      function asking(d, p) {
+        return d.keys().hasOnly(['uid', 'kind', 'name', 'note', 'organization', 'branch', 'group', 'state', 'createdAt'])
+          && d.uid == request.auth.uid
+          && requestableRole(d.kind) && roleColl(d.kind) == coll && rid == d.uid + '_' + d.kind
+          && text(d, 'name', 100) && optText(d, 'note', 140)
+          && d.get('organization', '') == p.org && d.get('branch', '') == p.branch && d.get('group', '') == p.group
+          && d.state == 'pending' && d.createdAt == request.time
+          && belongs();
+      }
+      allow read: if coll in scopeColls()
+        && ((signedIn() && resource.data.uid == request.auth.uid) || isAdmin() || grantsRole(resource.data.kind, place(coll, sid)));
+      allow create: if coll in scopeColls() && canAct() && asking(request.resource.data, place(coll, sid));
+      allow update: if coll in scopeColls() && signedIn() && (
+        // Requesting it again: it is no longer pending and the wait since the previous one has passed (cancelling and
+        // requesting again must not work to pester whoever reviews); if it was rejected, the longer wait. The days come from config/roles.toml.
+        (canAct() && asking(request.resource.data, place(coll, sid)) && resource.data.state != 'pending'
+            && resource.data.createdAt + duration.value(requestWaitDays(), 'd') < request.time
+            && (resource.data.state != 'rejected' || resource.data.decidedAt + duration.value(rejectedWaitDays(), 'd') < request.time))
+        // Withdrawing it.
+        || (resource.data.uid == request.auth.uid && resource.data.state == 'pending'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state']) && request.resource.data.state == 'cancelled')
+        // Deciding it: whoever can grant that role. Approving it requires this commit to leave the role granted.
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'decidedBy', 'decidedByName', 'decidedAt'])
+            && resource.data.state == 'pending'
+            && request.resource.data.decidedBy == request.auth.uid && request.resource.data.decidedAt == request.time
+            && optText(request.resource.data, 'decidedByName', 100)
+            && canAct() && grantsRole(resource.data.kind, place(coll, sid))
+            && (request.resource.data.state == 'rejected'
+                || (request.resource.data.state == 'approved'
+                    && getAfter(rolePath(coll, sid, rid)).data.state == 'active'
+                    && getAfter(rolePath(coll, sid, rid)).data.grantedAt == request.time)))
+      );
+      allow delete: if coll in scopeColls() && ((signedIn() && resource.data.uid == request.auth.uid) || isAdmin());
+    }
+
+    // A person's roles and requests in all their places (the app looks them up by `uid`), and anyone's
+    // for whoever operates the app.
+    match /{path=**}/roles/{rid} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+    match /{path=**}/roleRequests/{rid} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // ===== rules/31-catalog.rules =====
+    // Generated from config/roles.toml (python3 -I tools/roles.py): do not edit by hand.
+    // `p` is a place: { org, branch, group } (see place() in 30-roles.rules). The admin can do everything.
+
+    function roleKinds() {
+      return ['owner', 'staff', 'group-lead', 'client'];
+    }
+
+    // The collection each role lives in: the one of its scope.
+    function roleColl(kind) {
+      return {'owner': 'organizations', 'staff': 'branches', 'group-lead': 'groups', 'client': 'organizations'}[kind];
+    }
+
+    // How many days it lasts at most (0: it does not expire).
+    function roleDays(kind) {
+      return {'owner': 0, 'staff': 0, 'group-lead': 0, 'client': 0}[kind];
+    }
+
+    // The ones the person gives themselves.
+    function selfGrantedRole(kind) {
+      return kind in ['client'];
+    }
+
+    // The ones requested from the app that someone approves.
+    function requestableRole(kind) {
+      return kind in ['staff'];
+    }
+
+    // The ones that are not left without a handover: to leave it, another person must hold it, still valid, in that place.
+    function handoverRole(kind) {
+      return kind in ['owner'];
+    }
+
+    // Days to wait before requesting a role again, and if it was rejected.
+    function requestWaitDays() {
+      return 1;
+    }
+
+    function rejectedWaitDays() {
+      return 30;
+    }
+
+    // Who grants it (with a code or by approving whoever requests it).
+    function grantsRole(kind, p) {
+      return isAdmin()
+        || (kind == 'owner' && (has('owner', p)))
+        || (kind == 'staff' && (has('owner', p)))
+        || (kind == 'group-lead' && (has('staff', p) || has('owner', p)));
+    }
+
+    // Who revokes it, besides the person themselves.
+    function revokesRole(kind, p) {
+      return isAdmin()
+        || (kind == 'staff' && (has('owner', p)))
+        || (kind == 'group-lead' && (has('staff', p) || has('owner', p)))
+        || (kind == 'client' && (has('owner', p)));
+    }
+
+    // Can whoever is asking do [perm] in that place? What no role carries is admin only.
+    function can(perm, p) {
+      return isAdmin()
+        || (perm in ['org.edit', 'branch.open', 'branch.edit', 'roles.see', 'roles.grant', 'group.lead', 'notice.publish', 'notice.remove', 'content.hide'] && has('owner', p))
+        || (perm in ['branch.edit', 'roles.see', 'group.lead', 'notice.publish'] && has('staff', p))
+        || (perm in ['group.lead'] && has('group-lead', p));
+    }
+
+    // ===== rules/40-purchases.rules =====
+    // ---------- Purchases ----------
+    // This file belongs to the base. What each person has (subscriptions and credits) is written **only by the server**,
+    // after confirming it with the payment provider (functions/purchases_*.py). The app reads it and nothing else: a
+    // modified app cannot grant itself access or credits.
+
+    match /purchases/{uid} {
+      allow read: if isOwner(uid);
+      // No `allow write`: no creating, changing or deleting. Same for `credited/` (which purchases already gave credits): if
+      // the app could delete it, the next query to the provider would grant them again.
+    }
+
+    // Does the signed-in person have access through plan [plan] (config/plans.toml) right now? For the rules of what is
+    // paid, in 90-project.rules:  allow read: if hasAccess() && hasPlan('pro');
+    function hasPlan(plan) {
+      let path = /databases/$(database)/documents/purchases/$(request.auth.uid);
+      return signedIn() && exists(path)
+        && get(path).data.get('subscriptions', {}).get(plan, {}).get('accessUntil', timestamp.value(0)) > request.time;
+    }
+
+    // ===== rules/50-settings.rules =====
+    // ---------- App settings the server decides ----------
+    // This file belongs to the base.
+    //   config/flags   { "<feature flag id>": true | false }   turns a part of the app on or off for everyone, without
+    //                  publishing a version. The app reads it at startup (RemoteFlags); a flag that is not listed takes
+    //                  the value the code says.
+    // Anyone can read it, even signed out (some flags are on the sign-in screen): nothing private goes here.
+    // Whoever operates the app writes it, from the Firebase console or with their session.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ===== rules/90-project.rules =====
+    // ---------- Project rules ----------
+    // This file is yours: the base never touches it again, so pulling its improvements does not clash with what you put here.
+    // The rules for your own collections go here or in other files in this folder (they are joined in name order).
+
+    // Is the app already open to anyone with an account? While it says false, only whoever redeemed an access code gets in.
+    // It goes together with the app's access (`AccessRepository` in the graph): both open at the same time.
+    function accessIsOpen() {
+      return false;
+    }
+
+    // What no rule names is neither read nor written.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

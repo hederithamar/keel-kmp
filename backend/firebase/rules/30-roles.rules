@@ -1,0 +1,306 @@
+// ---------- Organizations, branches, groups and roles ----------
+// The model (docs in backend/firebase/README.md):
+//   organizations/{oid}                 { name }
+//   branches/{bid}                      { name, organization?, … }      a branch says which organization it belongs to
+//   groups/{gid}                        { name, organization?, branch?, owner, createdAt }
+//   {scope}/roles/{uid}_{kind}          a role: the scope is organizations/{oid}, branches/{bid} or groups/{gid}
+//   {scope}/roleRequests/{uid}_{kind}   whoever requests a role that needs approval
+//   invites/{code}                      single-use codes (10-account.rules): for access and for a role
+// Which roles exist, who grants them and what they allow comes from config/roles.toml (31-catalog.rules, generated).
+// No role is assigned by itself except those the catalog marks as "self". Removing does not delete: it marks.
+// A role reaches someone because they did something (redeemed a code, requested it or gave it to themselves). The only
+// exception is changing it: for someone who already has one in a place, whoever can grant the new one and remove the old
+// one changes it right there.
+
+function scopeColls() {
+  return ['organizations', 'branches', 'groups'];
+}
+
+// The place of a scope document, with its data [d]: { org, branch, group } ('' for what does not apply).
+function placeFrom(coll, sid, d) {
+  return coll == 'organizations' ? {'org': sid, 'branch': '', 'group': ''}
+    : coll == 'branches' ? {'org': d.get('organization', ''), 'branch': sid, 'group': ''}
+    : {'org': d.get('organization', ''), 'branch': d.get('branch', ''), 'group': sid};
+}
+
+// The place of a scope that already exists (a branch or a group that does not exist has no place: the rule fails).
+function place(coll, sid) {
+  return placeFrom(coll, sid, coll == 'organizations' ? {} : get(/databases/$(database)/documents/$(coll)/$(sid)).data);
+}
+
+function rolePath(coll, sid, rid) {
+  return /databases/$(database)/documents/$(coll)/$(sid)/roles/$(rid);
+}
+
+// The role at [p] exists, is active and has not expired.
+function activeRoleAt(p) {
+  return exists(p) && get(p).data.state == 'active'
+    && get(p).data.get('expiresAt', request.time + duration.value(1, 'd')) > request.time;
+}
+
+// The scope id of [kind] within place [p]: an organization role is looked up in p.org, etc.
+function placeId(kind, p) {
+  return roleColl(kind) == 'organizations' ? p.org : roleColl(kind) == 'branches' ? p.branch : p.group;
+}
+
+// Whoever asks has role [kind] in place [p] or higher up: so the organization owner can act in their
+// branches and groups, and a branch's staff in its groups.
+function has(kind, p) {
+  return signedIn() && placeId(kind, p) != ''
+    && activeRoleAt(rolePath(roleColl(kind), placeId(kind, p), request.auth.uid + '_' + kind));
+}
+
+// ---------- The places ----------
+
+match /organizations/{oid} {
+  allow read: if hasAccess();
+  // An organization is opened by whoever operates the app (who gives it its owner with a code).
+  allow create: if isAdmin() && text(request.resource.data, 'name', 100);
+  allow update: if canAct() && can('org.edit', place('organizations', oid)) && text(request.resource.data, 'name', 100);
+  allow delete: if isAdmin();
+}
+
+match /branches/{bid} {
+  allow read: if hasAccess();
+  // Opened by whoever can in its organization; a branch without an organization, only the admin.
+  allow create: if canAct() && text(request.resource.data, 'name', 100)
+    && (request.resource.data.get('organization', '') == ''
+        ? isAdmin()
+        : (request.resource.data.organization is string
+            && exists(/databases/$(database)/documents/organizations/$(request.resource.data.organization))
+            && can('branch.open', placeFrom('organizations', request.resource.data.organization, {}))));
+  // Its data is changed by whoever can there; which organization it belongs to does not change (it would move whoever can in it along with it).
+  allow update: if canAct() && can('branch.edit', placeFrom('branches', bid, resource.data))
+    && text(request.resource.data, 'name', 100)
+    && request.resource.data.get('organization', '') == resource.data.get('organization', '');
+  allow delete: if isAdmin();
+}
+
+match /groups/{gid} {
+  // What a group names about its place is true: its branch belongs to that organization.
+  function placed(d) {
+    return d.get('organization', '') is string && d.get('branch', '') is string
+      && (d.get('organization', '') != '' || d.get('branch', '') != '')
+      && (d.get('branch', '') == ''
+          || get(/databases/$(database)/documents/branches/$(d.branch)).data.get('organization', '') == d.get('organization', ''));
+  }
+  allow read: if hasAccess();
+  allow create: if canAct() && text(request.resource.data, 'name', 100)
+    && request.resource.data.owner == request.auth.uid && request.resource.data.createdAt == request.time
+    && placed(request.resource.data)
+    && can('group.lead', placeFrom('groups', '', request.resource.data));
+  // Where it is and who set it up do not change.
+  allow update: if canAct() && can('group.lead', placeFrom('groups', gid, resource.data))
+    && text(request.resource.data, 'name', 100)
+    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['organization', 'branch', 'owner', 'createdAt']);
+  allow delete: if canAct() && can('group.lead', placeFrom('groups', gid, resource.data));
+}
+
+// ---------- The roles ----------
+// Fields: uid, kind, name, state (active | revoked), organization, branch, branchName, group (those of its place),
+// grantedBy, grantedByName, grantedVia (code | request | self | change), grantedAt, invite, replaces (the role they
+// had, if it was changed), expiresAt (only for those that expire),
+// revokedBy, revokedByName, revokedAt, remains (who takes over, when leaving a role that needs a handover), renewedBy,
+// renewedAt.
+
+// The validity that applies: roles that do not expire carry no date; the others, a date within their term.
+function validExpiry(d) {
+  return roleDays(d.kind) == 0
+    ? !('expiresAt' in d)
+    : (d.expiresAt is timestamp && d.expiresAt > request.time && d.expiresAt <= request.time + duration.value(roleDays(d.kind), 'd'));
+}
+
+// A freshly granted role: active, from now, with no trace of having been removed, and in the place it says. Granting it
+// again writes the same document, whether removed, expired or valid: that is how it is renewed too.
+function validRole(d, rid, coll, p) {
+  return d.keys().hasOnly(['uid', 'kind', 'name', 'state', 'organization', 'branch', 'branchName', 'group', 'grantedBy', 'grantedByName', 'grantedVia', 'grantedAt', 'invite', 'replaces', 'expiresAt'])
+    && ('replaces' in d) == (d.grantedVia == 'change')
+    && d.kind in roleKinds() && roleColl(d.kind) == coll
+    && d.uid is string && rid == d.uid + '_' + d.kind
+    && text(d, 'name', 100) && optText(d, 'grantedByName', 100) && optText(d, 'branchName', 100)
+    && d.get('organization', '') == p.org && d.get('branch', '') == p.branch && d.get('group', '') == p.group
+    && d.state == 'active'
+    && d.grantedBy is string
+    && d.grantedAt == request.time
+    && validExpiry(d);
+}
+
+// A role code: created by whoever can grant it in that place, and it states the full place so whoever redeems it
+// writes their role without reading anything else. Fields: kind, scope (the collection), scopeId, organization, branch,
+// branchName, group, createdBy, createdByName, createdAt, expiresAt (up to 14 days), usedBy (null until redeemed), usedAt.
+function roleInvite(d) {
+  return d.keys().hasOnly(['kind', 'scope', 'scopeId', 'organization', 'branch', 'branchName', 'group', 'createdBy', 'createdByName', 'createdAt', 'expiresAt', 'usedBy'])
+    && d.kind in roleKinds() && d.scope == roleColl(d.kind) && d.scopeId is string && d.scopeId.size() > 0
+    && (d.scope != 'organizations' || exists(/databases/$(database)/documents/organizations/$(d.scopeId)))
+    && roleInvitePlaced(d, place(d.scope, d.scopeId))
+    && optText(d, 'createdByName', 100) && optText(d, 'branchName', 100)
+    && d.createdBy == request.auth.uid && d.createdAt == request.time
+    && d.expiresAt is timestamp && d.expiresAt > request.time && d.expiresAt <= request.time + duration.value(14, 'd')
+    && d.usedBy == null;
+}
+
+function roleInvitePlaced(d, p) {
+  return d.get('organization', '') == p.org && d.get('branch', '') == p.branch && d.get('group', '') == p.group
+    && canAct() && grantsRole(d.kind, p);
+}
+
+// With a code: created by whoever redeems it, for themselves; the code is for that role and that place, and this commit marks it.
+function grantedByCode(d, coll, sid) {
+  let inv = get(/databases/$(database)/documents/invites/$(d.invite)).data;
+  return d.uid == request.auth.uid && d.grantedVia == 'code' && hasAccess()
+    && inv.kind == d.kind && inv.scope == coll && inv.scopeId == sid
+    && d.grantedBy == inv.createdBy
+    && d.get('grantedByName', '') == inv.get('createdByName', '')
+    && redeems(d.invite);
+}
+
+// Redeeming a role code (required by `match /invites/{code}` in 10-account.rules): this commit leaves the redeemer's
+// role granted with that code.
+function redeemsRole(code, inv) {
+  let role = getAfter(rolePath(inv.scope, inv.scopeId, request.auth.uid + '_' + inv.kind)).data;
+  return inv.kind in roleKinds() && role.invite == code && role.grantedAt == request.time && role.state == 'active';
+}
+
+// By themselves: the roles the catalog lets a person give themselves (e.g. being a customer of an organization).
+function grantedBySelf(d) {
+  return selfGrantedRole(d.kind) && d.uid == request.auth.uid && d.grantedVia == 'self'
+    && d.grantedBy == request.auth.uid && !('invite' in d) && canAct();
+}
+
+// Approving whoever requested it: created by whoever can grant it, and this commit marks the request as approved.
+function grantedByRequest(d, coll, sid, rid, p) {
+  let before = get(/databases/$(database)/documents/$(coll)/$(sid)/roleRequests/$(rid)).data;
+  let after = getAfter(/databases/$(database)/documents/$(coll)/$(sid)/roleRequests/$(rid)).data;
+  return d.grantedVia == 'request' && d.grantedBy == request.auth.uid && !('invite' in d)
+    && canAct() && grantsRole(d.kind, p)
+    && before.state == 'pending' && before.uid == d.uid && before.kind == d.kind
+    && after.state == 'approved';
+}
+
+// By changing it: for someone who already has another valid role in that same place, whoever can grant the new one and
+// remove the old one changes it, and this commit removes the old one. This way the person is never left with none or
+// with both, and nobody receives a role in a place where they were not. Nobody changes their own: that is leaving and redeeming.
+function grantedByChange(d, coll, sid, p) {
+  let old = rolePath(coll, sid, d.uid + '_' + d.replaces);
+  return d.grantedVia == 'change' && d.grantedBy == request.auth.uid && !('invite' in d)
+    && d.uid != request.auth.uid
+    && d.replaces is string && d.replaces != d.kind && d.replaces in roleKinds() && roleColl(d.replaces) == coll
+    && canAct() && grantsRole(d.kind, p) && revokesRole(d.replaces, p)
+    && activeRoleAt(old)
+    && getAfter(old).data.state == 'revoked' && getAfter(old).data.revokedAt == request.time
+    && getAfter(old).data.revokedBy == request.auth.uid;
+}
+
+function granted(d, coll, sid, rid, p) {
+  return validRole(d, rid, coll, p)
+    && (coll != 'organizations' || exists(/databases/$(database)/documents/organizations/$(sid)))
+    && ('invite' in d ? grantedByCode(d, coll, sid)
+        : d.grantedVia == 'self' ? grantedBySelf(d)
+        : d.grantedVia == 'change' ? grantedByChange(d, coll, sid, p)
+        : grantedByRequest(d, coll, sid, rid, p));
+}
+
+// Removing it: only the state changes and it records who and when (and, if it needs a handover, who takes over).
+function revoking(r, d) {
+  return d.diff(r).affectedKeys().hasOnly(['state', 'revokedBy', 'revokedByName', 'revokedAt', 'remains'])
+    && r.state == 'active' && d.state == 'revoked'
+    && d.revokedBy == request.auth.uid && d.revokedAt == request.time
+    && optText(d, 'revokedByName', 100);
+}
+
+// Leaving your own: those that need a handover (`handover` in the catalog), only if this commit names another person who
+// holds it validly in that same place. This way an organization is never left without an owner by accident. (Deleting the
+// account does delete the role: that right is not conditioned; whoever operates the app sees the organization without an owner and gives it one.)
+function leaving(r, d, coll, sid) {
+  return r.uid == request.auth.uid
+    && (!handoverRole(r.kind)
+        || (d.get('remains', '') is string && d.get('remains', '') != '' && d.remains != r.uid
+            && activeRoleAt(rolePath(coll, sid, d.remains + '_' + r.kind))));
+}
+
+// Renewing it: only moves the date (within its term) and records who and when.
+function renewing(r, d) {
+  return d.diff(r).affectedKeys().hasOnly(['expiresAt', 'renewedBy', 'renewedAt'])
+    && r.state == 'active' && roleDays(r.kind) > 0 && validExpiry(d)
+    && d.renewedBy == request.auth.uid && d.renewedAt == request.time;
+}
+
+// The person changed their name: it updates it in their roles.
+function renaming(r, d) {
+  return d.diff(r).affectedKeys().hasOnly(['name'])
+    && r.uid == request.auth.uid && text(d, 'name', 100);
+}
+
+match /{coll}/{sid}/roles/{rid} {
+  // Seen by the person, whoever operates the app and whoever can see the roles of that place.
+  allow read: if coll in scopeColls()
+    && ((signedIn() && resource.data.uid == request.auth.uid) || isAdmin() || can('roles.see', place(coll, sid)));
+  allow create: if coll in scopeColls() && granted(request.resource.data, coll, sid, rid, place(coll, sid));
+  allow update: if coll in scopeColls() && (
+    granted(request.resource.data, coll, sid, rid, place(coll, sid))
+    || (revoking(resource.data, request.resource.data)
+        && (leaving(resource.data, request.resource.data, coll, sid) || revokesRole(resource.data.kind, place(coll, sid))))
+    || (renewing(resource.data, request.resource.data) && grantsRole(resource.data.kind, place(coll, sid)))
+    || renaming(resource.data, request.resource.data));
+  // Deleting (not just removing): the person when deleting their account, and whoever operates the app.
+  allow delete: if coll in scopeColls() && ((signedIn() && resource.data.uid == request.auth.uid) || isAdmin());
+}
+
+// ---------- Requesting a role ----------
+// Fields: uid, kind, name, note, organization, branch, group, state (pending | approved | rejected | cancelled),
+// createdAt, decidedBy, decidedByName, decidedAt. One per person, kind and place (the same id the role would have).
+match /{coll}/{sid}/roleRequests/{rid} {
+  // They belong there: they chose that branch (their own or one of the others, up to 3) or a branch of that organization.
+  function belongs() {
+    let u = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    let mine = u.get('branch', {});
+    let also = u.get('otherBranches', []);
+    return coll == 'organizations' ? mine.get('organization', '') == sid
+      : coll == 'branches' && (mine.get('id', '') == sid
+          || (also.size() > 0 && also[0].id == sid)
+          || (also.size() > 1 && also[1].id == sid)
+          || (also.size() > 2 && also[2].id == sid));
+  }
+  function asking(d, p) {
+    return d.keys().hasOnly(['uid', 'kind', 'name', 'note', 'organization', 'branch', 'group', 'state', 'createdAt'])
+      && d.uid == request.auth.uid
+      && requestableRole(d.kind) && roleColl(d.kind) == coll && rid == d.uid + '_' + d.kind
+      && text(d, 'name', 100) && optText(d, 'note', 140)
+      && d.get('organization', '') == p.org && d.get('branch', '') == p.branch && d.get('group', '') == p.group
+      && d.state == 'pending' && d.createdAt == request.time
+      && belongs();
+  }
+  allow read: if coll in scopeColls()
+    && ((signedIn() && resource.data.uid == request.auth.uid) || isAdmin() || grantsRole(resource.data.kind, place(coll, sid)));
+  allow create: if coll in scopeColls() && canAct() && asking(request.resource.data, place(coll, sid));
+  allow update: if coll in scopeColls() && signedIn() && (
+    // Requesting it again: it is no longer pending and the wait since the previous one has passed (cancelling and
+    // requesting again must not work to pester whoever reviews); if it was rejected, the longer wait. The days come from config/roles.toml.
+    (canAct() && asking(request.resource.data, place(coll, sid)) && resource.data.state != 'pending'
+        && resource.data.createdAt + duration.value(requestWaitDays(), 'd') < request.time
+        && (resource.data.state != 'rejected' || resource.data.decidedAt + duration.value(rejectedWaitDays(), 'd') < request.time))
+    // Withdrawing it.
+    || (resource.data.uid == request.auth.uid && resource.data.state == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state']) && request.resource.data.state == 'cancelled')
+    // Deciding it: whoever can grant that role. Approving it requires this commit to leave the role granted.
+    || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'decidedBy', 'decidedByName', 'decidedAt'])
+        && resource.data.state == 'pending'
+        && request.resource.data.decidedBy == request.auth.uid && request.resource.data.decidedAt == request.time
+        && optText(request.resource.data, 'decidedByName', 100)
+        && canAct() && grantsRole(resource.data.kind, place(coll, sid))
+        && (request.resource.data.state == 'rejected'
+            || (request.resource.data.state == 'approved'
+                && getAfter(rolePath(coll, sid, rid)).data.state == 'active'
+                && getAfter(rolePath(coll, sid, rid)).data.grantedAt == request.time)))
+  );
+  allow delete: if coll in scopeColls() && ((signedIn() && resource.data.uid == request.auth.uid) || isAdmin());
+}
+
+// A person's roles and requests in all their places (the app looks them up by `uid`), and anyone's
+// for whoever operates the app.
+match /{path=**}/roles/{rid} {
+  allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+}
+match /{path=**}/roleRequests/{rid} {
+  allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+}
