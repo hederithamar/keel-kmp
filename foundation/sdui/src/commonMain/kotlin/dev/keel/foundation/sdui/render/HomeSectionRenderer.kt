@@ -82,7 +82,9 @@ import dev.keel.foundation.sdui.home.CardListSection
 import dev.keel.foundation.sdui.home.OptionGroupSection
 import dev.keel.foundation.designsystem.component.KeelOptionGroup
 import dev.keel.foundation.sdui.home.ChipRowSection
+import dev.keel.foundation.sdui.home.BaseSection
 import dev.keel.foundation.sdui.home.HomeSection
+import dev.keel.foundation.sdui.home.SectionKinds
 import dev.keel.foundation.sdui.home.InfoRowSection
 import dev.keel.foundation.sdui.home.RichTextSection
 import dev.keel.foundation.sdui.home.SectionTab
@@ -200,7 +202,7 @@ private const val LEFT_SHARE = 0.6
 
 /** How much a section takes up, roughly, to split the columns. */
 private val HomeSection.columnWeight: Int
-    get() = when (this) {
+    get() = SectionKinds.of(this)?.columnWeight ?: when (this) {
         is OptionGroupSection, is NoticeListSection, is TabsSection -> 3
         is RichTextSection, is AccordionSection, is NumberedListSection -> 3
         is ChipRowSection, is InfoRowSection, is NoticeStripSection -> 1
@@ -241,13 +243,13 @@ private fun SectionColumn(
 
 /** Large sections whose rows enter one after another on their own (`KeelOptionGroup`). */
 private val HomeSection.cascadesInside: Boolean
-    get() = this is OptionGroupSection
+    get() = this is OptionGroupSection || SectionKinds.of(this)?.cascadesInside == true
 
 private fun TabsSection.selected(selectedTabs: Map<String, String>): SectionTab =
     tabs.firstOrNull { it.id == selectedTabs[id] } ?: tabs.first()
 
 private val HomeSection.contentType: String
-    get() = when (this) {
+    get() = if (this !is BaseSection) SectionKinds.of(this)?.name ?: "unknown" else when (this) {
         is ChipRowSection -> "chip_row"
         is InfoRowSection -> "info_row"
         is StoreCarouselSection -> "store_carousel"
@@ -293,6 +295,11 @@ fun HomeSectionView(section: HomeSection, onAction: (String) -> Unit, modifier: 
     val arrival = rememberArrivalAfterSkeleton()
     fun step(index: Int) = Modifier.arrive(arrival, index)
 
+    if (section !is BaseSection) {
+        // A type of the project's own: it draws itself (SectionKind). One the app does not know takes up no space.
+        SectionKinds.of(section)?.Content(section, onAction, modifier)
+        return
+    }
     when (section) {
         is ChipRowSection -> Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             section.header?.let { KeelSectionTitle(it, onClick = act(it.action), modifier = step(0)) }

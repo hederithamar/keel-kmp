@@ -9,7 +9,8 @@ Base path: `src/commonMain/kotlin/dev/keel/foundation/sdui/`.
 
 | File | What is in it |
 |---|---|
-| `home/Sections.kt` | `HomeSection` (sealed interface) and a `data class` per type, with its `@SerialName`; `TabsSection` and `SectionTab` |
+| `home/Sections.kt` | `HomeSection`, `BaseSection` (the base's types, sealed) and a `data class` per type, with its `@SerialName`; `TabsSection` and `SectionTab` |
+| `home/SectionKind.kt` | `SectionKind` (a section type of the project's own: how it is read and drawn) and `SectionKinds` (the ones installed; `foundation:dashboard` fills it when the app opens) |
 | `home/SduiParsing.kt` | The shared `Json`, `resolveVariables` (`{{key|text}}`) and `parseSections` (one section at a time) |
 | `render/HomeSectionRenderer.kt` | `LazyListScope.homeSections` (each section is an item), `homeSectionsInColumns` (two columns on a wide screen), `HomeSectionView` (a single section) and the tab row |
 | `render/SectionSkeletons.kt` | `LazyListScope.sectionSkeletons` and `SectionSkeleton`: each type's loading shape |
@@ -53,10 +54,12 @@ flowchart LR
 
 ## Extension points
 
-- **A new section type**, in this order: the model and the component in `:foundation:designsystem`; the class with
+- **A new base section type**, in this order: the model and the component in `:foundation:designsystem`; the class with
   `@SerialName` in `home/Sections.kt`; its branch in `HomeSectionView` and in `contentType`
   (`render/HomeSectionRenderer.kt`); its branch in `SectionSkeleton` (`render/SectionSkeletons.kt`); and a case in
-  `SectionsParsingTest`. The `when`s are exhaustive: without the branch it doesn't compile.
+  `SectionsParsingTest`. The `when`s over `BaseSection` are exhaustive: without the branch it doesn't compile.
+- **A section type of the project's own**: a class `: HomeSection` and its `SectionKind` in a project module,
+  contributed with `@IntoSet` ([recipe](../../docs/recipes.md)). The base doesn't change.
 - **Content the app builds** (each person's own): don't add a type; use `slot` and a `ScreenSlot` from
   `:foundation:dashboard`.
 - An app that doesn't know a new type omits it and goes on: it can be published before everyone updates.

@@ -20,7 +20,8 @@ The first version: what the base brings.
   handover roles (an organization is never left without an owner) and choosing which role you act in.
 - **Organizations and branches**: the person's main branch and the others they visit, with notices per branch.
 - Texts in `config/texts` (English and Spanish); the person picks the language and the theme in Profile.
-- Screens the server can arrange (`foundation:sdui` and `foundation:dashboard`), notices, moderation, analytics with
+- Screens the server can arrange (`foundation:sdui` and `foundation:dashboard`), with **section types of your own**
+  next to the base's (`SectionKind`, contributed with `@IntoSet`); notices, moderation, analytics with
   no ids, crash reports (Crashlytics or your own `CrashReporter`), "Download my data" and account deletion.
 - A design system with its catalog, previews and snapshot tests; the brand comes from `config/brand.toml`.
 - Test builds: a demo backend, a debug menu with feature flags, simulated offline and the component catalog.

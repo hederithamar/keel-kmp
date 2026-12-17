@@ -36,7 +36,9 @@ import dev.keel.foundation.sdui.home.CampaignBannerSection
 import dev.keel.foundation.sdui.home.CardListSection
 import dev.keel.foundation.sdui.home.OptionGroupSection
 import dev.keel.foundation.sdui.home.ChipRowSection
+import dev.keel.foundation.sdui.home.BaseSection
 import dev.keel.foundation.sdui.home.HomeSection
+import dev.keel.foundation.sdui.home.SectionKinds
 import dev.keel.foundation.sdui.home.InfoRowSection
 import dev.keel.foundation.sdui.home.RichTextSection
 import dev.keel.foundation.sdui.home.StoreCarouselSection
@@ -64,9 +66,16 @@ private fun LazyListScope.addSkeletons(sections: List<HomeSection>, itemModifier
     }
 }
 
-/** A new section type adds its skeleton here (the `when` does not compile without it). */
+/**
+ * A new base type adds its skeleton here (the `when` does not compile without it); a project type brings its own
+ * ([dev.keel.foundation.sdui.home.SectionKind.Skeleton]).
+ */
 @Composable
 fun SectionSkeleton(section: HomeSection, modifier: Modifier = Modifier) {
+    if (section !is BaseSection) {
+        SectionKinds.of(section)?.Skeleton(section, modifier)
+        return
+    }
     when (section) {
         is ChipRowSection, is TabsSection -> KeelChipRowSkeleton(modifier)
         is ArticleCarouselSection -> KeelStoreCarouselSkeleton(modifier)

@@ -20,5 +20,9 @@ interface DeviceStore {
     fun getFloat(key: String, default: Float): Float
     fun putFloat(key: String, value: Float)
 
+    /** For what does not fit in a Float (e.g. the second where audio was left off). */
+    fun getDoubleOrNull(key: String): Double?
+    fun putDouble(key: String, value: Double)
+
     fun remove(key: String)
 }

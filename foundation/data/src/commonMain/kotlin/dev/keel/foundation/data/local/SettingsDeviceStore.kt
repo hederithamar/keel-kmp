@@ -18,5 +18,7 @@ class SettingsDeviceStore(private val settings: Settings) : DeviceStore {
     override fun putInt(key: String, value: Int) = settings.putInt(key, value)
     override fun getFloat(key: String, default: Float): Float = settings.getFloat(key, default)
     override fun putFloat(key: String, value: Float) = settings.putFloat(key, value)
+    override fun getDoubleOrNull(key: String): Double? = settings.getDoubleOrNull(key)
+    override fun putDouble(key: String, value: Double) = settings.putDouble(key, value)
     override fun remove(key: String) = settings.remove(key)
 }

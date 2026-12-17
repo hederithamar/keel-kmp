@@ -37,13 +37,18 @@ import kotlinx.serialization.Serializable
 
 /**
  * A body section. The JSON "type" field picks the class.
- * To add a type: a class here with its @SerialName, its branch in the renderer and its test.
- * Old apps that do not know it simply omit it.
+ *
+ * The base's own types are [BaseSection]: to add one, a class here with its @SerialName, its branch in the renderer and
+ * its test. A project adds its own types without touching the base, with a [SectionKind]. Old apps that do not know a
+ * type simply omit it.
  */
-@Serializable
-sealed interface HomeSection {
+interface HomeSection {
     val id: String
 }
+
+/** The section types the base brings. The `when`s of the renderer cover all of them. */
+@Serializable
+sealed interface BaseSection : HomeSection
 
 @Serializable
 @SerialName("chip_row")
@@ -53,11 +58,11 @@ data class ChipRowSection(
     val header: SectionTitleModel? = null,
     /** true: compact chips that wrap into several rows, all in view; false: a single row that scrolls. */
     val wrap: Boolean = false,
-) : HomeSection
+) : BaseSection
 
 @Serializable
 @SerialName("info_row")
-data class InfoRowSection(override val id: String, val row: InfoRowModel) : HomeSection
+data class InfoRowSection(override val id: String, val row: InfoRowModel) : BaseSection
 
 @Serializable
 @SerialName("store_carousel")
@@ -65,7 +70,7 @@ data class StoreCarouselSection(
     override val id: String,
     val header: SectionTitleModel,
     val items: List<StoreCardModel>,
-) : HomeSection
+) : BaseSection
 
 @Serializable
 @SerialName("banner_carousel")
@@ -73,11 +78,11 @@ data class BannerCarouselSection(
     override val id: String,
     val header: SectionTitleModel? = null,
     val items: List<PromoBannerModel>,
-) : HomeSection
+) : BaseSection
 
 @Serializable
 @SerialName("campaign_banner")
-data class CampaignBannerSection(override val id: String, val banner: CampaignBannerModel) : HomeSection
+data class CampaignBannerSection(override val id: String, val banner: CampaignBannerModel) : BaseSection
 
 /** Previous broadcasts: a card with one row per broadcast. */
 @Serializable
@@ -86,12 +91,12 @@ data class StreamListSection(
     override val id: String,
     val items: List<StreamRowModel>,
     val header: SectionTitleModel? = null,
-) : HomeSection
+) : BaseSection
 
 /** A live broadcast as a shortcut, with no player. */
 @Serializable
 @SerialName("live_card")
-data class LiveCardSection(override val id: String, val card: LiveCardModel, val header: SectionTitleModel? = null) : HomeSection
+data class LiveCardSection(override val id: String, val card: LiveCardModel, val header: SectionTitleModel? = null) : BaseSection
 
 /** Carousel of articles or news (image, category, title and date). */
 @Serializable
@@ -102,17 +107,17 @@ data class ArticleCarouselSection(
     val items: List<ArticleCardModel>,
     /** `"share"` = the first image as a vertical of something to share (`KeelShareCard`); without it, the usual cards. */
     val layout: String? = null,
-) : HomeSection
+) : BaseSection
 
 /** The entry to a section that is used by searching, with its brand (a catalog, a directory). */
 @Serializable
 @SerialName("search_prompt")
-data class SearchPromptSection(override val id: String, val prompt: SearchPromptModel) : HomeSection
+data class SearchPromptSection(override val id: String, val prompt: SearchPromptModel) : BaseSection
 
 /** A notice you have not opened yet, as a strip. Normally the app builds it in a [SlotSection]. */
 @Serializable
 @SerialName("notice_strip")
-data class NoticeStripSection(override val id: String, val strip: NoticeStripModel) : HomeSection
+data class NoticeStripSection(override val id: String, val strip: NoticeStripModel) : BaseSection
 
 /** Notices in a list: the unread ones with an accent. Normally the app builds them in a [SlotSection]. */
 @Serializable
@@ -121,7 +126,7 @@ data class NoticeListSection(
     override val id: String,
     val header: SectionTitleModel? = null,
     val items: List<NoticeStripModel>,
-) : HomeSection
+) : BaseSection
 
 /**
  * A place in the layout that the app fills with data for each person (e.g. `"slot": "profile.options"`, the options
@@ -130,17 +135,17 @@ data class NoticeListSection(
  */
 @Serializable
 @SerialName("slot")
-data class SlotSection(override val id: String, val slot: String, val params: Map<String, String> = emptyMap()) : HomeSection
+data class SlotSection(override val id: String, val slot: String, val params: Map<String, String> = emptyMap()) : BaseSection
 
 /** Long text in blocks (articles, guides, policies). Each block is a list item. */
 @Serializable
 @SerialName("rich_text")
-data class RichTextSection(override val id: String, val blocks: List<RichBlockModel>) : HomeSection
+data class RichTextSection(override val id: String, val blocks: List<RichBlockModel>) : BaseSection
 
 /** A card that answers a question with a title or number, chips or rows and a link. */
 @Serializable
 @SerialName("topic_card")
-data class TopicCardSection(override val id: String, val card: TopicCardModel) : HomeSection
+data class TopicCardSection(override val id: String, val card: TopicCardModel) : BaseSection
 
 /** A list of numbered items (an index, a guide's steps). */
 @Serializable
@@ -149,27 +154,27 @@ data class NumberedListSection(
     override val id: String,
     val header: SectionTitleModel? = null,
     val items: List<NumberedItemModel>,
-) : HomeSection
+) : BaseSection
 
 /** Collapsible groups of reading blocks. */
 @Serializable
 @SerialName("accordion")
-data class AccordionSection(override val id: String, val items: List<AccordionItemModel>) : HomeSection
+data class AccordionSection(override val id: String, val items: List<AccordionItemModel>) : BaseSection
 
 /** Chips grouped by topic. */
 @Serializable
 @SerialName("chip_group")
-data class ChipGroupSection(override val id: String, val groups: List<ChipGroupModel>) : HomeSection
+data class ChipGroupSection(override val id: String, val groups: List<ChipGroupModel>) : BaseSection
 
 /** A brand block with the essentials ("En breve"). */
 @Serializable
 @SerialName("highlight")
-data class HighlightSection(override val id: String, val highlight: HighlightModel) : HomeSection
+data class HighlightSection(override val id: String, val highlight: HighlightModel) : BaseSection
 
 /** "Siguiente: …" at the end of a reading. */
 @Serializable
 @SerialName("next_link")
-data class NextLinkSection(override val id: String, val link: NextLinkModel) : HomeSection
+data class NextLinkSection(override val id: String, val link: NextLinkModel) : BaseSection
 
 /** The people of a team: name, role and contact. */
 @Serializable
@@ -178,12 +183,12 @@ data class PeopleListSection(
     override val id: String,
     val header: SectionTitleModel? = null,
     val people: List<PersonModel>,
-) : HomeSection
+) : BaseSection
 
 /** A featured action with context (help, contact). */
 @Serializable
 @SerialName("contact_card")
-data class ContactCardSection(override val id: String, val card: ContactCardModel) : HomeSection
+data class ContactCardSection(override val id: String, val card: ContactCardModel) : BaseSection
 
 /** A list of resources (cover, title, who it is for). */
 @Serializable
@@ -192,7 +197,7 @@ data class ResourceListSection(
     override val id: String,
     val header: SectionTitleModel? = null,
     val items: List<ResourceItemModel>,
-) : HomeSection
+) : BaseSection
 
 /** A 2-column grid (groups, categories, organizations). */
 @Serializable
@@ -207,7 +212,7 @@ data class TileGridSection(
          * without sending data), up to 4; those in [tiles] fill the places that are missing (they are a new person's).
          */
     val usage: Boolean = false,
-) : HomeSection
+) : BaseSection
 
 /**
  * Shortcuts to what is used often, two by two, with what you opened last. The app can build it in a
@@ -221,7 +226,7 @@ data class ShortcutCardsSection(
     val items: List<ShortcutCardModel>,
     /** Full width, before the cards (today's content). */
     val lead: ShortcutLeadModel? = null,
-) : HomeSection
+) : BaseSection
 
 /**
  * A group of options (Profile): title as an eyebrow and rows with a colored icon, data and a value in a pill or a
@@ -236,7 +241,7 @@ data class OptionGroupSection(
     val items: List<OptionModel>,
     val layout: String? = null,
     val footer: String? = null,
-) : HomeSection
+) : BaseSection
 
 /** A vertical list of cards (aisles, categories, options). */
 @Serializable
@@ -245,7 +250,7 @@ data class CardListSection(
     override val id: String,
     val header: SectionTitleModel? = null,
     val items: List<CardModel>,
-) : HomeSection
+) : BaseSection
 
 /**
  * Tabs (chips) that switch the sections below. The content comes from the server;
@@ -254,7 +259,7 @@ data class CardListSection(
  */
 @Serializable
 @SerialName("tabs")
-data class TabsSection(override val id: String, val tabs: List<SectionTab>) : HomeSection
+data class TabsSection(override val id: String, val tabs: List<SectionTab>) : BaseSection
 
 @Serializable
 data class SectionTab(

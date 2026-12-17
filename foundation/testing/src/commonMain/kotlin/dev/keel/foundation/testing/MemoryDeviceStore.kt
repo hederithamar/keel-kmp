@@ -14,5 +14,7 @@ class MemoryDeviceStore : DeviceStore {
     override fun putInt(key: String, value: Int) { values[key] = value }
     override fun getFloat(key: String, default: Float): Float = values[key] as? Float ?: default
     override fun putFloat(key: String, value: Float) { values[key] = value }
+    override fun getDoubleOrNull(key: String): Double? = values[key] as? Double
+    override fun putDouble(key: String, value: Double) { values[key] = value }
     override fun remove(key: String) { values.remove(key) }
 }

@@ -85,6 +85,10 @@ interface DashboardBindings {
 
     @Multibinds(allowEmpty = true)
     val profileBadges: Set<ProfileBadge>
+
+    /** The project's own section types (`foundation:sdui` › `SectionKind`). */
+    @Multibinds(allowEmpty = true)
+    val sectionKinds: Set<dev.keel.foundation.sdui.home.SectionKind<*>>
 }
 
 /**

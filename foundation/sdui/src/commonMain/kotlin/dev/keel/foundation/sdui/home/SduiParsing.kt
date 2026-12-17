@@ -58,7 +58,10 @@ object SduiParsing {
     }
 
     private fun decode(element: JsonElement, skipped: MutableList<String>, seenIds: MutableSet<String>): HomeSection? {
-        if (element.field("type") != TabsType) return json.decodeFromJsonElement(HomeSection.serializer(), element)
+        val type = element.field("type")
+        // The project's own types (SectionKind) and then the base's: an unknown one fails and is omitted.
+        SectionKinds.named(type)?.let { return json.decodeFromJsonElement(it.serializer, element) }
+        if (type != TabsType) return json.decodeFromJsonElement(BaseSection.serializer(), element)
 
         val raw = json.decodeFromJsonElement(RawTabs.serializer(), element)
         val tabs = raw.tabs.distinctBy { it.id }.map { tab ->

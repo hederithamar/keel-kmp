@@ -50,6 +50,19 @@ own module.
    and **look at the images** in `foundation/designsystem/src/jvmTest/snapshots` before saving them to git.
 4. If it replaces a Material one, add it to `MaterialOutsideDesignSystem` in `config/detekt/detekt.yml`.
 
+## A section type of your own (server-built screens)
+
+The server arranges screens with the base's sections (`foundation:sdui`). When you need one the base doesn't have:
+
+1. Write its class in one of your modules: `@Serializable @SerialName("my_type") data class MySection(override val id: String, ...) : HomeSection`.
+   The `@SerialName` is the `"type"` the server sends; once published, don't change it.
+2. Next to it, a `SectionKind<MySection>` that draws it (`Content`) and, if you want, its loading shape (`Skeleton`),
+   contributed with `@ContributesIntoSet(AppScope::class, binding = binding<SectionKind<*>>())`.
+3. A test that reads your JSON with `SduiParsing.parseSections` after `SectionKinds.install(listOf(MySectionKind))`.
+
+Apps that don't have it installed skip that section, like any type they don't know. A name the base already uses is
+ignored: the base's wins.
+
 ## An optional module (`extras/`)
 
 1. Folder `extras/<name>/` with `build.gradle.kts` (plugin `keel.kmp.library` or `keel.kmp.compose`) and package
