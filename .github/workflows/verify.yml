@@ -36,8 +36,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Pinned: newer releases of the CLI need a newer Java than the one the project builds with (21). Raise both together.
       - name: Firebase CLI (rules emulator)
-        run: npm install --global firebase-tools
+        run: npm install --global firebase-tools@15.37.0
       - uses: gradle/actions/setup-gradle@v4
       - name: The environment
         run: tools/doctor.sh
