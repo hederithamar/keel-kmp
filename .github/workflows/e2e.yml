@@ -60,6 +60,8 @@ jobs:
           # The first boot on a GitHub machine can take more than the 10 minutes the action waits by default.
           emulator-boot-timeout: 1200
           disk-size: 4096M
+          # The machine has 4; with 2 the launcher stopped answering and its dialog covered the app.
+          cores: 4
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: tools/e2e.sh --no-build
       - name: What Maestro saw

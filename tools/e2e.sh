@@ -14,5 +14,7 @@ if [ "$1" = "--no-build" ]; then shift; else ./gradlew :apps:app-android:assembl
 out=apps/app-android/build/outputs/apk/debug
 id=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["applicationId"])' "$out/output-metadata.json")
 "$adb" ${ANDROID_SERIAL:+-s "$ANDROID_SERIAL"} install -r "$out"/*.apk >/dev/null
+# A slow emulator shows "… isn't responding" for the launcher on top of the app, and the flows cannot see under it.
+"$adb" ${ANDROID_SERIAL:+-s "$ANDROID_SERIAL"} shell settings put global hide_error_dialogs 1 || true
 # shellcheck disable=SC2086
 maestro ${ANDROID_SERIAL:+--device "$ANDROID_SERIAL"} test -e APP_ID="$id" ".maestro/${1:-}"
