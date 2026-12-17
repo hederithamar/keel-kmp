@@ -23,6 +23,11 @@ class Identity(private val values: Properties, private val file: String = "ident
     val brandColor: String get() = color("brand.color")
     val brandAccent: String get() = color("brand.accent")
     val site: String get() = required("app.site").let { if (it.endsWith("/")) it else "$it/" }
+    /** Where the privacy policy lives inside [site] (optional; `privacy/` if not said), with a trailing slash. */
+    val privacyPath: String
+        get() = (values.getProperty("app.privacyPath")?.trim()?.trim('/')?.ifBlank { null } ?: "privacy") + "/"
+    /** The site the content comes from, if it is not the app's own (optional; empty if not said). */
+    val sourceSite: String get() = values.getProperty("app.sourceSite").orEmpty().trim()
     val contactEmail: String get() = required("app.contactEmail")
     val owner: String get() = required("app.owner")
     val ownerAddress: String get() = values.getProperty("app.ownerAddress").orEmpty().trim()

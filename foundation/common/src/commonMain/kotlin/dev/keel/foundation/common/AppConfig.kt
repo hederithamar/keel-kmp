@@ -99,7 +99,7 @@ object DesktopData {
 
 /** The public privacy policy (on the app's site): the one the stores ask for and the app links to. */
 object PrivacyPolicy {
-    const val URL: String = "${AppIdentity.SITE_URL}privacy/"
+    const val URL: String = "${AppIdentity.SITE_URL}${AppIdentity.PRIVACY_PATH}"
 
     /** To ask for the account to be deleted without having the app (Play Console › Delete account). */
     const val DELETE_ACCOUNT_URL: String = "${URL}#delete-account"

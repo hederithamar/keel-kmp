@@ -91,7 +91,7 @@ fill in the keys.
 | `extras/*` | Optional modules, off by default: drawing, payments (`purchases` and `revenuecat`) and a local database (`database`) ([how to turn them on](extras/README.md)). |
 | `backend/firebase` | The backend: Firestore rules in parts, Cloud Functions and their tests ([its README](backend/firebase/README.md)). |
 | `config/` | What is declared once and spread everywhere: roles (`roles.toml`), texts, plans, brand, project setup and migrations. |
-| `identity.properties` | The identity of the project: name, id, version, brand colors, website, contact, data controller and time zone. |
+| `identity.properties` | The identity of the project: name, id, version, brand colors, website (and, optionally, where the privacy policy lives in it and the site the content comes from), contact, data controller and time zone. |
 | `build-logic` | The `keel.*` plugins that configure each kind of module and enforce the dependency rules. |
 | `tools/` | Project setup, the generators and `verify.sh`. |
 

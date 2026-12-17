@@ -51,6 +51,8 @@ abstract class GenerateKeelBuildConfig : DefaultTask() {
     @get:Input abstract val identityBrandColor: Property<String>
     @get:Input abstract val identityBrandAccent: Property<String>
     @get:Input abstract val identitySite: Property<String>
+    @get:Input abstract val identityPrivacyPath: Property<String>
+    @get:Input abstract val identitySourceSite: Property<String>
     @get:Input abstract val identityContactEmail: Property<String>
     @get:Input abstract val identityOwner: Property<String>
     @get:Input abstract val identityOwnerAddress: Property<String>
@@ -109,6 +111,10 @@ abstract class GenerateKeelBuildConfig : DefaultTask() {
             |    val BRAND_ACCENT: String get() = app.brandAccent
             |    /** The public site, with a trailing slash. */
             |    const val SITE_URL: String = ${literal(identitySite.get())}
+            |    /** Where the privacy policy lives inside [SITE_URL], with a trailing slash. */
+            |    const val PRIVACY_PATH: String = ${literal(identityPrivacyPath.get())}
+            |    /** The site the content comes from, if it is not the app's own; empty if it is. */
+            |    const val SOURCE_SITE: String = ${literal(identitySourceSite.get())}
             |    const val CONTACT_EMAIL: String = ${literal(identityContactEmail.get())}
             |    /** Who is responsible for the data (privacy notice). */
             |    const val OWNER: String = ${literal(identityOwner.get())}
@@ -165,6 +171,8 @@ val generateKeelBuildConfig = tasks.register<GenerateKeelBuildConfig>("generateK
     identityBrandColor.set(identity.brandColor)
     identityBrandAccent.set(identity.brandAccent)
     identitySite.set(identity.site)
+    identityPrivacyPath.set(identity.privacyPath)
+    identitySourceSite.set(identity.sourceSite)
     identityContactEmail.set(identity.contactEmail)
     identityOwner.set(identity.owner)
     identityOwnerAddress.set(identity.ownerAddress)

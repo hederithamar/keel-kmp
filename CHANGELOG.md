@@ -54,6 +54,8 @@ The first version: what the base brings.
 - **Several apps from the same code**: `tools/new_app.py` makes another one (`apps/<app>-*`, an iOS target of the
   same Xcode project) with its own name, id, colors and modules in `apps/<app>-shared/app.properties`, the same
   accounts and server, and the same version ([decision 012](docs/decisions/012-several-apps-from-the-same-code.md)).
+- `identity.properties` says who the app is; besides its site, it can say where the privacy policy lives in it
+  (`app.privacyPath`) and the site the content comes from (`app.sourceSite`, `AppIdentity.SOURCE_SITE`).
 - `tools/new_feature.py`, `tools/doctor.sh` and the full verification, `tools/verify.sh`.
 
 **Quality**
