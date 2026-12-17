@@ -1,0 +1,14 @@
+package dev.keel.core.designsystem.theme
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.LocalSystemTheme
+import androidx.compose.ui.SystemTheme
+
+/** Outside Android, Compose publishes the system theme in `LocalSystemTheme` (an internal Compose API). */
+@OptIn(InternalComposeUiApi::class)
+@Composable
+internal actual fun ResourceTheme(dark: Boolean, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalSystemTheme provides if (dark) SystemTheme.Dark else SystemTheme.Light, content = content)
+}
