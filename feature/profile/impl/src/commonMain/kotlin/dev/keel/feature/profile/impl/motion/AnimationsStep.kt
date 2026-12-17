@@ -1,0 +1,95 @@
+package dev.keel.feature.profile.impl.motion
+
+import dev.keel.core.common.Texts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import dev.keel.core.common.MotionPreference
+import dev.keel.core.designsystem.component.KeelButton
+import dev.keel.core.designsystem.component.KeelDivider
+import dev.keel.core.designsystem.component.KeelListRow
+import dev.keel.core.designsystem.component.KeelPanel
+import dev.keel.core.designsystem.model.ButtonModel
+import dev.keel.core.designsystem.theme.KeelTheme
+import dev.keel.core.designsystem.theme.Spacing
+import dev.keel.core.designsystem.theme.color
+import dev.keel.core.domain.MotionSettings
+import dev.keel.core.onboarding.OnboardingStep
+import dev.keel.core.onboarding.ProfileShortcut
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+
+/**
+ * Profile › Your experience › Animations: automatic (as the phone asks), reduced or off. It is not offered in
+ * onboarding ([isDone] always): it only lives in the profile. The change shows at once (the shell passes it to the theme).
+ */
+@Inject
+@ContributesIntoSet(AppScope::class, binding = binding<OnboardingStep>())
+class AnimationsStep(private val settings: MotionSettings) : OnboardingStep {
+    override val id = "animaciones"
+    override val order = 60
+
+    override suspend fun isDone(seen: Set<String>) = true
+
+    override suspend fun profileShortcut() = ProfileShortcut(title = Texts.Profile.Animations.title, value = settings.preference.value.label, icon = "sliders")
+
+    @Composable
+    override fun Content(onDone: () -> Unit) {
+        val colors = KeelTheme.colors
+        val current by settings.preference.collectAsState()
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.m, vertical = Spacing.s),
+                verticalArrangement = Arrangement.spacedBy(Spacing.l),
+            ) {
+                Column(Modifier.padding(horizontal = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text(Texts.Profile.Animations.title, style = KeelTheme.typography.headlineMedium, color = colors.textPrimary.color)
+                    Text(
+                        Texts.Profile.Animations.text,
+                        style = KeelTheme.typography.bodyLarge,
+                        color = colors.textSecondary.color,
+                    )
+                }
+                KeelPanel(modifier = Modifier.fillMaxWidth()) {
+                    MotionPreference.entries.forEachIndexed { i, option ->
+                        if (i > 0) KeelDivider()
+                        KeelListRow(
+                            title = option.label,
+                            subtitle = option.detail,
+                            onClick = { settings.set(option) },
+                            contentPadding = PaddingValues(vertical = Spacing.s),
+                            trailing = {
+                                RadioButton(
+                                    selected = current == option,
+                                    onClick = { settings.set(option) },
+                                    colors = RadioButtonDefaults.colors(selectedColor = colors.actionPrimary.color, unselectedColor = colors.border.color),
+                                )
+                            },
+                        )
+                    }
+                }
+                Text(
+                    Texts.Profile.Animations.systemNote,
+                    style = KeelTheme.typography.bodySmall,
+                    color = colors.textSecondary.color,
+                    modifier = Modifier.padding(horizontal = Spacing.s),
+                )
+            }
+            KeelButton(ButtonModel(Texts.Common.done), onClick = onDone, modifier = Modifier.padding(Spacing.m))
+        }
+    }
+}
