@@ -1,0 +1,20 @@
+# KeelShortcutCards
+
+<!-- Generated from core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelShortcutCards.kt (python3 -I tools/components.py): do not edit by hand; fix the KDoc. -->
+
+Code: [`core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelShortcutCards.kt`](../../core/designsystem/src/commonMain/kotlin/dev/keel/core/designsystem/component/KeelShortcutCards.kt)
+
+## KeelShortcutCards
+
+Shortcuts to what is used often, two by two (`shortcut_cards` section; e.g. the catalog and the orders). Each
+card: the destination's icon on the left with its name and a piece of data; below, separated, the clock
+of "go back to" with the label in the destination's color and the title of what you last opened. Tapping that row opens the
+last item; the rest of the card, the destination. With nothing open, the row shows the hint and the card does not change
+height. They come in with [popIn] and react to touch ([pressScale]).
+
+| Parameter | Type | Default |
+| --- | --- | --- |
+| `items` | `List<ShortcutCardModel>` | required |
+| `onAction` | `(String) -> Unit` | required |
+| `modifier` | `Modifier` | `Modifier` |
+| `lead` | `ShortcutLeadModel?` | `null` |

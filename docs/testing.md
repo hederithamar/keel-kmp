@@ -1,0 +1,118 @@
+# Testing: what exists, how to run it and when something is done
+
+A single command runs everything the base requires before a commit: `tools/verify.sh` (JDK 21, `ANDROID_HOME` and,
+for the rules, the Firebase CLI). CI (`.github/workflows/verify.yml`) runs that same command on every push and every
+PR; if this table and the script disagree, the script wins.
+
+## Matrix
+
+| What it tests | Where it is | How to run it alone | Where it runs | In `verify.sh` |
+| --- | --- | --- | --- | --- |
+| Role catalog, rules, brand, texts and migrations up to date | `tools/*.py --check` | `python3 -I tools/texts.py --check` (same for the others) | The computer | Step 1 |
+| Setup and update of a project born from the base (and that it keeps neither the base's id nor its name) | `tools/test_setup.py` | `python3 -I tools/test_setup.py` | The computer (temporary folders) | Step 1 |
+| A freshly created project, with optional modules and a feature wired in, passes its own verification | `tools/test_setup.py` | `python3 -I tools/test_setup.py --thorough` | The computer (temporary folders) | No: it's slow. Before tagging a version of the base |
+| Every feature has its tests, one per flow | `tools/flows.py` | `python3 -I tools/flows.py --check` | The computer | Step 1 |
+| The component documentation is up to date with the code | `tools/components.py` | `python3 -I tools/components.py --check` | The computer | Step 1 |
+| The sets of optional modules that are used together | `config/combinations.toml` | `python3 -I tools/combinations.py --test` | JVM | Step 5 |
+| Dependency licenses, against the allowed list | `config/licenses.toml` | `python3 -I tools/licenses.py --check` | The computer | Step 5 |
+| Server functions | `backend/firebase/functions/test_role_notices.py` | `python3 -I backend/firebase/functions/test_role_notices.py` | The computer | Step 2 |
+| Firestore rules | `backend/firebase/tests/*_test.py` | `backend/firebase/tests/run.sh roles` | Firebase emulator | Step 2 (if the CLI is there) |
+| The app against the real rules | `core/data/src/jvmTest/.../RoleGrantsEmulatorTest.kt` | `backend/firebase/tests/run.sh` (no names) | Firebase emulator | Step 2 |
+| Architecture and design limits | `config/detekt/`, `tools/detekt-rules/` | `./gradlew -Pkeel.extras=all detekt` | The computer | Step 3 |
+| Logic (ViewModels, repositories, domain) | `src/commonTest` of each module | `./gradlew :feature:roles:impl:jvmTest` | JVM | Step 4 |
+| Components and screens in Compose | `src/jvmTest` (`runComposeUiTest`) | `./gradlew :core:designsystem:jvmTest` | JVM, windowless | Step 4 |
+| Catalog snapshots, light and dark | `core/designsystem/src/jvmTest/snapshots` | `./gradlew :core:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` | JVM (Skia) | Step 4 |
+| Smoke: the whole app with the fake backend | `apps/app-desktop/src/test` | `./gradlew :apps:app-desktop:test` | JVM | Step 4 |
+| That everything compiles | — | `./gradlew compileAndroidMain compileKotlinIosSimulatorArm64` | Android, iOS, desktop | Step 5 |
+
+What there is **not**, so nobody takes it for granted:
+
+- End-to-end tests on a phone or simulator (Maestro-style flows). The `keel.debug.*` arguments (sign in with an
+  account, fix "today", simulate no network) already exist for writing them.
+- Tests on real devices in the cloud.
+- Snapshots on Android or iOS: the catalog's come from the desktop engine. They detect a change of shape, color or
+  size, not a difference that only exists on a phone.
+- The backend against a real Firebase project (emulator only).
+
+## When something is done
+
+1. `tools/verify.sh` ends with "All passed.".
+2. Whatever shows on screen **was seen working** on a phone or simulator, not just in a test. If that wasn't possible
+   (no phone, the keyboard didn't show up), say so in `docs/improvements.md` or in the commit: "not seen on a device".
+3. It comes with its test: new logic, a test in `commonTest`; a new component, its sample in `KeelCatalog` and its
+   snapshot.
+4. The new texts are in `config/texts/` in English and Spanish.
+5. If it changes something a project that is already installed has (a stored key, a route, a file that moves), it
+   comes with its migration (`config/migrations.toml`) or says why it isn't needed.
+6. The document that describes it (README, `CLAUDE.md`, the module's) changed in the same commit, and `CHANGELOG.md`
+   has its line if a derived project will notice it.
+
+### Patterns: one way to do each thing
+
+Before solving something in a new way, see whether it already has a pattern. Doing it another way requires changing
+this table (and saying why) in the same commit.
+
+| To… | Do it with… |
+| --- | --- |
+| Navigate | `NavKey` routes in the feature's `api`; exits through callbacks ([recipes](recipes.md)) |
+| Put a text on screen | `config/texts/*.toml` → `Texts` |
+| Store something on the device | `Settings` behind an interface in `core/domain` (like `ThemeSettings`) |
+| Talk to the server | A repository in `core/data` behind an interface in `core/domain`, with its fake version |
+| A visual component | `Keel*` from `core/designsystem`; Material directly only where detekt allows it |
+| Turn a part on or off | A `FeatureFlag` contributed to the graph |
+| Show that something is loading | `KeelSpinner` with `rememberSpinner(loading)` (completes its turn when it finishes); in a button, `ButtonModel(loading = …)` |
+| An external provider (payments, maps, errors) | Its module, its interface and its version that does nothing ([decision 008](decisions/008-one-module-per-provider.md)) |
+| What a project adds | Its files: `project.properties`, `ProjectScreens.kt` ([who owns each file](ownership.md)) |
+| A profile option | An `OnboardingStep` with `profileShortcut()` |
+| A list that must scroll up when the status bar is tapped | `ScrollToTopEffect(listState)` |
+| A role or permission | `config/roles.toml` (never an `if` on a role's name) |
+
+### One test per flow
+
+Every feature comes with its tests, **one per flow**: what the person does from start to finish ("signs in with their
+email", "redeems a code", "with no session, startup sends them to sign-in"). The test's name says the flow, not the
+function it calls. A project born from the base inherits them and keeps running them: if changing a feature breaks
+one, something someone already uses broke.
+
+```bash
+python3 -I tools/flows.py
+```
+
+lists each feature's tested flows; with `--check` (which `tools/verify.sh` runs) it fails if a feature has none. The
+feature that `tools/new_feature.py` creates is already born with its own.
+
+### Shared doubles
+
+Before writing an `object : SomethingRepository` inside a test, see whether it is already in `core/testing`. Every
+`feature/*/impl` has it in its tests without declaring it; a module under `core/` or `extras/` adds it to its
+`commonTest` (`implementation(projects.core.testing)`).
+
+| Double | Instead of | Useful for |
+| --- | --- | --- |
+| `FakeSession` | `SessionRepository`, `AccessTokenProvider` | A person with a session (or none: `FakeSession(user = null)`) |
+| `FakeAuth` | `AuthRepository` | Signing in and signing up; `failWith` forces an error; `calls` says what was requested |
+| `FakeProfiles` | `UserProfileRepository` | A profile in memory |
+| `FakeRoles` | `RolesRepository` | The person's roles, set by hand; counts each `refresh` |
+| `FakeFeatureFlags` | `FeatureFlags` | Turning flags on and off |
+| `FakeFirestore` | The server | An in-memory Firestore that understands reads, writes and queries |
+| `MemoryDeviceStore` | `DeviceStore` | What is stored on the device |
+| `TestClock` | `Clock` | The time: it only advances with `clock.advance(2.hours)` |
+
+Whatever depends on the time receives it as `now: () -> Instant` (by default `Clock.System::now`) and the test passes
+`clock::now`. Example: `LocalDatabaseTest` in `extras/database`.
+
+The doubles also have their own tests (`FakesTest`, `FakeFirestoreTest`): if they lie, what is tested with them is
+worthless.
+
+## Before you start: what only a person can do
+
+Check it before planning, not halfway through. A coding assistant can't (or shouldn't) do any of this:
+
+- Create the Firebase project, download `google-services.json` and `GoogleService-Info.plist`, and fill in
+  `local.properties`.
+- Register the first administrator (`admins/{uid}`, by hand in the console).
+- Apple and Google developer accounts, certificates, signing keys and uploading to the stores.
+- Set up Google and Apple sign-in in their consoles.
+- Accept the permission and install prompts on the phone, and anything that asks for a password.
+- Test with the on-screen keyboard, real push notices and purchases: they need a phone in hand.
+- Decide scope: which roles exist, who grants which, the license, what gets published and when.

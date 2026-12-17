@@ -1,0 +1,115 @@
+# Recipes
+
+How to do each thing in the base, step by step. They work the same for a person as for a coding assistant: each one
+says which files you touch and how to know it worked. When you finish any of them, run `tools/verify.sh`.
+
+## A new feature
+
+1. `python3 -I tools/new_feature.py orders --title "Orders" --title-es "Pedidos"` (with `--dry-run` it only says what
+   it would create). It comes from the templates in `tools/templates/feature/`; your project's own go in
+   `tools/templates/project/feature/`.
+2. Wire it up with the three lines it prints when it finishes, in files that belong to your project: its modules in
+   `app.modules` of `project.properties`, and `ordersScreen(...)` and its name in
+   `apps/app-shared/.../ProjectScreens.kt`. (In the base itself: `build.gradle.kts`, `KeelApp.kt` and `AppScreens.kt`.)
+3. It worked if `./gradlew :feature:orders:impl:jvmTest` passes and the screen opens in the app.
+
+A feature never depends on another feature's `impl`: you navigate to the route in its `api`, and what comes out are
+callbacks.
+
+## A profile option
+
+1. A class that implements `OnboardingStep` with `@ContributesIntoSet(AppScope::class, binding = binding<OnboardingStep>())`.
+   Full example: `feature/profile/impl/.../theme/ThemeStep.kt`.
+2. `profileShortcut()` gives its title and current value; `order` places it; `isDone` is `true` if it does not belong in
+   the welcome flow.
+3. It worked if it shows up in Profile and, when you change it, its value updates when you come back.
+
+## A feature flag
+
+1. Declare the `FeatureFlag` where the thing it turns on lives: `val Orders = FeatureFlag("orders.new", "New orders", default = false)`.
+2. Contribute it to the graph: `@Provides @IntoSet fun ordersFlag(): FeatureFlag = Orders` in an
+   `@ContributesTo(AppScope::class)` interface (example: `FlagBindings` in `core/data/.../SettingsFeatureFlags.kt`).
+3. Read it with `featureFlags.isOn(Orders)`; in Compose, observe `featureFlags.overrides` so it is read again.
+4. It worked if it shows up in Profile › Debug and changing it there changes the app. In a store build its `default`
+   applies.
+
+**Turning it off or on for everyone without releasing a version:** in the Firebase console, document `config/flags`,
+a field named with the flag's id and `true` or `false` (`orders.new: true`). The app reads it on startup and stores it;
+it takes effect from the next read, and also offline. Removing the field puts it back to its `default`. Only whoever
+operates the app can write it (`admins/{uid}`). Profile › Debug shows which flags the server decides.
+
+Order of precedence: what was changed in Debug (test builds only) › the server › the `default` in the code. To read
+them from another service (Remote Config, LaunchDarkly): another implementation of `RemoteFlags` in the graph, in its
+own module.
+
+## A design system component
+
+1. Create it in `core/designsystem/.../component/` as `KeelSomething`, with the theme's colors and sizes (`KeelTheme`, `Spacing`).
+2. Add its sample to `KeelCatalog` (`core/designsystem/.../catalog/KeelCatalog.kt`).
+3. Record its snapshot: `KEEL_SNAPSHOTS_RECORD=1 ./gradlew :core:designsystem:jvmTest --tests "*CatalogSnapshotTest*"`,
+   and **look at the images** in `core/designsystem/src/jvmTest/snapshots` before saving them to git.
+4. If it replaces a Material one, add it to `MaterialOutsideDesignSystem` in `config/detekt/detekt.yml`.
+
+## An optional module (`extras/`)
+
+1. Folder `extras/<name>/` with `build.gradle.kts` (plugin `keel.kmp.library` or `keel.kmp.compose`) and package
+   `dev.keel.extras.<name>`. It depends only on `core/` and other optional modules.
+2. Its `README.md`, its tests, its row in the table in [`extras/README.md`](../extras/README.md) and its
+   `[optional.<name>]` in `config/combinations.toml`, with a set that tests it.
+3. It worked if `./gradlew -Pkeel.extras=<name> :extras:<name>:jvmTest` passes and the base still builds without it.
+
+What goes in `extras/` is general-purpose code the shell does not need; in `core/`, what sign-in, profile, home or
+roles need.
+
+## Connect a provider (analytics, payments, maps, whatever)
+
+1. The **own interface** in `core/domain` (or in the topic's `core`), in the app's words, not the provider's.
+2. A **fake or empty** implementation in `core/data` (or next to the interface), which is the one used when nothing is
+   configured: the app has to open and be testable without anyone's accounts.
+3. The real implementation in its own module, and the provider's SDK **only there**: add it to
+   `ProviderSdkOutsideItsModule` in `config/detekt/detekt.yml` so the build guards it.
+4. One or the other is chosen in a `@Provides` depending on the configuration (like `provideRoleGrants` in `DataBindings.kt`).
+5. Its keys go in `local.properties` (never in git) and its example name in `local.properties.example`.
+
+## A new role
+
+1. Add it in `config/roles.toml`: scope, who grants it, who revokes it, permissions and what the app says it allows.
+2. `python3 -I tools/roles.py` regenerates the app's catalog, the rules' catalog and the server functions' catalog.
+3. In code, ask about the **permission** (`roles.can("notice.publish", branch = id)`), never about the role's name.
+4. It worked if `backend/firebase/tests/run.sh roles` passes and it shows up in My roles › Grant a role for whoever
+   grants it.
+
+## Something else the app stores about a person
+
+What is stored about someone has to be **deletable** and **exportable**: add it to `deleteAccount()` and
+`exportData()` in `core/data/.../FirestoreAccess.kt` (the `SUBCOLLECTIONS` and `OWNED` lists), and in the rules, so the
+person can read and delete it. If it lives only on the phone, its key carries the account id (`something.{uid}`): that
+way `forgetAccount` deletes it and the export includes it.
+
+## Another destination for errors (Sentry, Bugsnag, your own)
+
+The app reports through `CrashReporter` (`core/domain`): breadcrumbs (`log`), caught errors (`record`) and context data
+(`setKey`). The base sends it to Crashlytics on Android and iOS if there is Firebase, and to the log if not. To add
+another destination:
+
+1. A module of yours (an optional module in `extras/` or a module of your project) with the provider's SDK and a class
+   that implements `CrashReporter`. Without its key, it does nothing.
+2. Contribute it to the graph: `@Provides @IntoSet fun sentry(): CrashReporter = SentryReporter()` in an
+   `@ContributesTo(AppScope::class)` interface, and name the module in `app.modules` of `project.properties`.
+3. Register the SDK in `ProviderSdkOutsideItsModule` (`config/detekt/detekt.yml`).
+
+The app sends it the same as the platform one; if your destination fails, the others still receive it. Never send the
+person's data (email, uid, what they typed). Unexpected crashes are captured by each provider's SDK when it starts.
+
+For the person to **report a problem**, the base has Profile › Help, which opens the contact email from
+`identity.properties`; a form of your own goes in as a feature of your project.
+
+## Simulate something in a test build
+
+To test **without a server** a build that does have keys: Profile › Debug › "Demo backend". It takes effect when you
+close and reopen the app (the whole graph is built at startup) and it signs you out, because the server's session does
+not work in the demo one, nor the other way around. A store build never reads it.
+
+A field in `DebugOverrides` (`core/common`), whoever reads it in its repository, and its row in `Simulations()` of
+`feature/profile/impl/.../debug/DebugStep.kt`. If the automated tests want it too, a `keel.debug.*` argument in
+`DebugLogin.request`.
