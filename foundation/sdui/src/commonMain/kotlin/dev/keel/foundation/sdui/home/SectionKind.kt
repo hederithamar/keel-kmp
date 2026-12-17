@@ -45,6 +45,27 @@ abstract class SectionKind<T : HomeSection>(val type: KClass<T>, val serializer:
 }
 
 /**
+ * Another way to draw one of the base's section types ([BaseSection]) in this project: the same section, with what
+ * the server already publishes, dressed in its own way. [Content] gets [base], which draws the base's: the project
+ * uses it for whatever does not change (a `layout` that is not its own). It is contributed like a [SectionKind]:
+ *
+ * ```
+ * @ContributesIntoSet(AppScope::class, binding = binding<SectionStyle<*>>())
+ * @Inject
+ * class MyCarousel : SectionStyle<ArticleCarouselSection>(ArticleCarouselSection::class) {
+ *     @Composable
+ *     override fun Content(section: ArticleCarouselSection, onAction: (String) -> Unit, modifier: Modifier, base: @Composable (Modifier) -> Unit) {
+ *         if (section.layout == "mine") { ... } else base(modifier)
+ *     }
+ * }
+ * ```
+ */
+abstract class SectionStyle<T : BaseSection>(val type: KClass<T>) {
+    @Composable
+    abstract fun Content(section: T, onAction: (String) -> Unit, modifier: Modifier, base: @Composable (Modifier) -> Unit)
+}
+
+/**
  * The project's section types the app has installed. The app fills it when it opens
  * (`foundation:dashboard` › `SectionKindsInitializer`, with every [SectionKind] of the graph); the parser and the renderer
  * read it. A test or a preview installs what it needs with [install].
@@ -61,9 +82,17 @@ object SectionKinds {
         (0 until subclasses.elementsCount).map { subclasses.getElementName(it) }.toSet()
     }
 
+    @kotlin.concurrent.Volatile
+    private var styles: List<SectionStyle<*>> = emptyList()
+
     /** Replaces the installed types with [kinds]. */
     fun install(kinds: Collection<SectionKind<*>>) {
         byName = kinds.filter { it.name !in baseNames }.associateBy { it.name }
+    }
+
+    /** Replaces the project's ways of drawing the base's types with [styles] (one per type: the first one wins). */
+    fun installStyles(styles: Collection<SectionStyle<*>>) {
+        this.styles = styles.distinctBy { it.type }
     }
 
     /** The type that reads the JSON "type" [name], if the project installed one. */
@@ -73,4 +102,9 @@ object SectionKinds {
     @Suppress("UNCHECKED_CAST")
     fun of(section: HomeSection): SectionKind<HomeSection>? =
         byName.values.firstOrNull { it.type.isInstance(section) } as SectionKind<HomeSection>?
+
+    /** The project's own way to draw [section], one of the base's types, if it installed one. */
+    @Suppress("UNCHECKED_CAST")
+    fun styleOf(section: BaseSection): SectionStyle<BaseSection>? =
+        styles.firstOrNull { it.type.isInstance(section) } as SectionStyle<BaseSection>?
 }

@@ -21,7 +21,8 @@ The first version: what the base brings.
 - **Organizations and branches**: the person's main branch and the others they visit, with notices per branch.
 - Texts in `config/texts` (English and Spanish); the person picks the language and the theme in Profile.
 - Screens the server can arrange (`foundation:sdui` and `foundation:dashboard`), with **section types of your own**
-  next to the base's (`SectionKind`, contributed with `@IntoSet`); notices, moderation, analytics with
+  next to the base's (`SectionKind`, contributed with `@IntoSet`) and **your own way of drawing a base type**
+  (`SectionStyle`); notices, moderation, analytics with
   no ids, crash reports (Crashlytics or your own `CrashReporter`), "Download my data" and account deletion.
 - A design system with its catalog, previews and snapshot tests; the brand comes from `config/brand.toml`.
   **Color families of your own** (`ColorFamilies.install`): the base's pieces take a `ColorFamily`, and a project's

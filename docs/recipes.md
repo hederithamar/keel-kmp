@@ -63,6 +63,10 @@ The server arranges screens with the base's sections (`foundation:sdui`). When y
 Apps that don't have it installed skip that section, like any type they don't know. A name the base already uses is
 ignored: the base's wins.
 
+To draw one of the **base's** types your own way (the same JSON, your pieces), write a
+`SectionStyle<ArticleCarouselSection>` instead and contribute it with `binding<SectionStyle<*>>()`: its `Content`
+gets `base`, the base's drawing, for whatever you don't change (`if (section.layout != "mine") return base(modifier)`).
+
 ## Color families of your own
 
 The base's rows, tiles, buttons and covers take a `ColorFamily` (its colors, its tile, its cover band). To give your

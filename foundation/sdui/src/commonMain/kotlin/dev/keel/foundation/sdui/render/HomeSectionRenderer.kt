@@ -137,7 +137,7 @@ fun LazyListScope.homeSections(
                 if (section is TabsSection) {
                     TabChips(section, section.selected(selectedTabs).id, onSelect = { onSelectTab(section.id, it) })
                 } else {
-                    HomeSectionView(section, onAction)
+                    SectionView(section, onAction)
                 }
             }
         }
@@ -234,7 +234,7 @@ private fun SectionColumn(
                     is RichTextSection -> androidx.compose.foundation.layout.Column {
                         section.blocks.forEach { block -> KeelRichBlock(block) }
                     }
-                    else -> HomeSectionView(section, onAction)
+                    else -> SectionView(section, onAction)
                 }
             }
         }
@@ -280,6 +280,20 @@ private val HomeSection.contentType: String
     }
 
 private val CarouselPadding = PaddingValues(horizontal = Spacing.m)
+
+/**
+ * A section as the person sees it: if it is a base type the project dresses its own way ([SectionStyle]), in that way
+ * (with [HomeSectionView] at hand for whatever does not change); if not, [HomeSectionView].
+ */
+@Composable
+internal fun SectionView(section: HomeSection, onAction: (String) -> Unit, modifier: Modifier = Modifier) {
+    val style = (section as? BaseSection)?.let { SectionKinds.styleOf(it) }
+    if (style != null) {
+        style.Content(section as BaseSection, onAction, modifier) { HomeSectionView(section, onAction, it) }
+    } else {
+        HomeSectionView(section, onAction, modifier)
+    }
+}
 
 /**
  * A standalone view of a section (outside a LazyColumn). Tabs keep their selection right here.
@@ -470,7 +484,7 @@ fun HomeSectionView(section: HomeSection, onAction: (String) -> Unit, modifier: 
             val tab = section.selected(mapOf(section.id to selectedId))
             Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 TabChips(section, tab.id, onSelect = { selectedId = it })
-                tab.sections.forEach { HomeSectionView(it, onAction) }
+                tab.sections.forEach { SectionView(it, onAction) }
             }
         }
     }

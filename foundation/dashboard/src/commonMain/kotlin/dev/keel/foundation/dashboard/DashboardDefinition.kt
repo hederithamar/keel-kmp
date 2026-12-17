@@ -89,6 +89,10 @@ interface DashboardBindings {
     /** The project's own section types (`foundation:sdui` › `SectionKind`). */
     @Multibinds(allowEmpty = true)
     val sectionKinds: Set<dev.keel.foundation.sdui.home.SectionKind<*>>
+
+    /** The project's ways of drawing the base's types (`foundation:sdui` › `SectionStyle`). */
+    @Multibinds(allowEmpty = true)
+    val sectionStyles: Set<dev.keel.foundation.sdui.home.SectionStyle<*>>
 }
 
 /**

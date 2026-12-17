@@ -7,6 +7,8 @@ import dev.keel.foundation.sdui.home.InfoRowSection
 import dev.keel.foundation.sdui.home.SduiParsing
 import dev.keel.foundation.sdui.home.SectionKind
 import dev.keel.foundation.sdui.home.SectionKinds
+import dev.keel.foundation.sdui.home.SectionStyle
+import dev.keel.foundation.sdui.home.ChipRowSection
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,8 +38,17 @@ private object FakeInfoRowKind : SectionKind<FakeInfoRow>(FakeInfoRow::class, Fa
     override fun Content(section: FakeInfoRow, onAction: (String) -> Unit, modifier: Modifier) = Unit
 }
 
+/** The project's way of drawing a base info row. */
+private object PlainInfoRow : SectionStyle<InfoRowSection>(InfoRowSection::class) {
+    @Composable
+    override fun Content(section: InfoRowSection, onAction: (String) -> Unit, modifier: Modifier, base: @Composable (Modifier) -> Unit) = Unit
+}
+
 class SectionKindsTest {
-    @AfterTest fun reset() = SectionKinds.install(emptyList())
+    @AfterTest fun reset() {
+        SectionKinds.install(emptyList())
+        SectionKinds.installStyles(emptyList())
+    }
 
     private val json = """[
         {"type":"info_row","id":"row","row":{"title":"Hola"}},
@@ -73,5 +84,15 @@ class SectionKindsTest {
         val (sections, _) = parse()
         assertIs<InfoRowSection>(sections[0])
         assertNull(SectionKinds.of(FakeInfoRow("x")))
+    }
+
+    @Test
+    fun aStyleDressesOnlyItsBaseType() {
+        val (sections, _) = parse()
+        val row = sections.first() as InfoRowSection
+        assertNull(SectionKinds.styleOf(row))
+        SectionKinds.installStyles(listOf(PlainInfoRow))
+        assertSame<Any?>(PlainInfoRow, SectionKinds.styleOf(row))
+        assertNull(SectionKinds.styleOf(ChipRowSection("chips", items = emptyList())))
     }
 }
