@@ -1,0 +1,15 @@
+-- When each list was last fetched from the server: so it is not requested again if it is still fresh.
+-- Arrived in version 3 (2.sqm).
+CREATE TABLE cached_refresh (
+    kind TEXT NOT NULL PRIMARY KEY,
+    refreshed_at INTEGER NOT NULL
+);
+
+refreshedAt:
+SELECT refreshed_at FROM cached_refresh WHERE kind = ?;
+
+mark:
+INSERT OR REPLACE INTO cached_refresh (kind, refreshed_at) VALUES (?, ?);
+
+forgetAll:
+DELETE FROM cached_refresh;

@@ -1,0 +1,2 @@
+-- From version 1 to 2: each item also stores its text. What is already saved stays, with empty text.
+ALTER TABLE cached_item ADD COLUMN body TEXT NOT NULL DEFAULT '';

@@ -1,0 +1,6 @@
+-- From version 2 to 3: it records when each list was fetched. What is already saved stays; since it has no date, the
+-- first time it is requested again.
+CREATE TABLE cached_refresh (
+    kind TEXT NOT NULL PRIMARY KEY,
+    refreshed_at INTEGER NOT NULL
+);

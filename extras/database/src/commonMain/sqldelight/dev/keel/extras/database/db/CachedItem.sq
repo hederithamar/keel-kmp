@@ -1,0 +1,23 @@
+-- The example table: what was fetched from the server, saved to view offline. `kind` separates the lists
+-- ("news", "products"): each one is replaced whole when the server answers.
+CREATE TABLE cached_item (
+    kind TEXT NOT NULL,
+    id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    -- Arrived in version 2 (1.sqm). A column added with ALTER ends up at the end: here too.
+    body TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (kind, id)
+);
+
+byKind:
+SELECT * FROM cached_item WHERE kind = ? ORDER BY updated_at DESC, id;
+
+upsert:
+INSERT OR REPLACE INTO cached_item (kind, id, title, body, updated_at) VALUES (?, ?, ?, ?, ?);
+
+deleteKind:
+DELETE FROM cached_item WHERE kind = ?;
+
+deleteAll:
+DELETE FROM cached_item;
