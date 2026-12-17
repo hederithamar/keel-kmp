@@ -13,7 +13,7 @@ androidx-lifecycle = "2.11.0"
 androidx-navigation3 = "1.2.0"
 metro = "1.6.1"
 detekt = "2.0.0-alpha.8"
-# Compose rules for detekt; 0.6.10 is the first one that runs with detekt 2.0.0-alpha.7 (they are bumped together).
+# Compose rules for detekt; they are bumped together with detekt (0.7.0 runs with detekt 2.0.0-alpha.8).
 compose-rules = "0.7.0"
 ktor = "3.6.2"
 revenuecat = "4.5.0"
@@ -39,6 +39,8 @@ googleid = "1.2.1"
 coil = "3.7.0"
 
 android-compileSdk = "37"
+# Android 37.1: Compose 1.13 and Coil 3.7 compile against it (they say so in their AAR metadata).
+android-compileSdkMinor = "1"
 android-targetSdk = "36"
 android-minSdk = "24"
 

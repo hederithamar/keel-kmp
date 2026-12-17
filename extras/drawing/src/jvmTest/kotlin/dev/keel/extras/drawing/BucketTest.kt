@@ -1,5 +1,8 @@
 package dev.keel.extras.drawing
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -7,6 +10,14 @@ import kotlin.test.assertTrue
 
 /** The paint bucket: fills the closed area where it was tapped and does not spill out. */
 class BucketTest {
+    /**
+     * The bucket paints on an image. Since Compose 1.13 an image outside a window needs the graphics engine
+     * registered first; the app does it when it opens its window, a test has to do it itself.
+     */
+    @OptIn(InternalComposeUiApi::class)
+    @BeforeTest
+    fun graphics() = registerSkikoComposeImplementation()
+
     private fun covers(area: FillArea, gx: Int, gy: Int): Boolean {
         val r = area.exact
         var i = 0

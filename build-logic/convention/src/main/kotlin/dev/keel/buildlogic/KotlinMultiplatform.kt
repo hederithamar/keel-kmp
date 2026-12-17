@@ -15,7 +15,7 @@ internal fun Project.configureKotlinMultiplatform() {
             // Equivalent to `kotlin { android { ... } }` in a build.gradle.kts.
             targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
                 namespace = keelNamespace
-                compileSdk = libs.int("android-compileSdk")
+                compileSdk { version = release(libs.int("android-compileSdk")) { minorApiLevel = libs.int("android-compileSdkMinor") } }
                 minSdk = libs.int("android-minSdk")
             }
         }
