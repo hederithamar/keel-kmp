@@ -13,7 +13,7 @@ fun RoleCatalog.allows(permission: String, admin: Boolean, kinds: Collection<Str
 
 /**
  * Whether the person can [permission] there. The place is described with what is known: the [organization], the [branch] (its id) and
- * the [group]. An organization role applies in its branches and groups; a branch role, in its groups; a
+ * the [group]. An app role applies everywhere; an organization role, in its branches and groups; a branch role, in its groups; a
  * group role, only in that group.
  *
  * For yes-or-no questions. Destination lists (where to publish, whom to review) come from [reach].
@@ -24,6 +24,7 @@ fun Roles.can(permission: String, organization: String? = null, branch: String? 
 /** The roles that count in that place (the catalog's `kind`s), each according to the scope the catalog gives it. */
 private fun Roles.kindsAt(organization: String?, branch: String?, group: String?): List<String> = held.filter { h ->
     when (RoleCatalog.of(h.kind)?.scope) {
+        RoleScope.APP -> true
         RoleScope.ORGANIZATION -> organization != null && h.organizationId == organization
         RoleScope.BRANCH -> branch != null && h.branch?.id == branch
         // A branch's group only counts there; an organization's, wherever it is asked about.

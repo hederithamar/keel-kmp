@@ -100,6 +100,7 @@ internal class DemoRoles(private val random: Random = Random.Default) : RolesRep
     ) ?: holding.kind
 
     private fun GrantOption.holding() = when (place.scope) {
+        RoleScope.APP -> RoleHolding(kind)
         RoleScope.ORGANIZATION -> RoleHolding(kind, organization = place.id)
         RoleScope.BRANCH -> RoleHolding(kind, organization = place.organization, branch = BranchRef(place.id, place.name, place.organization))
         RoleScope.GROUP -> RoleHolding(kind, organization = place.organization, branch = place.branch, group = place.id)

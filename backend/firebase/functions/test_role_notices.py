@@ -62,6 +62,8 @@ class WhatItSays(unittest.TestCase):
         self.assertEqual("Dueño de Acme", role_notices.phrase(CAT, {"kind": "owner"}, NAMES, "es"))
         self.assertEqual("Responsable de Los martes", role_notices.phrase(CAT, {"kind": "group-lead"}, NAMES, "es"))
         self.assertEqual("Personal", role_notices.phrase(CAT, {"kind": "staff"}, {}, "es"))
+        # An app role has no place: its tagline names none.
+        self.assertEqual("Moderación de la app", role_notices.phrase(CAT, {"kind": "moderator"}, {}, "es"))
         self.assertIsNone(role_notices.phrase(CAT, {"kind": "no-existe"}, NAMES))
 
     def test_notifies_a_role_another_person_granted(self):
@@ -118,10 +120,11 @@ class WhatItSays(unittest.TestCase):
 
 class ToWhom(unittest.TestCase):
     def test_place(self):
-        self.assertEqual({"organization": "acme"}, role_notices.place_of("organizations", "acme", None))
-        self.assertEqual({"organization": "acme", "branch": "centro"}, role_notices.place_of("branches", "centro", {"organization": "acme"}))
+        self.assertEqual({"app": "all"}, role_notices.place_of("app", "all", None))
+        self.assertEqual({"app": "all", "organization": "acme"}, role_notices.place_of("organizations", "acme", None))
+        self.assertEqual({"app": "all", "organization": "acme", "branch": "centro"}, role_notices.place_of("branches", "centro", {"organization": "acme"}))
         self.assertEqual(
-            {"organization": "acme", "branch": "centro", "group": "g1"},
+            {"app": "all", "organization": "acme", "branch": "centro", "group": "g1"},
             role_notices.place_of("groups", "g1", {"organization": "acme", "branch": "centro"}),
         )
 

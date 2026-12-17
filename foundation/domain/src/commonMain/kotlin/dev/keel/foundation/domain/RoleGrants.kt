@@ -120,6 +120,7 @@ fun RoleHolding.covers(place: RolePlace): Boolean {
     val placeOrganization = if (place.scope == RoleScope.ORGANIZATION) place.id else place.organization ?: place.branch?.organization
     val placeBranch = if (place.scope == RoleScope.BRANCH) place.id else place.branch?.id
     return when (scope) {
+        RoleScope.APP -> true
         RoleScope.ORGANIZATION -> organizationId != null && organizationId == placeOrganization
         RoleScope.BRANCH -> branch != null && branch.id == placeBranch
         RoleScope.GROUP -> place.scope == RoleScope.GROUP && group == place.id

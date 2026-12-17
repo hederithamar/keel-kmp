@@ -15,7 +15,7 @@ class RoleGrantsTest {
     @Test
     fun eachRoleGivesWhatTheCatalogSays() {
         fun kinds(roles: Roles) = RoleCatalog.grantableBy(roles).map { it.kind }
-        assertEquals(listOf(RoleKinds.OWNER, RoleKinds.STAFF, RoleKinds.GROUP_LEAD), kinds(Roles(admin = true)))
+        assertEquals(listOf(RoleKinds.OWNER, RoleKinds.STAFF, RoleKinds.GROUP_LEAD, RoleKinds.MODERATOR), kinds(Roles(admin = true)))
         // The owner also gives "owner": that way they hand the organization to another person before leaving it (it is not left without a replacement).
         assertEquals(listOf(RoleKinds.OWNER, RoleKinds.STAFF, RoleKinds.GROUP_LEAD), kinds(Roles(held = listOf(RoleHolding(RoleKinds.OWNER, organization = "acme")))))
         assertEquals(listOf(RoleKinds.OWNER), RoleCatalog.all.filter { it.handover }.map { it.kind })

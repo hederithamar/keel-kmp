@@ -107,6 +107,8 @@ roles need.
 ## A new role
 
 1. Add it in `config/roles.toml`: scope, who grants it, who revokes it, permissions and what the app says it allows.
+   A role for the whole app, not for a place (a moderator, a reviewer of all the content), has `scope = "app"`: it
+   lives in `app/all/roles` and counts everywhere.
 2. `python3 -I tools/roles.py` regenerates the app's catalog, the rules' catalog and the server functions' catalog.
 3. In code, ask about the **permission** (`roles.can("notice.publish", branch = id)`), never about the role's name.
 4. It worked if `backend/firebase/tests/run.sh roles` passes and it shows up in My roles › Grant a role for whoever

@@ -1,18 +1,19 @@
 // Generated from config/roles.toml (python3 -I tools/roles.py): do not edit by hand.
-// `p` is a place: { org, branch, group } (see place() in 30-roles.rules). The admin can do everything.
+// `p` is a place: { org, branch, group } (see place() in 30-roles.rules); an app role counts in all of them. The
+// admin can do everything.
 
 function roleKinds() {
-  return ['owner', 'staff', 'group-lead', 'client'];
+  return ['owner', 'staff', 'group-lead', 'moderator', 'client'];
 }
 
 // The collection each role lives in: the one of its scope.
 function roleColl(kind) {
-  return {'owner': 'organizations', 'staff': 'branches', 'group-lead': 'groups', 'client': 'organizations'}[kind];
+  return {'owner': 'organizations', 'staff': 'branches', 'group-lead': 'groups', 'moderator': 'app', 'client': 'organizations'}[kind];
 }
 
 // How many days it lasts at most (0: it does not expire).
 function roleDays(kind) {
-  return {'owner': 0, 'staff': 0, 'group-lead': 0, 'client': 0}[kind];
+  return {'owner': 0, 'staff': 0, 'group-lead': 0, 'moderator': 0, 'client': 0}[kind];
 }
 
 // The ones the person gives themselves.
@@ -60,5 +61,6 @@ function can(perm, p) {
   return isAdmin()
     || (perm in ['org.edit', 'branch.open', 'branch.edit', 'roles.see', 'roles.grant', 'group.lead', 'notice.publish', 'notice.remove', 'content.hide'] && has('owner', p))
     || (perm in ['branch.edit', 'roles.see', 'group.lead', 'notice.publish'] && has('staff', p))
-    || (perm in ['group.lead'] && has('group-lead', p));
+    || (perm in ['group.lead'] && has('group-lead', p))
+    || (perm in ['content.hide'] && has('moderator', p));
 }

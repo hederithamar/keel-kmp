@@ -279,4 +279,19 @@ allowed("Dora does", commit(dora_t, write("organizations/acme", {"name": s("Acme
 denied("Dora, now alone, does not leave by naming someone who already left", revoke(dora_t, dora, f"organizations/acme/roles/{dora}_owner", remains=olga))
 allowed("whoever operates the app can remove it", revoke(admin_t, admin, f"organizations/acme/roles/{dora}_owner"))
 
+# ---------- A role of the whole app: it lives in app/all and counts everywhere ----------
+mona, mona_t = account("mona@keel.dev", name="Mona")
+moderator_path = f"app/all/roles/{mona}_moderator"
+denied("an owner does not create a moderator code (only whoever operates the app)", invite(dora_t, dora, "MODER0001", "moderator", "app", "all", {}))
+denied("a moderator code for another place of the app", invite(admin_t, admin, "MODER0009", "moderator", "app", "otra", {}))
+denied("a moderator code that names an organization", invite(admin_t, admin, "MODER0008", "moderator", "app", "all", ACME))
+denied("a moderator code in an organization", invite(admin_t, admin, "MODER0007", "moderator", "organizations", "acme", ACME))
+allowed("whoever operates the app creates the moderator code", invite(admin_t, admin, "MODER0001", "moderator", "app", "all", {}))
+denied("redeeming it somewhere else of the app", redeem(mona_t, mona, "MODER0001", "moderator", "app", "otra", {}, admin))
+allowed("Mona redeems it and moderates the whole app", redeem(mona_t, mona, "MODER0001", "moderator", "app", "all", {}, admin))
+check("her role is in app/all", fields(mona_t, moderator_path)["state"], s("active"))
+denied("being a moderator does not change an organization", commit(mona_t, write("organizations/acme", {"name": s("Mona")}, mask=["name"])))
+denied("nor give roles", invite(mona_t, mona, "STAFF0009", "staff", "branches", "centro", CENTRO))
+allowed("Mona leaves it", revoke(mona_t, mona, moderator_path))
+
 done("Roles")

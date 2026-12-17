@@ -32,7 +32,7 @@ class RolesTest {
             (role.grantedBy + role.revokedBy).forEach { assertTrue(it in RoleActors.all || it in kinds, "${role.kind}: «$it» is nobody") }
         }
         assertTrue(Permissions.all.containsAll(RoleCatalog.adminOnly))
-        assertEquals(listOf(RoleKinds.OWNER, RoleKinds.STAFF, RoleKinds.GROUP_LEAD, RoleKinds.CLIENT), kinds)
+        assertEquals(listOf(RoleKinds.OWNER, RoleKinds.STAFF, RoleKinds.GROUP_LEAD, RoleKinds.MODERATOR, RoleKinds.CLIENT), kinds)
     }
 
     @Test
@@ -103,6 +103,20 @@ class RolesTest {
         assertEquals(listOf(GroupReach("manana", downtown)), roles.reach(Permissions.GROUP_LEAD).groups)
         assertEquals(listOf("lili"), roles.organizations(RoleKinds.OWNER))
         assertEquals(listOf(north, foreign), roles.branches(RoleKinds.STAFF))
+    }
+
+    @Test
+    fun anAppRoleCountsEverywhereButOnlyForWhatItBrings() {
+        val moderator = Roles(held = listOf(RoleHolding(RoleKinds.MODERATOR)))
+        assertTrue(moderator.can(Permissions.CONTENT_HIDE))
+        assertTrue(moderator.can(Permissions.CONTENT_HIDE, organization = "rival", branch = "otra", group = "tarde"))
+        assertFalse(moderator.can(Permissions.ORG_EDIT, organization = "lili"))
+        assertTrue(moderator.reach(Permissions.CONTENT_HIDE).everywhere)
+        assertTrue(moderator.reach(Permissions.NOTICE_PUBLISH).isEmpty)
+        assertEquals("Moderación de la app", RoleCatalog.of(RoleKinds.MODERATOR)!!.describe())
+        val app = RolePlace(RoleScope.APP, RoleScope.APP_ID, "Keel")
+        assertTrue(RoleHolding(RoleKinds.MODERATOR).covers(app))
+        assertFalse(RoleHolding(RoleKinds.OWNER, organization = "lili").covers(app))
     }
 
     @Test

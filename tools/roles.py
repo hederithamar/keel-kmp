@@ -12,10 +12,11 @@ import tomllib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "config" / "roles.toml"
 OUT = ROOT / "foundation" / "domain" / "src" / "commonMain" / "kotlin" / "dev" / "keel" / "foundation" / "domain"
-SCOPES = {"organization": "ORGANIZATION", "branch": "BRANCH", "group": "GROUP"}
+SCOPES = {"app": "APP", "organization": "ORGANIZATION", "branch": "BRANCH", "group": "GROUP"}
 RULES = ROOT / "backend" / "firebase" / "rules" / "31-catalog.rules"
 FUNCTIONS = ROOT / "backend" / "firebase" / "functions" / "catalog.json"
-COLLECTIONS = {"organization": "organizations", "branch": "branches", "group": "groups"}
+# An app role lives in app/all/roles: the app is a single place.
+COLLECTIONS = {"app": "app", "organization": "organizations", "branch": "branches", "group": "groups"}
 ORDER = list(SCOPES)  # from widest to narrowest
 HEADER = "// Generated from config/roles.toml (python3 -I tools/roles.py): do not edit by hand.\n"
 
@@ -31,6 +32,14 @@ def kt_list(values) -> str:
 
 FALLBACK = "en"
 TEXTS = ("name", "summary", "short", "tagline")
+# A project that speaks fewer languages says which in config/texts/project/languages.toml (see tools/texts.py): its
+# roles only need the first one, and the catalog only carries those.
+ONLY = None
+_chosen = ROOT / "config" / "texts" / "project" / "languages.toml"
+if _chosen.exists():
+    ONLY = list(tomllib.loads(_chosen.read_text(encoding="utf-8")).get("only") or []) or None
+    if ONLY:
+        FALLBACK = ONLY[0]
 
 
 def said(value, language: str) -> str:
@@ -43,7 +52,9 @@ def by_language(value, langs) -> dict:
 
 
 def languages(roles) -> list:
-    """The languages the catalog names its roles in; English, which is the fallback, first."""
+    """The languages the catalog names its roles in; the fallback (English, unless languages.toml says otherwise) first."""
+    if ONLY:
+        return list(ONLY)
     found = set()
     for r in roles:
         for value in [r[k] for k in TEXTS] + list(r["can"]):
@@ -75,7 +86,7 @@ def load():
         for key, value in [(k, r[k]) for k in TEXTS] + [("can", v) for v in r["can"]]:
             if isinstance(value, dict):
                 if FALLBACK not in value or not all(isinstance(v, str) for v in value.values()):
-                    errors.append(f"{kind}: `{key}` in several languages has at least English ({{ en = \"…\", es = \"…\" }})")
+                    errors.append(f"{kind}: `{key}` in several languages has at least {FALLBACK} ({{ {FALLBACK} = \"…\" }})")
             elif not isinstance(value, str):
                 errors.append(f"{kind}: `{key}` is a text, or a table of texts by language")
         if r["scope"] not in SCOPES:
@@ -105,6 +116,10 @@ def load():
             errors.append(f"{kind}: with handover it makes no sense for the person to give it to themselves (granted_by says self)")
         if r["requestable"] and r["scope"] == "group":
             errors.append(f"{kind}: a group role is not requested from the app (it is given with a code)")
+        if r["requestable"] and r["scope"] == "app":
+            errors.append(f"{kind}: an app role is not requested from the app (it is given with a code)")
+        if r["scope"] == "app" and any("{" in said(r["tagline"], l) for l in languages([r])):
+            errors.append(f"{kind}: an app role has no place, so its tagline names none")
         if r["requestable"] and not [a for a in r["granted_by"] if a != "self"]:
             errors.append(f"{kind}: requestable but nobody approves it (granted_by only says self)")
     granted = {p for r in roles for p in r["allows"]}
@@ -205,7 +220,8 @@ def rules(roles, waits) -> str:
     can = [f"    || (perm in {rs_list(r['allows'])} && has({rs(r['kind'])}, p))" for r in roles if r["allows"]]
     out = [
         "// Generated from config/roles.toml (python3 -I tools/roles.py): do not edit by hand.",
-        "// `p` is a place: { org, branch, group } (see place() in 30-roles.rules). The admin can do everything.",
+        "// `p` is a place: { org, branch, group } (see place() in 30-roles.rules); an app role counts in all of them. The",
+        "// admin can do everything.",
         "",
         "function roleKinds() {",
         f"  return {rs_list(kinds)};",

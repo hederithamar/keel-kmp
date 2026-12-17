@@ -14,9 +14,9 @@ import pathlib
 TITLE_MAX = 120
 BODY_MAX = 200
 LINK = "roles"  # the destination the notice opens (PushLinks in the app lets it through)
-COLLECTIONS = {"organization": "organizations", "branch": "branches", "group": "groups"}
+COLLECTIONS = {"app": "app", "organization": "organizations", "branch": "branches", "group": "groups"}
 PLACEHOLDERS = {"organization": "organization", "branch": "branch", "group": "group"}
-ORDER = ["organization", "branch", "group"]  # from largest to smallest
+ORDER = ["app", "organization", "branch", "group"]  # from largest to smallest
 
 # Requesting again (or deleting the request and creating it anew) must not send one notice after another to whoever
 # reviews: one per request every so often. The rules also require a day between one and the next.
@@ -112,10 +112,13 @@ def phrase(cat, role, names, lang=FALLBACK):
     spec = cat.get(role.get("kind"))
     if not spec:
         return None
+    if spec["scope"] == "app":
+        # An app role has no place: its tagline names none.
+        return said(spec["tagline"], lang)
     place = names.get(spec["scope"])
     if not place:
         return said(spec["name"], lang)
-    values = {PLACEHOLDERS[scope]: names.get(scope) or place for scope in ORDER}
+    values = {PLACEHOLDERS[scope]: names.get(scope) or place for scope in PLACEHOLDERS}
     try:
         return said(spec["tagline"], lang).format(**values)
     except (KeyError, IndexError):
@@ -161,13 +164,16 @@ def decision_push(cat, request, names, state, lang=FALLBACK):
 # ---------- To whom ----------
 
 def place_of(coll, scope_id, doc):
-    """The place of a scope: { organization, branch, group } → id (the same as `placeFrom` in the rules)."""
+    """The place of a scope: { app, organization, branch, group } → id (the same as `placeFrom` in the rules). Every
+    place is inside the app, whose only id is "all"."""
     doc = doc or {}
+    if coll == "app":
+        return {"app": "all"}
     if coll == "organizations":
-        return {"organization": scope_id}
+        return {"app": "all", "organization": scope_id}
     if coll == "branches":
-        return {"organization": doc.get("organization") or None, "branch": scope_id}
-    return {"organization": doc.get("organization") or None, "branch": doc.get("branch") or None, "group": scope_id}
+        return {"app": "all", "organization": doc.get("organization") or None, "branch": scope_id}
+    return {"app": "all", "organization": doc.get("organization") or None, "branch": doc.get("branch") or None, "group": scope_id}
 
 
 def approvers(cat, kind, place):

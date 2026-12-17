@@ -17,7 +17,9 @@ The first version: what the base brings.
 - A shell with sign-in, sign-up, welcome, home, profile and **My roles**, already wired. Navigation is Navigation 3
   (`Navigator` and `NavScreens`); dependencies, Metro.
 - **Roles from configuration** (`config/roles.toml`): permissions, codes to give a role, changing someone's role,
-  handover roles (an organization is never left without an owner) and choosing which role you act in.
+  handover roles (an organization is never left without an owner) and choosing which role you act in. Scopes go
+  from the whole app (`scope = "app"`, like the starter **Moderator**) to an organization, a branch and a group. A
+  project that speaks fewer languages writes its roles only in those (`languages.toml`).
 - **Organizations and branches**: the person's main branch and the others they visit, with notices per branch.
 - Texts in `config/texts` (English and Spanish); the person picks the language and the theme in Profile. A project
   that speaks fewer languages keeps only those with `config/texts/project/languages.toml` (`only = ["es"]`).

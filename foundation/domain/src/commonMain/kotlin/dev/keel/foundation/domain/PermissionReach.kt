@@ -7,7 +7,7 @@ import dev.keel.foundation.model.BranchRef
  * [can]). Features build their destination lists with this (where to publish, whom to review) without knowing which role
  * grants what: a new role or a permission that moves to another role comes in on its own.
  *
- * - [everywhere]: everywhere (the admin).
+ * - [everywhere]: everywhere (the admin, or an app role that brings the permission).
  * - [organizations]: in those organizations, with all their branches and groups.
  * - [branches]: in those branches, with the roles that grant it there.
  * - [groups]: only in those groups.
@@ -49,7 +49,7 @@ fun Roles.reach(permission: String): Reach {
     fun of(scope: RoleScope) = giving.filter { RoleCatalog.of(it.kind)?.scope == scope }
     val branches = of(RoleScope.BRANCH).mapNotNull { h -> h.branch?.let { it to h.kind } }
     return Reach(
-        everywhere = admin,
+        everywhere = admin || of(RoleScope.APP).isNotEmpty(),
         organizations = of(RoleScope.ORGANIZATION).mapNotNull { it.organizationId }.distinct().sorted(),
         branches = order.flatMap { kind -> branches.filter { it.second == kind }.map { it.first }.sortedBy { it.name } }
             .distinctBy { it.id }

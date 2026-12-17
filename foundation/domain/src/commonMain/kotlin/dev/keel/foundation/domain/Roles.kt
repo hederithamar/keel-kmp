@@ -3,10 +3,17 @@ package dev.keel.foundation.domain
 import dev.keel.foundation.model.BranchRef
 
 /**
- * Where a role lives, from largest to smallest: the organization, one of its branches or a group. A role applies in its
- * scope and in everything inside it.
+ * Where a role lives, from largest to smallest: the whole app, the organization, one of its branches or a group. A role
+ * applies in its scope and in everything inside it; an [APP] role has no place and applies everywhere.
  */
-enum class RoleScope { ORGANIZATION, BRANCH, GROUP }
+enum class RoleScope {
+    APP, ORGANIZATION, BRANCH, GROUP;
+
+    companion object {
+        /** The id of the one place an [APP] role lives in (`app/all` on the server). */
+        const val APP_ID = "all"
+    }
+}
 
 /**
  * A catalog role (`config/roles.toml`): its [kind], what it is called, its scope, who grants and revokes it
@@ -32,6 +39,7 @@ data class RoleSpec(
 
 /** The starter roles the code names. A project adds its own in `config/roles.toml`. */
 object RoleKinds {
+    const val MODERATOR = "moderator"
     const val OWNER = "owner"
     const val STAFF = "staff"
     const val GROUP_LEAD = "group-lead"

@@ -45,6 +45,20 @@
       "admin"
     ]
   },
+  "moderator": {
+    "name": {
+      "en": "Moderator",
+      "es": "Moderación"
+    },
+    "tagline": {
+      "en": "Moderator of the app",
+      "es": "Moderación de la app"
+    },
+    "scope": "app",
+    "granted_by": [
+      "admin"
+    ]
+  },
   "client": {
     "name": {
       "en": "Customer",

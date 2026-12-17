@@ -3,7 +3,8 @@
 //   organizations/{oid}                 { name }
 //   branches/{bid}                      { name, organization?, … }      a branch says which organization it belongs to
 //   groups/{gid}                        { name, organization?, branch?, owner, createdAt }
-//   {scope}/roles/{uid}_{kind}          a role: the scope is organizations/{oid}, branches/{bid} or groups/{gid}
+//   {scope}/roles/{uid}_{kind}          a role: the scope is organizations/{oid}, branches/{bid} or groups/{gid};
+//                                       an app role (it counts everywhere) lives in app/all
 //   {scope}/roleRequests/{uid}_{kind}   whoever requests a role that needs approval
 //   invites/{code}                      single-use codes (10-account.rules): for access and for a role
 // Which roles exist, who grants them and what they allow comes from config/roles.toml (31-catalog.rules, generated).
@@ -13,19 +14,25 @@
 // one changes it right there.
 
 function scopeColls() {
-  return ['organizations', 'branches', 'groups'];
+  return ['app', 'organizations', 'branches', 'groups'];
+}
+
+// The app is a single place: its roles live in app/all.
+function scopeIdOk(coll, sid) {
+  return coll != 'app' || sid == 'all';
 }
 
 // The place of a scope document, with its data [d]: { org, branch, group } ('' for what does not apply).
 function placeFrom(coll, sid, d) {
-  return coll == 'organizations' ? {'org': sid, 'branch': '', 'group': ''}
+  return coll == 'app' ? {'org': '', 'branch': '', 'group': ''}
+    : coll == 'organizations' ? {'org': sid, 'branch': '', 'group': ''}
     : coll == 'branches' ? {'org': d.get('organization', ''), 'branch': sid, 'group': ''}
     : {'org': d.get('organization', ''), 'branch': d.get('branch', ''), 'group': sid};
 }
 
 // The place of a scope that already exists (a branch or a group that does not exist has no place: the rule fails).
 function place(coll, sid) {
-  return placeFrom(coll, sid, coll == 'organizations' ? {} : get(/databases/$(database)/documents/$(coll)/$(sid)).data);
+  return placeFrom(coll, sid, coll in ['app', 'organizations'] ? {} : get(/databases/$(database)/documents/$(coll)/$(sid)).data);
 }
 
 function rolePath(coll, sid, rid) {
@@ -38,9 +45,11 @@ function activeRoleAt(p) {
     && get(p).data.get('expiresAt', request.time + duration.value(1, 'd')) > request.time;
 }
 
-// The scope id of [kind] within place [p]: an organization role is looked up in p.org, etc.
+// The scope id of [kind] within place [p]: an organization role is looked up in p.org, etc.; an app role, in app/all,
+// whatever the place.
 function placeId(kind, p) {
-  return roleColl(kind) == 'organizations' ? p.org : roleColl(kind) == 'branches' ? p.branch : p.group;
+  return roleColl(kind) == 'app' ? 'all'
+    : roleColl(kind) == 'organizations' ? p.org : roleColl(kind) == 'branches' ? p.branch : p.group;
 }
 
 // Whoever asks has role [kind] in place [p] or higher up: so the organization owner can act in their
@@ -131,6 +140,7 @@ function validRole(d, rid, coll, p) {
 function roleInvite(d) {
   return d.keys().hasOnly(['kind', 'scope', 'scopeId', 'organization', 'branch', 'branchName', 'group', 'createdBy', 'createdByName', 'createdAt', 'expiresAt', 'usedBy'])
     && d.kind in roleKinds() && d.scope == roleColl(d.kind) && d.scopeId is string && d.scopeId.size() > 0
+    && scopeIdOk(d.scope, d.scopeId)
     && (d.scope != 'organizations' || exists(/databases/$(database)/documents/organizations/$(d.scopeId)))
     && roleInvitePlaced(d, place(d.scope, d.scopeId))
     && optText(d, 'createdByName', 100) && optText(d, 'branchName', 100)
@@ -192,7 +202,7 @@ function grantedByChange(d, coll, sid, p) {
 }
 
 function granted(d, coll, sid, rid, p) {
-  return validRole(d, rid, coll, p)
+  return validRole(d, rid, coll, p) && scopeIdOk(coll, sid)
     && (coll != 'organizations' || exists(/databases/$(database)/documents/organizations/$(sid)))
     && ('invite' in d ? grantedByCode(d, coll, sid)
         : d.grantedVia == 'self' ? grantedBySelf(d)

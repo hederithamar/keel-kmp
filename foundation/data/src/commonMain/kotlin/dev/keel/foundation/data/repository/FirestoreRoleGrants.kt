@@ -1,6 +1,7 @@
 package dev.keel.foundation.data.repository
 
 import dev.keel.foundation.common.Texts
+import dev.keel.foundation.common.AppIdentity
 import dev.keel.foundation.common.AppError
 import dev.keel.foundation.common.Outcome
 import dev.keel.foundation.data.firestore.Firestore
@@ -55,7 +56,7 @@ internal class FirestoreRoleGrants(
     private val now: () -> Instant = { Clock.System.now() },
     private val random: Random = Random.Default,
 ) : RoleGrants {
-    private val placeNames = mutableMapOf<String, String>()
+    private val placeNames = mutableMapOf("app/${RoleScope.APP_ID}" to AppIdentity.NAME)
 
     override suspend fun options(): List<GrantOption> {
         val mine = roles.roles()
@@ -234,6 +235,7 @@ internal class FirestoreRoleGrants(
         val spec = RoleCatalog.of(holding.kind) ?: return failure(Texts.Roles.Errors.roleGone)
         val scope = spec.scope
         val id = when (scope) {
+            RoleScope.APP -> RoleScope.APP_ID
             RoleScope.ORGANIZATION -> holding.organization
             RoleScope.BRANCH -> holding.branch?.id
             RoleScope.GROUP -> holding.group
@@ -349,13 +351,15 @@ internal class FirestoreRoleGrants(
 
     /** All the places of [scope] (for whoever operates the app), up to [PAGE]. */
     private suspend fun every(scope: RoleScope, token: String): List<RolePlace> =
-        (firestore.json("${scope.collection}?pageSize=$PAGE", token)["documents"] as? JsonArray).orEmpty()
+        if (scope == RoleScope.APP) listOf(appPlace) else (firestore.json("${scope.collection}?pageSize=$PAGE", token)["documents"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonObject)?.let { doc -> place(scope, doc) } }
 
     /** The places of [scope] that hang from the role [holding] (itself if it is of that scope). */
     private suspend fun within(holding: RoleHolding, scope: RoleScope, token: String): List<RolePlace> {
         val own = RoleCatalog.of(holding.kind)?.scope ?: return emptyList()
         return when {
+            // An app role counts everywhere: every place of that scope.
+            own == RoleScope.APP -> every(scope, token)
             own == RoleScope.BRANCH && scope == RoleScope.BRANCH ->
                 listOfNotNull(holding.branch?.let { RolePlace(RoleScope.BRANCH, it.id, it.name, it.organization) })
             own == scope -> {
@@ -392,6 +396,7 @@ internal class FirestoreRoleGrants(
         placeNames["${scope.collection}/$id"] = name
         val organization = f.string("organization")?.takeIf { it.isNotEmpty() }
         return when (scope) {
+            RoleScope.APP -> appPlace
             RoleScope.ORGANIZATION -> RolePlace(scope, id, name)
             RoleScope.BRANCH -> RolePlace(scope, id, name, organization)
             RoleScope.GROUP -> RolePlace(scope, id, name, organization, f.string("branch")?.takeIf { it.isNotEmpty() }?.let { BranchRef(it, it, organization) })
@@ -433,12 +438,14 @@ internal class FirestoreRoleGrants(
         const val NOT_FOUND = 404
         const val CONFLICT = 409
         val PLACE_KEYS = listOf("organization", "branch", "branchName", "group")
+        val appPlace: RolePlace get() = RolePlace(RoleScope.APP, RoleScope.APP_ID, AppIdentity.NAME)
     }
 }
 
 /** The Firestore collection for each scope. */
 internal val RoleScope.collection: String
     get() = when (this) {
+        RoleScope.APP -> "app"
         RoleScope.ORGANIZATION -> "organizations"
         RoleScope.BRANCH -> "branches"
         RoleScope.GROUP -> "groups"
@@ -446,6 +453,7 @@ internal val RoleScope.collection: String
 
 /** The place fields a code or a role carries in [this] (only those that apply). */
 internal fun RolePlace.fields(): List<Pair<String, String>> = when (scope) {
+    RoleScope.APP -> emptyList()
     RoleScope.ORGANIZATION -> listOf("organization" to id)
     RoleScope.BRANCH -> listOfNotNull(organization?.let { "organization" to it }, "branch" to id, "branchName" to name)
     RoleScope.GROUP -> listOfNotNull(
