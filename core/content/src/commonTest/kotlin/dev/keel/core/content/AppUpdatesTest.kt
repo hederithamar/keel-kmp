@@ -1,19 +1,26 @@
 package dev.keel.core.content
 
-import dev.keel.core.common.AppConfig
-import dev.keel.core.common.AppTime
 import com.russhwolf.settings.MapSettings
+import dev.keel.core.common.AppConfig
+import dev.keel.core.common.AppLanguage
+import dev.keel.core.common.AppTime
 import dev.keel.core.common.Texts
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /** The server's versions file: when an update is required and when it is only suggested. */
 class AppUpdatesTest {
+    // The texts it compares come out in the app's language: fixed, so the result does not depend on the device's.
+    @BeforeTest fun english() { AppLanguage.chosen = "en" }
+    @AfterTest fun reset() { AppLanguage.chosen = null }
+
     private val settings = MapSettings()
     private val content = ManifestHostedContent(AppConfig(layoutsBaseUrl = "https://h.test/"), settings) {
         HttpClient(MockEngine { respondError(HttpStatusCode.NotFound) }) { expectSuccess = true }

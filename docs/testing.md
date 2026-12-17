@@ -2,7 +2,7 @@
 
 A single command runs everything the base requires before a commit: `tools/verify.sh` (JDK 21, `ANDROID_HOME` and,
 for the rules, the Firebase CLI). CI (`.github/workflows/verify.yml`) runs that same command on every push and every
-PR; if this table and the script disagree, the script wins.
+PR (it skips it when only documentation changed); if this table and the script disagree, the script wins.
 
 ## Matrix
 
@@ -24,11 +24,29 @@ PR; if this table and the script disagree, the script wins.
 | Catalog snapshots, light and dark | `core/designsystem/src/jvmTest/snapshots` | `./gradlew :core:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` | JVM (Skia) | Step 4 |
 | Smoke: the whole app with the fake backend | `apps/app-desktop/src/test` | `./gradlew :apps:app-desktop:test` | JVM | Step 4 |
 | That everything compiles | — | `./gradlew compileAndroidMain compileKotlinIosSimulatorArm64` | Android, iOS, desktop | Step 5 |
+| End to end: the real app, tapped like a person would | `.maestro/` | `tools/e2e.sh` | Android phone or emulator, in English | No (see below) |
+| The shared tests, on iOS | `src/commonTest` of each module | `./gradlew iosSimulatorArm64Test` | iOS simulator | No (see below) |
+
+## What runs outside `verify.sh`
+
+Three things take too long to run before every commit. GitHub runs them when asked:
+
+| What | Workflow | When |
+| --- | --- | --- |
+| End-to-end flows on an Android emulator | `e2e.yml` | A PR with the `e2e` label, or by hand from Actions |
+| Shared tests on iOS and the app built by Xcode without signing | `weekly.yml` | Every Monday, a PR with the `ios` label, or by hand |
+| Creating a project from the base and updating it (`test_setup.py --thorough`) | `weekly.yml` | Every Monday or by hand; only in the base |
+
+**End-to-end flows.** Each file in `.maestro/` is a flow: what a person does from start to finish. It starts with a
+header that says which flow it is and what it intends (`# Flow: …`, `# Intent: …`); `tools/flows.py --check` fails
+without it. A flow enters with `runFlow: shared/enter.yaml`, which signs in with the demo account through the
+`keel.debug.*` launch arguments, and finds things by their stable id (`testTag`) or by the app's English text. They
+need [Maestro](https://maestro.mobile.dev) and one device in English; with several connected, choose it with
+`ANDROID_SERIAL`.
 
 What there is **not**, so nobody takes it for granted:
 
-- End-to-end tests on a phone or simulator (Maestro-style flows). The `keel.debug.*` arguments (sign in with an
-  account, fix "today", simulate no network) already exist for writing them.
+- End-to-end tests on iOS: the flows in `.maestro/` are only run on Android.
 - Tests on real devices in the cloud.
 - Snapshots on Android or iOS: the catalog's come from the desktop engine. They detect a change of shape, color or
   size, not a difference that only exists on a phone.

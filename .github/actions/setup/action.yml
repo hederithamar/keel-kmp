@@ -1,0 +1,29 @@
+# What every job needs before building: JDK 21, Python, the Gradle cache and, if asked, Node with the Firebase CLI.
+# It lives here so the workflows do not repeat it: a version is changed in one place.
+name: Set up the build
+description: JDK 21, Python and the Gradle cache; optionally Node and the Firebase CLI for the rules emulator.
+
+inputs:
+  firebase:
+    description: Also install Node and the Firebase CLI (the rules emulator).
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: "3.12"
+    - if: inputs.firebase == 'true'
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: 22
+    # Pinned: newer releases of the CLI need a newer Java than the one the project builds with (21). Raise both together.
+    - if: inputs.firebase == 'true'
+      shell: bash
+      run: npm install --global firebase-tools@15.37.0
+    - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4

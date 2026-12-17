@@ -1,0 +1,61 @@
+# What tools/verify.sh does not do because it takes long. A macOS machine is expensive, so none of this runs on every
+# push: once a week, by hand from Actions, or (the iOS job) on a PR that carries the `ios` label.
+#  - ios: the shared tests running on iOS (not only on the JVM) and the real app built by Xcode, without signing.
+#  - new-project: only in the base. Creates a project from it and updates it, compiling, as someone who starts one would.
+name: Weekly
+
+on:
+  schedule:
+    - cron: "0 10 * * 1"
+  pull_request:
+    types: [labeled, synchronize, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios')
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: The shared tests, on iOS
+        run: ./gradlew -Pkeel.extras=all iosSimulatorArm64Test -q
+      - name: The app, built by Xcode without signing
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          tools/ios.sh build
+      - name: Reports of the tests that failed
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: reports-ios
+          path: "**/build/reports/tests/"
+          if-no-files-found: ignore
+
+  # A project born from Keel has project.toml: there this job does nothing. It is the base that has to prove that a
+  # project can still be created from it.
+  new-project:
+    if: github.event_name != 'pull_request'
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - id: where
+        run: if [ -f project.toml ]; then echo "base=false" >> "$GITHUB_OUTPUT"; else echo "base=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.where.outputs.base == 'true'
+        uses: ./.github/actions/setup
+      - name: Create a project from the base and update it
+        if: steps.where.outputs.base == 'true'
+        run: python3 -I tools/test_setup.py --thorough

@@ -45,6 +45,10 @@ echo "To test the server"
 if command -v firebase >/dev/null 2>&1; then ok "Firebase CLI ($(firebase --version 2>/dev/null | head -1))"
 else optional "Firebase CLI" "Without it tools/verify.sh does not test the rules: npm i -g firebase-tools"; fi
 
+echo "To test end to end"
+if command -v maestro >/dev/null 2>&1; then ok "Maestro"
+else optional "Maestro" "Without it tools/e2e.sh does not run the flows in .maestro/: https://maestro.mobile.dev"; fi
+
 echo "The configuration (local.properties)"
 if [ ! -f local.properties ]; then
   optional "There is no local.properties" "The app runs with the fake backend (demo account). The keys are in core/common/build.gradle.kts."

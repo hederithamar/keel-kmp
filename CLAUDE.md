@@ -39,7 +39,8 @@ from. Read the [README](README.md): it says what is there and what is missing.
 - A new feature is created with `python3 -I tools/new_feature.py <name> --title …` (not by hand): that way it is born
   with its route, its texts and its test. `tools/doctor.sh` says whether the environment is missing anything. The
   `.github/workflows/verify.yml` workflow runs `tools/verify.sh`: whatever gets added to the verification goes in that
-  script, not in the workflow.
+  script, not in the workflow. What takes too long for every commit has its own workflow (`docs/testing.md`):
+  end-to-end flows (`.maestro/`, `tools/e2e.sh`) and the weekly iOS tests. Third-party actions are pinned by commit.
   That is why the base carries nothing from a project and its tests don't depend on the app's name or id (use
   `AppIdentity`).
 

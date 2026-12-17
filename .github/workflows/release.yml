@@ -1,0 +1,69 @@
+# The second and third steps of a version: a `vX.Y.Z` tag becomes a GitHub release with its notes, and that release
+# gets the test build attached (the debug app for Android, with the demo backend if the build has no keys).
+# Publishing to the stores is not done here: production is always by hand.
+#
+# It starts when someone pushes the tag, or when "New version" calls it (a tag pushed by a workflow does not start
+# another workflow on its own).
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+      - name: The notes
+        run: |
+          : > notes.md
+          # In the base (a project born from Keel has project.toml), the version's section of CHANGELOG.md goes first:
+          # it is what tells each project what to do when it updates. A project's own notes are the generated ones.
+          if [ ! -f project.toml ]; then
+            awk -v v="${TAG#v}" '
+              /^## / { on = ($2 == v || $2 == "v" v) }
+              on && !/^## / { print }
+            ' CHANGELOG.md > notes.md
+            [ -s notes.md ] || { echo "CHANGELOG.md has no section for ${TAG#v}: write it before tagging."; exit 1; }
+          fi
+      - name: The release
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md --generate-notes
+
+  # The test build, attached to the release so whoever tests it downloads it from there.
+  test-build:
+    needs: release
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          # The build number comes from counting the commits.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: ./gradlew :apps:app-android:assembleDebug -q
+      - run: |
+          cp apps/app-android/build/outputs/apk/debug/*.apk "test-build-$TAG.apk"
+          gh release upload "$TAG" "test-build-$TAG.apk" --clobber

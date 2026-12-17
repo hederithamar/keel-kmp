@@ -1,0 +1,52 @@
+# The first step of a version, from a button (Actions › New version › Run workflow): writes the version in
+# identity.properties, commits, tags `vX.Y.Z` and pushes. Then Release makes the GitHub release and attaches the test
+# build. In the base, CHANGELOG.md must already have that version's section.
+#
+# If `main` is protected, this workflow needs permission to push to it (or do these three steps by hand: Release
+# starts on its own when the tag arrives).
+name: New version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The new version, as X.Y.Z
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Check the version
+        run: |
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "The version must be X.Y.Z (got: $VERSION)"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then echo "v$VERSION already exists"; exit 1; fi
+          if [ ! -f project.toml ] && ! grep -Eq "^## v?$VERSION( |\$)" CHANGELOG.md; then
+            echo "CHANGELOG.md has no section for $VERSION: write it first."; exit 1
+          fi
+      - name: Write it, commit and tag
+        run: |
+          sed -i "s/^app\.version=.*/app.version=$VERSION/" identity.properties
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -am "Version $VERSION"
+          git tag "v$VERSION"
+          git push origin HEAD "v$VERSION"
+
+  release:
+    needs: tag
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: v${{ inputs.version }}

@@ -113,3 +113,25 @@ not work in the demo one, nor the other way around. A store build never reads it
 A field in `DebugOverrides` (`core/common`), whoever reads it in its repository, and its row in `Simulations()` of
 `feature/profile/impl/.../debug/DebugStep.kt`. If the automated tests want it too, a `keel.debug.*` argument in
 `DebugLogin.request`.
+
+## Cut a version
+
+1. In the base only: give `CHANGELOG.md` a `## X.Y.Z` section (rename "Unreleased"). A project skips this.
+2. On GitHub: Actions › New version › Run workflow, with `X.Y.Z`. It writes `app.version` in `identity.properties`,
+   commits, tags `vX.Y.Z` and pushes.
+3. Release starts on its own: it makes the GitHub release with its notes and attaches the test build (the Android
+   debug app).
+
+By hand it is the same three steps: change `app.version`, commit, `git tag vX.Y.Z` and push the tag; Release starts
+when the tag arrives. Publishing to the stores is not part of this: it is always done by hand.
+
+If `main` is protected, New version needs permission to push to it.
+
+## An end-to-end flow
+
+1. A file in `.maestro/`, starting with its header: `# Flow: …` (which one it is) and `# Intent: …` (what it proves,
+   in the person's words). `tools/flows.py --check` fails without it.
+2. Enter with `- runFlow: shared/enter.yaml` (the demo account, already on home) and find things by their `testTag`
+   (`id:`) or by the app's English text.
+3. Run it: `tools/e2e.sh my-flow.yaml`, with one Android device in English connected.
+

@@ -1,0 +1,25 @@
+# Flow: enter the app with the demo account (shared)
+# Intent: leave any flow on home, as someone who just installed the app: it signs in with the demo account through
+# the debug launch arguments, goes through the welcome and accepts the privacy notice. Other flows start with it.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    arguments:
+      keel.debug.email: "demo@keel.dev"
+      keel.debug.password: "123456"
+      keel.debug.noTips: "yes"
+- extendedWaitUntil:
+    visible:
+      id: "welcome.start"
+    timeout: 60000
+- tapOn:
+    id: "welcome.start"
+- scrollUntilVisible:
+    element: "I have read and accept the privacy notice."
+    direction: DOWN
+- tapOn: "I have read and accept the privacy notice."
+- tapOn: "Accept and continue"
+- extendedWaitUntil:
+    visible: "Shortcuts"
+    timeout: 30000

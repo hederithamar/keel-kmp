@@ -1,25 +1,32 @@
 package dev.keel.core.sdui
 
+import dev.keel.core.common.AppLanguage
+import dev.keel.core.designsystem.model.OptionModel
 import dev.keel.core.designsystem.model.Tone
+import dev.keel.core.sdui.home.ArticleCarouselSection
 import dev.keel.core.sdui.home.BannerCarouselSection
 import dev.keel.core.sdui.home.CardListSection
-import dev.keel.core.sdui.home.OptionGroupSection
-import dev.keel.core.designsystem.model.OptionModel
 import dev.keel.core.sdui.home.HomeSection
 import dev.keel.core.sdui.home.InfoRowSection
-import dev.keel.core.sdui.home.SearchPromptSection
-import dev.keel.core.sdui.home.NoticeStripSection
-import dev.keel.core.sdui.home.ArticleCarouselSection
 import dev.keel.core.sdui.home.LiveCardSection
-import dev.keel.core.sdui.home.StreamListSection
+import dev.keel.core.sdui.home.NoticeStripSection
+import dev.keel.core.sdui.home.OptionGroupSection
 import dev.keel.core.sdui.home.SduiParsing
+import dev.keel.core.sdui.home.SearchPromptSection
 import dev.keel.core.sdui.home.ShortcutCardsSection
+import dev.keel.core.sdui.home.StreamListSection
 import dev.keel.core.sdui.home.TabsSection
-import kotlinx.serialization.json.jsonArray
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.serialization.json.jsonArray
 
 class SectionsParsingTest {
+    // The texts it compares come out in the app's language: fixed, so the result does not depend on the device's.
+    @BeforeTest fun english() { AppLanguage.chosen = "en" }
+    @AfterTest fun reset() { AppLanguage.chosen = null }
+
 
     private fun parse(sectionsJson: String, variables: Map<String, String> = emptyMap()): Pair<List<HomeSection>, List<String>> {
         val resolved = SduiParsing.resolveVariables(sectionsJson, variables)

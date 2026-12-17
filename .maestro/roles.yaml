@@ -1,0 +1,22 @@
+# Flow: give a role with a code
+# Intent: an owner opens Profile › My roles, creates a code for someone on their staff and sees it ready to share:
+# the path that hands out permissions in the app works from home to the code.
+appId: ${APP_ID}
+---
+- runFlow: shared/enter.yaml
+- tapOn: "Your profile"
+- scrollUntilVisible:
+    element: "MY ROLES"
+    direction: DOWN
+- tapOn: "MY ROLES"
+- assertVisible: "Owner of Sample organization"
+- scrollUntilVisible:
+    element:
+      id: "roles.create-code"
+      index: 0
+    direction: DOWN
+- tapOn:
+    id: "roles.create-code"
+    index: 0
+- assertVisible: "Code ready"
+- assertVisible: "Share the code"

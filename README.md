@@ -362,9 +362,9 @@ the Android, iOS and desktop builds: the app and, on top of that, each module on
   (screens, configuration, branch directory) and a guard for deploying per environment.
 - **iOS, next**: testing it on a real iPhone with signing, and with Firebase (push notifications, App Check).
 - **General features**: notices, search.
-- **Continuous integration**: the workflow (`.github/workflows/verify.yml`) already runs on GitHub on every
-  push, but it is not green yet.
-- **End-to-end tests** and the first tagged version.
+- **Continuous integration, next**: `verify.yml` passes on GitHub on every push; the workflows added after it
+  (weekly iOS tests, end-to-end flows by label, the version chain, the weekly audit) have not run there yet.
+- **End-to-end tests on iOS** (the flows in `.maestro/` run on Android) and the first tagged version.
 
 ## License
 

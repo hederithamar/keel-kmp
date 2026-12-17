@@ -14,6 +14,12 @@ No version has been tagged yet: this is what the first one will bring.
 
 **What's new**
 
+- **More in GitHub Actions**: a change that only touches documentation skips the heavy job, and `merge-gate` is the
+  one check to mark as required; the shared tests on iOS and the app built by Xcode, weekly or with the `ios` label
+  (`weekly.yml`); end-to-end flows on an emulator with the `e2e` label (`e2e.yml`); weekly dependency updates and a
+  vulnerability check (`dependabot.yml`, `audit.yml`); and a version chain: Actions › New version writes the
+  version, tags and makes the GitHub release with the test build attached (`new-version.yml`, `release.yml`).
+- **End-to-end flows**: `.maestro/` with `tools/e2e.sh`, on Android.
 - **Changing someone's role**, without revoking and granting again: in "My roles", whoever can grant the new one and
   revoke the old one changes it right there (with the starter catalog, the owner makes a customer an owner). The
   rules in `30-roles.rules` change: they have to be published.

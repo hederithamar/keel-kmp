@@ -1,6 +1,9 @@
 # The same thing that is run by hand before every commit (tools/verify.sh), on every PR and every push to main:
 # what is generated up to date, the project setup, the server rules in the emulator, detekt, the tests, the smoke test
-# and the three platforms compiling. In a project born from Keel it works the same: it names nothing from the base.
+# and the three platforms compiling. The shared tests on iOS and the app built by Xcode are in weekly.yml.
+# In a project born from Keel it works the same: it names nothing from the base.
+#
+# Third-party actions are pinned by commit, with the version in a comment: Dependabot raises both together.
 name: Verify
 
 on:
@@ -17,39 +20,67 @@ permissions:
   contents: read
 
 jobs:
+  # Decides whether the heavy jobs are worth running: a change that only touches documentation does not need a
+  # macOS machine. It is a job and not `paths-ignore` so that `merge-gate` always reports.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # With nothing to compare against (first push of a branch), everything runs.
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Documentation: Markdown, the images of the docs, the license and the issue templates. (docs/components is
+          # generated from the code, so it never changes alone.)
+          if git diff --name-only "$BASE" HEAD | grep -qvE '(\.md$|^docs/assets/|^LICENSE$|^NOTICE$|^\.github/ISSUE_TEMPLATE/)'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   verify:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     # macOS because it compiles iOS and draws the icons; Android and desktop are built there too.
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # The build number comes from counting the commits.
           fetch-depth: 0
-      - uses: actions/setup-java@v4
+      - uses: ./.github/actions/setup
         with:
-          distribution: temurin
-          java-version: 21
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      # Pinned: newer releases of the CLI need a newer Java than the one the project builds with (21). Raise both together.
-      - name: Firebase CLI (rules emulator)
-        run: npm install --global firebase-tools@15.37.0
-      - uses: gradle/actions/setup-gradle@v4
+          firebase: "true"
       - name: The environment
         run: tools/doctor.sh
       - name: Verify
         run: tools/verify.sh
       - name: Reports of the tests that failed
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reports
           path: |
             **/build/reports/tests/
             **/build/reports/detekt/
           if-no-files-found: ignore
+
+  # The only check to mark as required in the repository: it passes when the others passed or were skipped because
+  # only documentation changed, and fails if any of them failed or was cancelled.
+  merge-gate:
+    needs: [changes, verify]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "changes, verify: $RESULTS"
+          case " $RESULTS " in *" failure "*|*" cancelled "*) exit 1 ;; esac

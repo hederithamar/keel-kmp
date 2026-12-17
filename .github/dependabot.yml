@@ -1,0 +1,33 @@
+# Dependency updates, once a week and grouped so there is one PR per kind, not one per library. Each PR goes through
+# Verify like any other change. The weekly vulnerability check is .github/workflows/audit.yml.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Kotlin, the Compose compiler and KSP move together: one alone does not compile.
+      kotlin:
+        patterns: ["org.jetbrains.kotlin*", "com.google.devtools.ksp*", "org.jetbrains.compose*", "org.jetbrains.androidx*"]
+      libraries:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # The workflows' actions, pinned by commit: Dependabot raises the commit and the version in the comment together.
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/setup"]
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The Cloud Functions.
+  - package-ecosystem: pip
+    directory: /backend/firebase/functions
+    schedule:
+      interval: weekly
+    groups:
+      functions:
+        patterns: ["*"]

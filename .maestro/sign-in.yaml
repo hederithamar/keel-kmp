@@ -1,0 +1,29 @@
+# Flow: sign in by hand
+# Intent: a person with an account types their email and password on the sign-in screen and gets in: the form, the
+# button and the session work end to end (with the demo backend when the build has no keys).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    arguments:
+      keel.debug.signOut: "yes"
+      keel.debug.noTips: "yes"
+- extendedWaitUntil:
+    visible:
+      id: "login.email"
+    timeout: 60000
+- tapOn:
+    id: "login.email"
+- inputText: "demo@keel.dev"
+# The keyboard covers the password field on a small screen.
+- hideKeyboard
+- tapOn:
+    id: "login.password"
+- inputText: "123456"
+- hideKeyboard
+- tapOn:
+    id: "login.enter"
+- extendedWaitUntil:
+    visible:
+      id: "welcome.start"
+    timeout: 30000
