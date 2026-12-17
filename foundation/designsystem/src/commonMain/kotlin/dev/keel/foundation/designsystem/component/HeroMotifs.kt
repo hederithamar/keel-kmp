@@ -78,6 +78,12 @@ fun heroTextWidth(motif: String?): Dp? = if (motif == MOTIF_PIECES) 237.dp else 
 val HeroMotifs = setOf(MOTIF_SPROUT, MOTIF_DOTS, MOTIF_HIGHLIGHT, MOTIF_PIECES)
 
 /**
+ * The motifs a cover draws even when its family brings its own band ([ColorFamily.hasBand]): the pieces have their
+ * own cover drawing, different from their cards'.
+ */
+val MotifsOverFamily = setOf(MOTIF_PIECES)
+
+/**
  * A cover's color: its gradient from [deep] to [bright] and [accent], the light tone of its motif next to the gold.
  * It goes with the cover's motif, not with the server: that way installed versions, which do not know it, keep the
  * usual color.

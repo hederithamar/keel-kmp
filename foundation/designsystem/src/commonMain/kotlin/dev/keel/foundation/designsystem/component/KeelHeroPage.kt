@@ -194,7 +194,7 @@ fun KeelTileRow(
     ) {
         when {
             leading != null -> leading()
-            family != null -> KeelFamilyArt(family, Modifier.size(TileSize).clip(RoundedCornerShape(11.dp)))
+            family != null -> family.Tile(Modifier.size(TileSize).clip(RoundedCornerShape(11.dp)))
             icon != null -> androidx.compose.foundation.layout.Box(
                 Modifier.size(TileSize).clip(RoundedCornerShape(11.dp)).background(colors.surfaceSecondary.color),
                 contentAlignment = Alignment.Center,

@@ -84,7 +84,7 @@ fun KeelTypeRow(
     ) {
         val cover = (if (slim) Modifier.size(SlimCover) else Modifier.size(CoverWidth, CoverHeight)).clip(RoundedCornerShape(if (slim) 8.dp else 10.dp)).alpha(if (done) 0.45f else 1f)
         if (family != null) {
-            KeelFamilyArt(family, cover)
+            family.Tile(cover)
         } else {
             Box(cover.background(colors.surfaceSecondary.color), contentAlignment = Alignment.Center) {
                 KeelIcons.named(icon)?.let { Icon(it, contentDescription = null, tint = colors.actionPrimary.color, modifier = Modifier.size(22.dp)) }

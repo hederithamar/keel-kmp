@@ -227,7 +227,11 @@ private fun BrandHero(
             .fillMaxWidth()
             .progressiveBlur(scrollProgress)
             .background(Brush.verticalGradient(gradient))
-            .heroMotif(model.motif, colors.brandAccent.color, sheetInset = bottomInset, accent = heroToneOf(model.motif)?.accent, reveal = { reveal }),
+            // A cover whose family brings its own band artwork carries it instead of the motif ([ColorFamily.hasBand]).
+            .then(
+                familyOf(model)?.takeIf { it.hasBand && model.motif !in MotifsOverFamily }?.let { family -> Modifier.drawBehind { drawFamilyBand(family, bottomInset, reveal) } }
+                    ?: Modifier.heroMotif(model.motif, colors.brandAccent.color, sheetInset = bottomInset, accent = heroToneOf(model.motif)?.accent, reveal = { reveal }),
+            ),
     ) {
         // All the height between the top bar and the sheet: the text stacks from the bottom and the title takes the rest.
         Column(
@@ -380,6 +384,18 @@ fun KeelHeroStats(stats: List<dev.keel.foundation.designsystem.model.HeroStatMod
         }
     }
 }
+
+/** A family's band artwork on a carousel cover: at the bottom right over the sheet, next to the buttons. */
+private fun DrawScope.drawFamilyBand(family: ColorFamily, sheetInset: Dp, reveal: Float) {
+    if (reveal <= 0f) return
+    val floor = size.height - sheetInset.toPx()
+    clipRect(bottom = floor) { translate(top = floor - BAND_HEIGHT.toPx()) { with(family) { drawBand(reveal) } } }
+}
+
+private val BAND_HEIGHT = 170.dp
+
+/** A cover's color family ([CampaignHeroModel.family]), or null if it is the brand's. */
+private fun familyOf(model: CampaignHeroModel): ColorFamily? = model.family?.let { ColorFamilies.of(it) }
 
 /**
  * A cover's gradient: the one from its color family ([CampaignHeroModel.family]), the one from its motif's tone

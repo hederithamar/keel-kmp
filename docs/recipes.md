@@ -63,6 +63,18 @@ The server arranges screens with the base's sections (`foundation:sdui`). When y
 Apps that don't have it installed skip that section, like any type they don't know. A name the base already uses is
 ignored: the base's wins.
 
+## Color families of your own
+
+The base's rows, tiles, buttons and covers take a `ColorFamily` (its colors, its tile, its cover band). To give your
+sections their own:
+
+1. Define them with `ColorFamily(key, deep, bright, glow, …)`, or implement `ColorFamily` to draw your own tile
+   (`Tile`) and cover band (`hasBand`, `drawBand`).
+2. An `Initializer` of yours calls `ColorFamilies.install { key, format -> … }` when the app opens: return yours by
+   key (a course id, "orders"), or `null` to leave it to the base. Returning one for a base key ("slate", "teal"…)
+   dresses the base's pieces that use it.
+3. In tests, `ColorFamilies.reset()` after each one.
+
 ## An optional module (`extras/`)
 
 1. Folder `extras/<name>/` with `build.gradle.kts` (plugin `keel.kmp.library` or `keel.kmp.compose`) and package

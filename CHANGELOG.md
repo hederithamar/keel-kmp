@@ -24,6 +24,8 @@ The first version: what the base brings.
   next to the base's (`SectionKind`, contributed with `@IntoSet`); notices, moderation, analytics with
   no ids, crash reports (Crashlytics or your own `CrashReporter`), "Download my data" and account deletion.
 - A design system with its catalog, previews and snapshot tests; the brand comes from `config/brand.toml`.
+  **Color families of your own** (`ColorFamilies.install`): the base's pieces take a `ColorFamily`, and a project's
+  family can draw its own tile and cover band.
 - Test builds: a demo backend, a debug menu with feature flags, simulated offline and the component catalog.
 
 **The server** (`backend/firebase`)
