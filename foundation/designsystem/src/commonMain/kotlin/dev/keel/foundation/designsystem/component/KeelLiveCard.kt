@@ -79,12 +79,15 @@ fun KeelLiveCard(model: LiveCardModel, onClick: (() -> Unit)?, modifier: Modifie
     }
 }
 
-/** The card's button: "▶ Watch now" (or "Manage"). */
+/**
+ * The card's button: "▶ Watch now" (or "Manage"). Public so a project's own live banner or screen uses the same
+ * button as the card.
+ */
 @Composable
-internal fun LiveCta(model: LiveCardModel) {
+fun LiveCta(model: LiveCardModel, modifier: Modifier = Modifier) {
     val colors = KeelTheme.colors
     Row(
-        Modifier
+        modifier
             .clip(RoundedCornerShape(percent = 50))
             .background(colors.actionPrimary.color)
             .padding(horizontal = Spacing.m - 4.dp, vertical = 6.dp),
@@ -113,9 +116,9 @@ fun KeelLivePill(modifier: Modifier = Modifier, label: String = Texts.Design.liv
 
 /**
  * The "LIVE" red, the same in light and dark: it is the universal signal of a broadcast, like the platforms'
- * marks (not the `error` role, which in dark is pink and looked orange).
+ * marks (not the `error` role, which in dark is pink and looked orange). Public for a project's own live pieces.
  */
-internal val LiveRed = Color(0xFFB3261E)
+val LiveRed = Color(0xFFB3261E)
 
 /**
  * Each platform's mark with its official shape and colors (YouTube's and Facebook's identity, not design

@@ -84,14 +84,22 @@ data class BannerCarouselSection(
 @SerialName("campaign_banner")
 data class CampaignBannerSection(override val id: String, val banner: CampaignBannerModel) : BaseSection
 
-/** Previous broadcasts: a card with one row per broadcast. */
+/**
+ * Previous broadcasts: a card with one row per broadcast; with `layout: "carousel"`, cards side by side that scroll. A
+ * version that does not know [layout] shows the list.
+ */
 @Serializable
 @SerialName("stream_list")
 data class StreamListSection(
     override val id: String,
     val items: List<StreamRowModel>,
     val header: SectionTitleModel? = null,
-) : BaseSection
+    val layout: String? = null,
+) : BaseSection {
+    companion object {
+        const val LAYOUT_CAROUSEL = "carousel"
+    }
+}
 
 /** A live broadcast as a shortcut, with no player. */
 @Serializable

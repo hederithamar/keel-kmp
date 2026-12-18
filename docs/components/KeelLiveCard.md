@@ -16,6 +16,16 @@ player: the whole card opens the Live screen. It reacts to touch ([pressScale]).
 | `onClick` | `(() -> Unit)?` | required |
 | `modifier` | `Modifier` | `Modifier` |
 
+## LiveCta
+
+The card's button: "▶ Watch now" (or "Manage"). Public so a project's own live banner or screen uses the same
+button as the card.
+
+| Parameter | Type | Default |
+| --- | --- | --- |
+| `model` | `LiveCardModel` | required |
+| `modifier` | `Modifier` | `Modifier` |
+
 ## KeelLivePill
 
 The red "LIVE" pill with its dot (the Live screen also uses it).

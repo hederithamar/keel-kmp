@@ -138,6 +138,17 @@ class SectionsParsingTest {
         assertEquals("Transmisiones anteriores", list.header?.title)
         assertEquals(listOf("youtube"), list.items[0].platforms)
         assertEquals(true, list.items[1].muted)
+        assertEquals(null, list.layout)
+    }
+
+    @Test
+    fun streamListCanAskForACarousel() {
+        val (sections, skipped) = parse(
+            """[{"type":"stream_list","id":"previous","layout":"carousel",
+                "items":[{"title":"Season opener","meta":"Nov 28","duration":"1 h 42 min","action":"screen/previous-1"}]}]""",
+        )
+        assertEquals(emptyList(), skipped)
+        assertEquals(StreamListSection.LAYOUT_CAROUSEL, (sections.single() as StreamListSection).layout)
     }
 
     @Test

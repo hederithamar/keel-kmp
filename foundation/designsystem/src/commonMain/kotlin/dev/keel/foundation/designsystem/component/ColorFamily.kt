@@ -91,6 +91,7 @@ private data class PlainColorFamily(
     override val darkTint: Color,
 ) : ColorFamily
 
+/** Whether the app is drawing its dark theme right now: for a project's own pieces that draw differently in the dark. */
 @Composable @ReadOnlyComposable
 fun isDarkTheme(): Boolean = KeelTheme.colors == KeelTheme.darkColors
 

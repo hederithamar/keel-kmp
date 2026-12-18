@@ -15,3 +15,17 @@ marks with the day and duration, and the arrow; the whole row is tappable. They 
 | `items` | `List<StreamRowModel>` | required |
 | `onAction` | `(String) -> Unit` | required |
 | `modifier` | `Modifier` | `Modifier` |
+
+## KeelStreamCarousel
+
+Previous broadcasts side by side (`stream_list` with `layout: carousel`): cards that scroll. On top, the thumbnail with
+play in the center and the duration in the corner; below, the title and the day with the platforms. The whole card
+is tappable. They come in with [popIn]. A project that wants its own thumbnail dresses the section with a
+`SectionStyle`.
+
+| Parameter | Type | Default |
+| --- | --- | --- |
+| `items` | `List<StreamRowModel>` | required |
+| `onAction` | `(String) -> Unit` | required |
+| `modifier` | `Modifier` | `Modifier` |
+| `contentPadding` | `PaddingValues` | `PaddingValues()` |

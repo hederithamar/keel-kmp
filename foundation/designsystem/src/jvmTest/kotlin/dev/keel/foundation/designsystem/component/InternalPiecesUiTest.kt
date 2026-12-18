@@ -127,6 +127,28 @@ class InternalPiecesUiTest {
     }
 
     @Test
+    fun theStreamCarouselShowsEachBroadcastAndOpensIt() = runComposeUiTest {
+        val opened = mutableListOf<String>()
+        setContent {
+            KeelTheme {
+                Box(Modifier.width(360.dp)) {
+                    KeelStreamCarousel(
+                        listOf(
+                            dev.keel.foundation.designsystem.model.StreamRowModel("Season opener", meta = "Nov 28", duration = "1 h 42 min", action = "screen/one"),
+                            dev.keel.foundation.designsystem.model.StreamRowModel("Without a link"),
+                        ),
+                        onAction = { opened += it },
+                    )
+                }
+            }
+        }
+        onNodeWithText("1 h 42 min").assertIsDisplayed()
+        onNodeWithText("Season opener").assertIsDisplayed().performClick()
+        onNodeWithText("Without a link").performClick()
+        assertEquals(listOf("screen/one"), opened)
+    }
+
+    @Test
     fun thePillSaysLiveOrWhatItIsAskedTo() = runComposeUiTest {
         setContent {
             KeelTheme {

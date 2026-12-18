@@ -46,6 +46,7 @@ import dev.keel.foundation.designsystem.motion.popIn
 import dev.keel.foundation.designsystem.component.KeelLiveCard
 import dev.keel.foundation.sdui.home.LiveCardSection
 import dev.keel.foundation.sdui.home.StreamListSection
+import dev.keel.foundation.designsystem.component.KeelStreamCarousel
 import dev.keel.foundation.designsystem.component.KeelStreamList
 import dev.keel.foundation.designsystem.component.KeelChip
 import dev.keel.foundation.designsystem.component.KeelInfoRow
@@ -447,7 +448,7 @@ fun HomeSectionView(section: HomeSection, onAction: (String) -> Unit, modifier: 
 
         is StreamListSection -> Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             section.header?.let { KeelSectionTitle(it, onClick = act(it.action), modifier = step(0)) }
-            KeelStreamList(section.items, onAction, Modifier.padding(horizontal = Spacing.m))
+            StreamItems(section, onAction)
         }
 
         is LiveCardSection -> Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -487,6 +488,16 @@ fun HomeSectionView(section: HomeSection, onAction: (String) -> Unit, modifier: 
                 tab.sections.forEach { SectionView(it, onAction) }
             }
         }
+    }
+}
+
+/** The broadcasts of a [StreamListSection]: in a list, or side by side with `layout: carousel`. */
+@Composable
+private fun StreamItems(section: StreamListSection, onAction: (String) -> Unit) {
+    if (section.layout == StreamListSection.LAYOUT_CAROUSEL) {
+        KeelStreamCarousel(section.items, onAction, contentPadding = CarouselPadding)
+    } else {
+        KeelStreamList(section.items, onAction, Modifier.padding(horizontal = Spacing.m))
     }
 }
 

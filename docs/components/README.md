@@ -25,7 +25,7 @@ Why things are the way they are: [decisions](../decisions/README.md).
 | File | Provides | What it is |
 | --- | --- | --- |
 | [CitedText](CitedText.md) | `CitedText` | A text with its references underlined and tappable: the project's [ReferenceLinker] finds them. For the screen reader each one is a link. Whatever is not recogn… |
-| [ColorFamily](ColorFamily.md) | `KeelFamilyArt` | A family's tile: its gradient and, at the top right, a dot of [ColorFamily.glow] with two rings. Whoever uses it sets the size and clips it. |
+| [ColorFamily](ColorFamily.md) | `isDarkTheme`, `KeelFamilyArt` | Whether the app is drawing its dark theme right now: for a project's own pieces that draw differently in the dark. |
 | [Glass](Glass.md) | `rememberGlassState`, `KeelGlassSurface`, `progressiveBlur`, `KeelBottomBlur` | The glass state of a screen: shared by the content behind it (`glassSource`) and the bars that blur it. One per screen. |
 | [HeroMotifs](HeroMotifs.md) | `rememberHeroMotifReveal` | How far a cover's motif has come out (0 to 1), just once on arrival. The sprout, the dots and the pieces come in slowly so you can see them grow; the others, wi… |
 | [KeelActionCards](KeelActionCards.md) | `KeelActionCard`, `KeelMomentTile` | An invitation to create something that does not exist yet ("Build this Saturday's program"): a circle with "+", the title, the subtitle and the arrow, with a do… |
@@ -50,7 +50,7 @@ Why things are the way they are: [decisions](../decisions/README.md).
 | [KeelHubBar](KeelHubBar.md) | `KeelHubTopBar`, `KeelHubSegments` | The title on the left; the bell and your avatar on the right. [title] null: nothing goes on the left. With [onTitleClick] the title carries "⌄" and can be tappe… |
 | [KeelHubMorphBar](KeelHubMorphBar.md) | `KeelHubMorphBar` | The hub bar that rearranges itself with scroll: with [progress] at 0, the title on top (with the bell and your avatar) and the segments below, full width; at 1,… |
 | [KeelListRow](KeelListRow.md) | `KeelListRow`, `KeelListRowValue` | Design system list row: optional icon in its 36 box, title and subtitle, and at the end an arrow ([showChevron]) or whatever [trailing] passes (e.g. [KeelListRo… |
-| [KeelLiveCard](KeelLiveCard.md) | `KeelLiveCard`, `KeelLivePill`, `KeelPlatformMark` | A live broadcast as an entry point: light card with a border; on top the red "LIVE" pill and the time; in the middle the title; below the platforms and the "Wat… |
+| [KeelLiveCard](KeelLiveCard.md) | `KeelLiveCard`, `LiveCta`, `KeelLivePill`, `KeelPlatformMark` | A live broadcast as an entry point: light card with a border; on top the red "LIVE" pill and the time; in the middle the title; below the platforms and the "Wat… |
 | [KeelMark](KeelMark.md) | `KeelMarkIcon`, `KeelBrandSplash` | The logo in [color]. With [loading], a light runs through its shapes one after another (the faint ones light up and return to their tone), so it starts out the … |
 | [KeelNoticeCard](KeelNoticeCard.md) | `KeelNoticeCard` | A notice as a small gradient card for a carousel: in the brand color, who publishes it in gold, the title in white and, if you have not opened it, a dot (red if… |
 | [KeelNotices](KeelNotices.md) | `KeelNoticeStrip`, `KeelNoticeList` | A notice you have not opened yet, as a strip: accent on the left (gold; red if urgent), icon, who publishes it and the title. Once opened it stops showing. With… |
@@ -72,7 +72,7 @@ Why things are the way they are: [decisions](../decisions/README.md).
 | [KeelSpotlight](KeelSpotlight.md) | `TipReveal`, `KeelSpotlight`, `KeelTipCard` | How to show [id] when it is not on screen yet (home's navigation only exists when scrolling down): the walkthrough does not skip that mark, it calls [reveal] an… |
 | [KeelStepProgress](KeelStepProgress.md) | `KeelStepProgress`, `KeelStepDot`, `KeelStepHeader` | Progress by steps. [current] is the index of the current step (0 = first). With [StepProgressStyle.Bar] the segments fill up to and including [current]; with [S… |
 | [KeelStreakBackdrop](KeelStreakBackdrop.md) | `KeelStreakBackdrop` | The background of a screen with a streak. While today does not count, it is the usual background; when [lit] becomes true (today was already met), a golden glow… |
-| [KeelStreamList](KeelStreamList.md) | `KeelStreamList` | Previous broadcasts (`stream_list` section): a card with one row per broadcast, separated by a divider that starts after the thumbnail. Each row: thumbnail with… |
+| [KeelStreamList](KeelStreamList.md) | `KeelStreamList`, `KeelStreamCarousel` | Previous broadcasts (`stream_list` section): a card with one row per broadcast, separated by a divider that starts after the thumbnail. Each row: thumbnail with… |
 | [KeelTextField](KeelTextField.md) | `KeelTextField` | DS text field. With type = Password it adds the show/hide button. [trailing] puts something on the right, inside the field (e.g. a "Paste" action); it is not us… |
 | [KeelTopBar](KeelTopBar.md) | `KeelTopBar` | DS top bar. With [glass] it is glass: content marked with [glassSource] looks blurred as it passes underneath (put the list behind it using the Scaffold padding… |
 | [KeelTopics](KeelTopics.md) | `KeelTopicCard`, `KeelNumberedCard`, `KeelAccordion`, `KeelChipGroup`, `KeelHighlight`, `KeelNextLink` | Card that answers a question: eyebrow, title or big number, chips or rows, and a link. |

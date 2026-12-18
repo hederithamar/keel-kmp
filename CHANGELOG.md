@@ -32,6 +32,10 @@ you have to do** (if anything). A version that asks for nothing says so.
   until the person chooses in Profile › Appearance (`AppIdentity.THEME`, `ThemePreference.Default`). Nothing is saved
   on the phone while the person keeps that default. The appearance options carry stable ids for end-to-end tests
   (`apariencia.system`, `apariencia.light`, `apariencia.dark`, from the step's id).
+- `stream_list` takes `layout: "carousel"`: the previous broadcasts as cards side by side (`KeelStreamCarousel`). An
+  older app shows the list.
+- `LiveCta` (the live card's button) and `LiveRed` are public, so a project's own live banner or screen matches the
+  card.
 
 **What changes in your project**
 

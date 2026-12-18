@@ -98,3 +98,65 @@ private fun StreamRow(item: StreamRowModel, onAction: (String) -> Unit, modifier
 }
 
 private val ThumbWidth = 72.dp
+
+/**
+ * Previous broadcasts side by side (`stream_list` with `layout: carousel`): cards that scroll. On top, the thumbnail with
+ * play in the center and the duration in the corner; below, the title and the day with the platforms. The whole card
+ * is tappable. They come in with [popIn]. A project that wants its own thumbnail dresses the section with a
+ * `SectionStyle`.
+ */
+@Composable
+fun KeelStreamCarousel(
+    items: List<StreamRowModel>,
+    onAction: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+) {
+    LazyRow(modifier.fillMaxWidth(), contentPadding = contentPadding, horizontalArrangement = Arrangement.spacedBy(Spacing.s + 4.dp)) {
+        itemsIndexed(items, key = { i, item -> item.action ?: "$i" }) { i, item -> StreamCard(item, onAction, Modifier.popIn(i)) }
+    }
+}
+
+@Composable
+private fun StreamCard(item: StreamRowModel, onAction: (String) -> Unit, modifier: Modifier = Modifier) {
+    val colors = KeelTheme.colors
+    val shape = RoundedCornerShape(KeelTheme.shapes.large.dp)
+    Column(
+        modifier
+            .width(StreamCardWidth)
+            .clip(shape)
+            .background(colors.surface.color)
+            .border(1.dp, colors.border.color, shape)
+            .lockedBy(item.action)
+            .clickable(enabled = item.action != null, role = Role.Button) { item.action?.let(onAction) }
+            .alpha(if (item.muted) 0.55f else 1f),
+    ) {
+        Box(Modifier.fillMaxWidth().height(120.dp).background(colors.surfaceSecondary.color), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(colors.surface.color), contentAlignment = Alignment.Center) {
+                Icon(KeelIcons.Play, contentDescription = null, tint = colors.textPrimary.color, modifier = Modifier.size(20.dp))
+            }
+            item.duration?.let {
+                Text(
+                    it,
+                    style = KeelTheme.typography.labelSmall,
+                    color = colors.textPrimary.color,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(Spacing.s)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(colors.surface.color)
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
+        Column(Modifier.padding(horizontal = Spacing.m - 2.dp, vertical = Spacing.s + 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(item.title, style = KeelTheme.typography.labelLarge, color = colors.textPrimary.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                item.platforms.forEach { KeelPlatformMark(it) }
+                item.meta?.let { Text(it, style = KeelTheme.typography.bodySmall, color = colors.textSecondary.color, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+        }
+    }
+}
+
+private val StreamCardWidth = 220.dp
