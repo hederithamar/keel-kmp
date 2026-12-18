@@ -96,6 +96,7 @@ service cloud.firestore {
     }
 
     // What they chose for the app: their reminder, which notices they get and whether they appear in the list of people.
+    // The notice switches are the base's and the project's own (`projectNoticeKeys()`, in 91-project-notices.rules).
     function validPreferences(d) {
       return !('preferences' in d)
         || (d.preferences is map
@@ -110,10 +111,8 @@ service cloud.firestore {
                     && d.preferences.reminder.days is list && d.preferences.reminder.days.size() <= 7))
             && (!('notices' in d.preferences)
                 || (d.preferences.notices is map
-                    && d.preferences.notices.keys().hasOnly(['general', 'branch', 'groups'])
-                    && d.preferences.notices.get('general', true) is bool
-                    && d.preferences.notices.get('branch', true) is bool
-                    && d.preferences.notices.get('groups', true) is bool)));
+                    && d.preferences.notices.keys().hasOnly(['general', 'branch', 'groups'].concat(projectNoticeKeys()))
+                    && d.preferences.notices.values().hasOnly([true, false]))));
     }
 
     // An optional list of up to [max] items (group ids, steps already seen).
@@ -895,6 +894,16 @@ service cloud.firestore {
     // It goes together with the app's access (`AccessRepository` in the graph): both open at the same time.
     function accessIsOpen() {
       return false;
+    }
+
+    // ===== rules/91-project-notices.rules =====
+    // ---------- Project notice kinds ----------
+    // This file is yours: the base ships it once and never touches it again.
+
+    // The notice switches a project adds to the base's (`general`, `branch`, `groups`) in `users/{uid}.preferences.notices`,
+    // e.g. ['events']. Each one is a yes or no, like the base's.
+    function projectNoticeKeys() {
+      return [];
     }
 
     // What no rule names is neither read nor written.

@@ -21,6 +21,9 @@ you have to do** (if anything). A version that asks for nothing says so.
   keeps its name in a minified (R8) Android build. `routeName<T>()` gives that name without writing it by hand.
 - The language step in Profile only appears when the app ships more than one language.
 - `isDarkTheme()` is public, for a project's own pieces that draw differently in the dark.
+- A project can add its own notice switches to `preferences.notices` (next to `general`, `branch` and `groups`)
+  without touching the base's rules: it lists them in `projectNoticeKeys()`, in the new
+  `backend/firebase/rules/91-project-notices.rules` (yours). Every switch must be a yes or no.
 
 **What changes in your project**
 

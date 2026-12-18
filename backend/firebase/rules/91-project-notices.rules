@@ -1,0 +1,8 @@
+// ---------- Project notice kinds ----------
+// This file is yours: the base ships it once and never touches it again.
+
+// The notice switches a project adds to the base's (`general`, `branch`, `groups`) in `users/{uid}.preferences.notices`,
+// e.g. ['events']. Each one is a yes or no, like the base's.
+function projectNoticeKeys() {
+  return [];
+}

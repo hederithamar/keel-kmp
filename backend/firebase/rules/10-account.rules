@@ -44,6 +44,7 @@ function validConsent(d) {
 }
 
 // What they chose for the app: their reminder, which notices they get and whether they appear in the list of people.
+// The notice switches are the base's and the project's own (`projectNoticeKeys()`, in 91-project-notices.rules).
 function validPreferences(d) {
   return !('preferences' in d)
     || (d.preferences is map
@@ -58,10 +59,8 @@ function validPreferences(d) {
                 && d.preferences.reminder.days is list && d.preferences.reminder.days.size() <= 7))
         && (!('notices' in d.preferences)
             || (d.preferences.notices is map
-                && d.preferences.notices.keys().hasOnly(['general', 'branch', 'groups'])
-                && d.preferences.notices.get('general', true) is bool
-                && d.preferences.notices.get('branch', true) is bool
-                && d.preferences.notices.get('groups', true) is bool)));
+                && d.preferences.notices.keys().hasOnly(['general', 'branch', 'groups'].concat(projectNoticeKeys()))
+                && d.preferences.notices.values().hasOnly([true, false]))));
 }
 
 // An optional list of up to [max] items (group ids, steps already seen).

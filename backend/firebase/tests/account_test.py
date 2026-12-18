@@ -88,6 +88,8 @@ allowed("my preferences without a reminder or list", patch(ana, ME, {"preference
 denied("a reminder at minute 1440", patch(ana, ME, {"preferences": m(reminder=m(enabled=b(True), minute=i(1440), days=arr()))}))
 denied("a reminder with 8 days", patch(ana, ME, {"preferences": m(reminder=m(enabled=b(True), minute=i(1), days=arr(*[i(n) for n in range(8)])))}))
 denied("notices with a key that is not Keel's", patch(ana, ME, {"preferences": m(notices=m(general=b(True), other=b(True)))}))
+denied("a notice switch that is not yes or no", patch(ana, ME, {"preferences": m(notices=m(general=s("yes")))}))
+denied("a notice switch as a number", patch(ana, ME, {"preferences": m(notices=m(branch=i(1)))}))
 denied("preferences with an extra field", patch(ana, ME, {"preferences": m(theme=s("dark"))}))
 denied("listed that is not yes or no", patch(ana, ME, {"preferences": m(listed=s("yes"))}))
 allowed("changing my profile without access (I have not redeemed the code yet)", patch(outside, f"users/{outside_uid}", {"name": s("Fuera")}))

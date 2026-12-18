@@ -29,6 +29,7 @@ when pulling its improvements:
 | `40-purchases.rules` | base | What each person bought (`purchases/{uid}`): only the server writes it. `hasPlan('pro')` for what is paid |
 | `50-settings.rules` | base | `config/flags`: the feature flags the server turns on or off for everyone. Anyone reads it; whoever operates the app writes it |
 | `90-project.rules` | **yours** | Whether the app is open, and the rules for your collections |
+| `91-project-notices.rules` | **yours** | The notice switches your project adds to the base's in `preferences.notices` (`projectNoticeKeys()`) |
 
 For a new project collection: add it in `90-project.rules` (or in another file of yours, e.g.
 `50-appointments.rules`) and ask about permissions with `can('permission', place)`, never by role name:
