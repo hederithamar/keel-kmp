@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.common.ThemePreference
 import dev.keel.foundation.designsystem.component.KeelButton
@@ -35,7 +36,8 @@ import dev.zacsweers.metro.binding
 
 /**
  * Profile › The app › Appearance: light, dark or like the phone. It is not offered in onboarding ([isDone] always): the
- * app already starts like the phone. The change shows at once, without leaving the screen.
+ * app already starts as the project says (`app.theme`). The change shows at once, without leaving the screen. Each
+ * option carries a stable id for end-to-end tests: `<step id>.<option>` (`apariencia.light`).
  */
 @Inject
 @ContributesIntoSet(AppScope::class, binding = binding<OnboardingStep>())
@@ -68,6 +70,7 @@ class ThemeStep(private val settings: ThemeSettings) : OnboardingStep {
                             title = option.label,
                             subtitle = if (option == ThemePreference.System) Texts.Profile.Theme.systemDetail else null,
                             onClick = { settings.set(option) },
+                            modifier = Modifier.testTag("$id.${option.name.lowercase()}"),
                             contentPadding = PaddingValues(vertical = Spacing.s),
                             trailing = {
                                 RadioButton(

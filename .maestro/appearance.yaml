@@ -1,0 +1,19 @@
+# Flow: choose the appearance
+# Intent: Profile › Appearance changes the app to dark at once and back to the default without leaving the screen,
+# through the options' stable ids (`apariencia.<option>`).
+appId: ${APP_ID}
+---
+- runFlow: shared/enter.yaml
+- tapOn: "Your profile"
+- scrollUntilVisible:
+    element: "Appearance"
+    direction: DOWN
+- tapOn: "Appearance"
+- tapOn:
+    id: "apariencia.dark"
+- assertVisible:
+    id: "apariencia.dark"
+- tapOn:
+    id: "apariencia.system"
+- tapOn: "Done"
+- assertVisible: "Appearance"

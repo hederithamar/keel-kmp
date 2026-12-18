@@ -28,6 +28,11 @@ class Identity(private val values: Properties, private val file: String = "ident
         get() = (values.getProperty("app.privacyPath")?.trim()?.trim('/')?.ifBlank { null } ?: "privacy") + "/"
     /** The site the content comes from, if it is not the app's own (optional; empty if not said). */
     val sourceSite: String get() = values.getProperty("app.sourceSite").orEmpty().trim()
+    /** How the app looks until the person chooses (optional): `system` (like the phone, if not said), `light` or `dark`. */
+    val theme: String
+        get() = (values.getProperty("app.theme")?.trim()?.lowercase()?.ifBlank { null } ?: "system")
+            .takeIf { it in setOf("system", "light", "dark") }
+            ?: throw GradleException("$file: app.theme is system, light or dark")
     val contactEmail: String get() = required("app.contactEmail")
     val owner: String get() = required("app.owner")
     val ownerAddress: String get() = values.getProperty("app.ownerAddress").orEmpty().trim()

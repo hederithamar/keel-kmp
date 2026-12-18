@@ -53,6 +53,7 @@ abstract class GenerateKeelBuildConfig : DefaultTask() {
     @get:Input abstract val identitySite: Property<String>
     @get:Input abstract val identityPrivacyPath: Property<String>
     @get:Input abstract val identitySourceSite: Property<String>
+    @get:Input abstract val identityTheme: Property<String>
     @get:Input abstract val identityContactEmail: Property<String>
     @get:Input abstract val identityOwner: Property<String>
     @get:Input abstract val identityOwnerAddress: Property<String>
@@ -115,6 +116,8 @@ abstract class GenerateKeelBuildConfig : DefaultTask() {
             |    const val PRIVACY_PATH: String = ${literal(identityPrivacyPath.get())}
             |    /** The site the content comes from, if it is not the app's own; empty if it is. */
             |    const val SOURCE_SITE: String = ${literal(identitySourceSite.get())}
+            |    /** How the app looks until the person chooses: `system`, `light` or `dark` (identity.properties › app.theme). */
+            |    const val THEME: String = ${literal(identityTheme.get())}
             |    const val CONTACT_EMAIL: String = ${literal(identityContactEmail.get())}
             |    /** Who is responsible for the data (privacy notice). */
             |    const val OWNER: String = ${literal(identityOwner.get())}
@@ -173,6 +176,7 @@ val generateKeelBuildConfig = tasks.register<GenerateKeelBuildConfig>("generateK
     identitySite.set(identity.site)
     identityPrivacyPath.set(identity.privacyPath)
     identitySourceSite.set(identity.sourceSite)
+    identityTheme.set(identity.theme)
     identityContactEmail.set(identity.contactEmail)
     identityOwner.set(identity.owner)
     identityOwnerAddress.set(identity.ownerAddress)

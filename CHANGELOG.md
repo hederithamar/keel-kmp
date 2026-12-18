@@ -28,6 +28,10 @@ you have to do** (if anything). A version that asks for nothing says so.
   `accountDeletions/{uid}` (`uid`, `name`, `reason`, `note?`, `by`, `byName`, `state: pending`, `at`) makes the new
   `account_deletion_requested` function delete what the person would delete themselves and their sign-in account. Never
   one's own account nor another admin's. The base brings the rules and the function; the screen is the project's.
+- `identity.properties › app.theme` (`system`, `light` or `dark`; optional, `system` if not said) is how the app looks
+  until the person chooses in Profile › Appearance (`AppIdentity.THEME`, `ThemePreference.Default`). Nothing is saved
+  on the phone while the person keeps that default. The appearance options carry stable ids for end-to-end tests
+  (`apariencia.system`, `apariencia.light`, `apariencia.dark`, from the step's id).
 
 **What changes in your project**
 
