@@ -9,6 +9,7 @@
 // admins/{uid}                 whoever operates the app: created by hand in the Firebase console.
 // betaTesters/{uid}            who already has access while the app is closed: created when redeeming a code.
 // invites/{code}               single-use codes, valid for up to 14 days.
+// accountDeletions/{uid}       whoever operates the app asks to delete someone else's account (a server function does it).
 
 // A chosen branch: a reference to the public directory, with no personal data.
 function validBranchRef(b) {
@@ -286,4 +287,25 @@ match /betaTesters/{uid} {
     && redeems(request.resource.data.invite);
   // The person deletes it with their account; whoever operates the app removes their access.
   allow delete: if isOwner(uid) || isAdmin();
+}
+
+// ---------- Deleting another person's account ----------
+// accountDeletions/{uid}: whoever operates the app asks to delete an account and the `account_deletion_requested`
+// function deletes their data and their sign-in account (that needs the Admin SDK). Fields: uid, name, reason, note?,
+// by, byName, state ('pending'), at. It stays as the record of who deleted it, when and why; the function removes the
+// name when it is done. Nobody changes or deletes it from the app. Never one's own account nor another admin's.
+match /accountDeletions/{uid} {
+  allow read: if isAdmin();
+  allow create: if isAdmin()
+    && uid != request.auth.uid
+    && !exists(/databases/$(database)/documents/admins/$(uid))
+    && request.resource.data.keys().hasOnly(['uid', 'name', 'reason', 'note', 'by', 'byName', 'state', 'at'])
+    && request.resource.data.uid == uid
+    && request.resource.data.name is string && request.resource.data.name.size() <= 100
+    && request.resource.data.reason in ['requested', 'spam', 'conduct', 'other']
+    && optText(request.resource.data, 'note', 500)
+    && request.resource.data.by == request.auth.uid
+    && request.resource.data.byName is string && request.resource.data.byName.size() <= 100
+    && request.resource.data.state == 'pending'
+    && request.resource.data.at == request.time;
 }

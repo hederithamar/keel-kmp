@@ -24,6 +24,10 @@ you have to do** (if anything). A version that asks for nothing says so.
 - A project can add its own notice switches to `preferences.notices` (next to `general`, `branch` and `groups`)
   without touching the base's rules: it lists them in `projectNoticeKeys()`, in the new
   `backend/firebase/rules/91-project-notices.rules` (yours). Every switch must be a yes or no.
+- Whoever operates the app can delete another person's account (`account.delete`): writing
+  `accountDeletions/{uid}` (`uid`, `name`, `reason`, `note?`, `by`, `byName`, `state: pending`, `at`) makes the new
+  `account_deletion_requested` function delete what the person would delete themselves and their sign-in account. Never
+  one's own account nor another admin's. The base brings the rules and the function; the screen is the project's.
 
 **What changes in your project**
 

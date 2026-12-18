@@ -24,6 +24,7 @@ python3 -I tools/components.py --check
 
 echo "2/5 Server: functions and rules in the emulator"
 python3 -I backend/firebase/functions/test_role_notices.py
+python3 -I backend/firebase/functions/test_account_deletion.py
 python3 -I backend/firebase/functions/test_purchases.py
 python3 -I backend/firebase/functions/test_purchases_functions.py
 if command -v firebase >/dev/null 2>&1; then

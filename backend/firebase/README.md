@@ -89,6 +89,11 @@ invites/{code}                       single-use codes (for app access and for a 
 - `role_requested`: notifies whoever reviews a new request (the closest role of whoever grants it that has someone; if
   there is nobody, whoever operates the app) and whoever requested it when it is rejected. A given request sends at
   most one notice every 24 h.
+- `account_deletion_requested`: deletes another person's account when whoever operates the app writes
+  `accountDeletions/{uid}` (permission `account.delete`, admin only). It checks again who asked and deletes the same as
+  when the person deletes their own account (profile with everything inside it, "Love" subtracting the count, roles,
+  requests, reports, access) and then their sign-in account. The request stays as the record of who, when and why
+  (`state: done` or `failed` with `error`), without the name. What decides it is in `account_deletion.py`.
 
 The notices reach the phones in `users/{uid}/devices` and open `roles` in the app. What decides when and what is sent
 is in `role_notices.py`, and what it says, in each language, in `config/texts/push.toml` (from which
@@ -118,7 +123,7 @@ python3 -I tools/roles.py --check && python3 -I tools/rules.py --check
 ```
 
 ```bash
-python3 -I backend/firebase/functions/test_role_notices.py
+python3 -I backend/firebase/functions/test_role_notices.py && python3 -I backend/firebase/functions/test_account_deletion.py
 ```
 
 ```bash
