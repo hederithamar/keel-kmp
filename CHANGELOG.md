@@ -39,6 +39,9 @@ you have to do** (if anything). A version that asks for nothing says so.
 - Payments: `PayResult.Pending` and the failure `PaymentPending`, for a purchase the store is still waiting for (a cash
   payment, a parent's permission); before it looked like a failed one. If your project has a `when` over `PayResult`, add
   the case. RevenueCat's Test Store key no longer closes a store build: purchases are unavailable there.
+- Published content in several languages: `en/screens/home.json`, `es/screens/home.json`… are asked for without the
+  language and come in the person's, or whole in the fallback's ([README](foundation/content/README.md)).
+  `HostedContent.language(path)` says which one it came in. Files without a language stay as they are.
 
 **What changes in your project**
 

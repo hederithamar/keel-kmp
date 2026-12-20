@@ -1,11 +1,13 @@
 package dev.keel.foundation.content
 
+import dev.keel.foundation.common.AppLanguage
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.common.attempt
 import dev.keel.foundation.common.AppConfig
 import dev.keel.foundation.common.AppVersion
 import dev.keel.foundation.domain.NoCrashReporter
 import dev.keel.foundation.domain.AppVisibility
+import dev.keel.foundation.domain.LanguageSettings
 import dev.keel.foundation.domain.ContentSignals
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -76,6 +78,10 @@ import kotlinx.serialization.json.Json
  * The saved one only if this same build downloaded it: a copy from an earlier build is older than the one the app
  * ships with, so `get` returns null and whoever asks uses the bundled one (desktop used to stay with a home screen
  * from weeks ago). That way new content does not reach an app that cannot display it.
+ *
+ * **Languages:** whoever asks names the file without its language ("screens/home.json") and gets it in the person's:
+ * `{language}/{path}`, or the fallback language's if that one is not published, or `{path}` if it has no languages
+ * ([ContentLanguages]). The fallback is per file: a file never mixes languages. [language] says which one it came in.
  */
 interface HostedContent {
     /** Paths whose saved content stopped being current after a check: whoever shows them requests them again. */
@@ -92,6 +98,12 @@ interface HostedContent {
      * when the person is about to send it. Null with no network or if it does not exist.
      */
     suspend fun bytes(path: String): ByteArray? = null
+
+    /** The language [path] comes in for this person ("es"): the app's, or the fallback's when it is not translated yet. */
+    fun language(path: String): String = AppLanguage.code
+
+    /** The person changed the app's language: what comes in another file now is announced in [changes]. */
+    suspend fun languageChanged() {}
 
     /** Checks the manifest if it has expired (or always, with [force]). */
     suspend fun sync(force: Boolean = false)
@@ -156,6 +168,22 @@ class ManifestHostedContent(
 
     override val release: String? get() = manifest?.release
 
+    /** Where [path] can be, best first: the person's language, the fallback's and the file with no language. */
+    private fun places(path: String, manifest: Manifest? = this.manifest): List<String> = ContentLanguages.places(path).filter {
+        // A translation that needs a newer app gives way to the fallback's file; that one follows its own rule (see `fetch`).
+        it == path || (it in manifest?.files.orEmpty() && (ContentLanguages.isFallback(it) || !tooNew(it, manifest)))
+    }
+
+    override fun language(path: String): String = ContentLanguages.of(places(path).first())
+
+    override suspend fun languageChanged() {
+        val translated = manifest?.files.orEmpty().keys.filter { ContentLanguages.withoutLanguage(it) != it }
+        translated.map(ContentLanguages::withoutLanguage).toSet().takeIf { it.isNotEmpty() }?.let { _changes.emit(it) }
+    }
+
+    /** The saved copy in the best language there is one in: without network, better in another language than nothing. */
+    override fun cached(path: String): String? = places(path).firstNotNullOfOrNull(::saved)
+
     /** This app's version, for each file's minimum version (tests set another). */
     internal var appVersion: String = AppVersion.name
 
@@ -176,7 +204,7 @@ class ManifestHostedContent(
     override val changes: SharedFlow<Set<String>> = _changes.asSharedFlow()
 
     /** From its file; what was stored before (in `Settings`) moves to a file the first time and is removed from `Settings`. */
-    override fun cached(path: String): String? {
+    private fun saved(path: String): String? {
         files.read(path)?.let { return it }
         if (files is SettingsContentFiles) return null
         val old = settings.getStringOrNull(SettingsContentFiles.KEY + path) ?: return null
@@ -215,15 +243,21 @@ class ManifestHostedContent(
             } ?: return
             checkedAt = now()
             response.headers[HttpHeaders.ETag]?.let { settings.putString(KEY_ETAG, it) } ?: settings.remove(KEY_ETAG)
-            val previous = manifest?.files.orEmpty()
+            val before = manifest
+            val previous = before?.files.orEmpty()
             manifest = fresh
             settings.putString(KEY_MANIFEST, json.encodeToString(Manifest.serializer(), fresh))
             // What is saved and no longer matches: tell whoever shows it so they request it again.
             // Also what now requires a newer version and was saved by an earlier build: that copy stops being shown
             // and whoever asks for it falls back to the bundled one.
             val stale = fresh.files.filter { (path, hash) ->
-                cached(path) != null && if (tooNew(path, fresh)) previous[path] != hash && savedByOlderBuild(path) else previous[path] != hash
-            }.keys
+                saved(path) != null && if (tooNew(path, fresh)) previous[path] != hash && savedByOlderBuild(path) else previous[path] != hash
+            }.keys.mapTo(mutableSetOf(), ContentLanguages::withoutLanguage)
+            // And what is now published in the person's language and they were reading in another.
+            fresh.files.keys.map(ContentLanguages::withoutLanguage).toSet().filterTo(stale) { path ->
+                val old = places(path, before).first()
+                old != places(path, fresh).first() && saved(old) != null
+            }
             if (stale.isNotEmpty()) _changes.emit(stale)
         }
     }
@@ -236,7 +270,7 @@ class ManifestHostedContent(
 
     /** What is saved for [path], if it is up to date according to the last known manifest (the previous run's one works). */
     private fun savedUpToDate(path: String): String? {
-        val body = cached(path) ?: return null
+        val body = saved(path) ?: return null
         if (tooNew(path, manifest)) return body.takeUnless { savedByOlderBuild(path) }
         val expected = manifest?.files?.get(path)
         val fresh = if (expected != null) settings.getStringOrNull(KEY_HASH + path) == expected
@@ -247,7 +281,7 @@ class ManifestHostedContent(
     override suspend fun bytes(path: String): ByteArray? {
         val url = base ?: return null
         return attempt {
-            val response = httpClient().get("$url/$path")
+            val response = httpClient().get("$url/${places(path).first()}")
             if (response.status.isSuccess()) response.readRawBytes() else null
         }.getOrNull()
     }
@@ -258,15 +292,21 @@ class ManifestHostedContent(
         // last known one: it is returned now and the check continues in the background. If it changed, [changes] announces
         // it and the next `get` downloads it. That way no screen waits on the network to show what it already has.
         if (syncDue()) {
-            savedUpToDate(path)?.let { saved ->
+            savedUpToDate(places(path).first())?.let { saved ->
                 if (backgroundSync?.isActive != true) backgroundSync = background.launch { sync() }
                 return saved
             }
         }
         sync()
+        val places = places(path)
+        return fetch(url, places.first()) ?: places.drop(1).firstNotNullOfOrNull(::saved)
+    }
+
+    /** The file as it is on the server ([path] already with its language): the saved copy if it is up to date; if not, downloaded. */
+    private suspend fun fetch(url: String, path: String): String? {
         val lock = locksLock.withLock { fetchLocks.getOrPut(path) { Mutex() } }
         return lock.withLock {
-            val body = cached(path)
+            val body = saved(path)
             if (tooNew(path, manifest)) return@withLock body.takeUnless { savedByOlderBuild(path) }
             val expected = manifest?.files?.get(path)
             val stored = settings.getStringOrNull(KEY_HASH + path)
@@ -319,6 +359,21 @@ class ManifestHostedContent(
     }
 }
 
+/** Where a file that comes in several languages is: `{language}/{path}`. */
+internal object ContentLanguages {
+    private val fallback: String get() = Texts.languages.first()
+
+    fun places(path: String): List<String> =
+        listOf("${Texts.languages[AppLanguage.index(Texts.languages)]}/$path", "$fallback/$path", path).distinct()
+
+    fun isFallback(place: String): Boolean = place.startsWith("$fallback/")
+
+    /** The language of a file on the server; one with no language is in the fallback's. */
+    fun of(place: String): String = place.substringBefore('/').takeIf { it in Texts.languages } ?: fallback
+
+    fun withoutLanguage(place: String): String = if (place.substringBefore('/') in Texts.languages) place.substringAfter('/') else place
+}
+
 /**
  * Checks the manifest at startup, so each screen already knows whether what is saved is up to date. Short: with no
  * network, it moves on. Afterwards, also when returning to the app and when an urgent-fix push arrives
@@ -329,6 +384,7 @@ class ManifestHostedContent(
 class ContentInitializer(
     private val content: HostedContent,
     private val updates: AppUpdates,
+    private val languages: LanguageSettings,
     // Optional: an app without foundation:analytics carries on the same.
     private val analytics: AnalyticsTracker = NoAnalytics,
     private val crashes: CrashReporter = NoCrashReporter,
@@ -349,6 +405,7 @@ class ContentInitializer(
             scope.launch {
                 AppVisibility.foreground.drop(1).filter { it }.collect { attempt { content.sync() } }
             }
+            scope.launch { languages.chosen.drop(1).collect { content.languageChanged() } }
             // Urgent fix: a silent push asks to check now, without waiting for the return or the 10 minutes.
             scope.launch { syncOnSignals(ContentSignals.events, content) }
         }

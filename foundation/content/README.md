@@ -11,7 +11,7 @@ Package `dev.keel.foundation.content`, in `src/commonMain`.
 
 | File | What is in it |
 |---|---|
-| `HostedContent.kt` | The `HostedContent` interface, its `ManifestHostedContent` implementation, the `Manifest` model (`internal`), `ContentInitializer` and `syncOnSignals` |
+| `HostedContent.kt` | The `HostedContent` interface, its `ManifestHostedContent` implementation, `ContentLanguages` (where a file is in each language), the `Manifest` model (`internal`), `ContentInitializer` and `syncOnSignals` |
 | `AppUpdates.kt` | `AppUpdates`, `AppUpdateState` and `HostedAppUpdates`: reads `config/app.json` and says whether this version must update now (`minSupported`), before a date (`upcoming`) or whether there is a new one (`latest`, `latestBy`). Also `contentPlatform` (`"android"`, `"ios"` or `"desktop"`) |
 | `ContentFiles.kt` and `ContentFiles.<platform>.kt` | Where each file's text is stored: `FileContentFiles` (a folder per platform) or `SettingsContentFiles` as a fallback |
 
@@ -46,6 +46,12 @@ class CatalogSource(private val content: HostedContent) {
   `files` carries a hash per file (any text that changes when the file changes); `minApp`, the minimum app version
   that each file declaring it requires. Keel doesn't ship the tool that generates it: it is part of your project's
   backend.
+
+- **A file in several languages** is published once per language, under its code: `en/screens/home.json` and
+  `es/screens/home.json`. Whoever asks names it without the language (`get("screens/home.json")`) and gets the person's;
+  if that one isn't published (or asks for a newer app), the fallback's (the first in `Texts.languages`); if it has no
+  languages, the file at its own path. `language(path)` says which one it came in, so the screen can say it isn't
+  translated yet. A file never mixes languages. When the person changes the language, `changes` announces those files.
 
 ## How it flows
 
@@ -141,7 +147,7 @@ flowchart LR
   a new deployment downloads only what changed and announces it; offline, the last copy; on the next launch what is
   stored is delivered right away and the check runs in the background; an unchanged manifest isn't downloaded again;
   `observe`; the validity of what is outside the manifest; `minApp`; the copy from an earlier build; `bytes` and
-  `release`.
+  `release`; a file in several languages, its fallback, changing the language and a translation published later.
 - `AppUpdatesTest`: required, available, up to date, per platform, deadline, "later" and badly written versions.
 - `ContentSignalsTest`: a notice checks the manifest with force; two in a row, only once; after 30 s, another.
 

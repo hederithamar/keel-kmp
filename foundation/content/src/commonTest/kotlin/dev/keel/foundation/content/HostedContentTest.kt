@@ -1,6 +1,7 @@
 package dev.keel.foundation.content
 
 import dev.keel.foundation.common.AppConfig
+import dev.keel.foundation.common.AppLanguage
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -12,6 +13,7 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -198,5 +200,78 @@ class HostedContentTest {
         assertEquals(null, c.release)
         c.sync(force = true)
         assertEquals("2026.11.26.1", c.release)
+    }
+
+    // --- Languages (the fallback is the first one in Texts.languages: English) ---
+
+    private fun translated() {
+        manifest = """{"files":{"en/screens/home.json":"n1","es/screens/home.json":"e1","en/guides/1.json":"n1"}}"""
+        bodies = mutableMapOf("en/screens/home.json" to "home", "es/screens/home.json" to "inicio", "en/guides/1.json" to "guide")
+    }
+
+    @AfterTest fun backToSystemLanguage() { AppLanguage.chosen = null }
+
+    @Test
+    fun eachFileComesInThePersonsLanguageOrWholeInTheFallback() = runTest {
+        translated()
+        AppLanguage.chosen = "es-MX"
+        val c = content()
+        assertEquals("inicio", c.get("screens/home.json"))
+        assertEquals("es", c.language("screens/home.json"))
+        assertEquals("guide", c.get("guides/1.json"))
+        assertEquals("en", c.language("guides/1.json"))
+    }
+
+    @Test
+    fun aLanguageTheAppDoesNotSpeakReadsTheFallback() = runTest {
+        translated()
+        AppLanguage.chosen = "fr"
+        assertEquals("home", content().get("screens/home.json"))
+    }
+
+    @Test
+    fun aFileWithoutLanguagesStillComesFromItsOwnPath() = runTest {
+        AppLanguage.chosen = "es"
+        assertEquals("home v1", content().get("screens/home.json"))
+        assertEquals("x", content().get("extra.json"))
+    }
+
+    @Test
+    fun aTranslationThatNeedsANewerAppGivesWayToTheFallback() = runTest {
+        translated()
+        manifest = manifest.dropLast(1) + ""","minApp":{"es/screens/home.json":"99.0.0"}}"""
+        AppLanguage.chosen = "es"
+        assertEquals("home", content().get("screens/home.json"))
+    }
+
+    @Test
+    fun changingTheLanguageAnnouncesWhatComesInAnotherFile() = runTest {
+        translated()
+        AppLanguage.chosen = "en"
+        val c = content()
+        assertEquals("home", c.get("screens/home.json"))
+        val changed = async { c.changes.first() }
+        yield()
+        AppLanguage.chosen = "es"
+        c.languageChanged()
+        assertTrue("screens/home.json" in changed.await())
+        // Without network, better in the other language than nothing.
+        offline = true
+        assertEquals("home", c.get("screens/home.json"))
+    }
+
+    @Test
+    fun aTranslationPublishedLaterReplacesTheFallback() = runTest {
+        translated()
+        AppLanguage.chosen = "es"
+        val c = content()
+        assertEquals("guide", c.get("guides/1.json"))
+        manifest = """{"files":{"en/guides/1.json":"n1","es/guides/1.json":"e1"}}"""
+        bodies["es/guides/1.json"] = "guía"
+        val changed = async { c.changes.first() }
+        yield()
+        c.sync(force = true)
+        assertEquals(setOf("guides/1.json"), changed.await())
+        assertEquals("guía", c.get("guides/1.json"))
     }
 }
