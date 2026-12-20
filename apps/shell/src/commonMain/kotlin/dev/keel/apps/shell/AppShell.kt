@@ -18,6 +18,7 @@ import dev.keel.foundation.designsystem.motion.KeelMotion
 import dev.keel.foundation.designsystem.motion.KeelSharedOpen
 import dev.keel.foundation.designsystem.motion.KeelSharedTransitions
 import androidx.compose.animation.slideInVertically
+import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.togetherWith
@@ -307,6 +308,8 @@ private fun AppNavDisplay(navigator: Navigator, screens: NavScreens, motion: Kee
                 rememberViewModelStoreNavEntryDecorator(),
                 rememberSettledDecorator(navigator),
             ),
+            // A screen registered as a sheet (`DialogSceneStrategy.dialog`) goes on top of the one that opened it.
+            sceneStrategies = listOf(DialogSceneStrategy()),
             transitionSpec = { navMotion.forward(this) },
             popTransitionSpec = { navMotion.pop(this) },
             // The back gesture (Android 14+ and iOS) uses the back one.
