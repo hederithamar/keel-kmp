@@ -127,8 +127,8 @@ fun AppShell(
         // Before any navigation (like `routeAction` in the app): a turned-off section does not open from anywhere.
         dev.keel.foundation.navigation.SectionGate.intercept = graph.sectionLocks::intercept
         val motion by graph.motionSettings.preference.collectAsState()
-        // The language the person chose in Profile (or the phone's). On changing it, the app is repainted from the
-        // start in the new language: the texts are normal strings and do not announce by themselves that they changed.
+        // The language the person chose in Profile (or the phone's). On changing it, the app is repainted in the new
+        // language and the person stays on the screen they were on.
         val language by graph.languageSettings.chosen.collectAsState()
         // Profile › Appearance: light, dark or like the phone. The system finds out so its bars match.
         val theme by graph.themeSettings.preference.collectAsState()
@@ -139,7 +139,8 @@ fun AppShell(
             animated = remember(flagChanges) { graph.featureFlags.isOn(dev.keel.foundation.domain.Flags.ThemeCurtain) },
         )
         val dark = curtain.dark
-        androidx.compose.runtime.key(language) {
+        val openScreens = remember { OpenScreens(StartupRoute) }
+        RepaintOnLanguageChange(language) {
         KeelTheme(spec = themeSpec, darkTheme = dark, motion = motion) {
             dev.keel.foundation.designsystem.component.AppAppearance(dark = dark, forced = theme.dark != null)
             // In view or in the background (e.g. unread notices are reminded when leaving the app).
@@ -242,7 +243,7 @@ fun AppShell(
                 CompositionLocalProvider(dev.keel.foundation.designsystem.component.LocalCitationOpener provides citationOpener, linker) {
                 // The transition from the card (KeelSharedTransitions) needs to wrap all of the navigation.
                 KeelSharedTransitions {
-                AppNavDisplay(navigator, navScreens, motion, hubSegment)
+                AppNavDisplay(navigator, navScreens, motion, hubSegment, openScreens)
                 }
                 }
                 onNavigationReady(navigator)
@@ -293,9 +294,13 @@ private fun SideNavFrame(
  * system closed the app in the background); the routes it knows how to save are those registered at startup.
  */
 @Composable
-private fun AppNavDisplay(navigator: Navigator, screens: NavScreens, motion: KeelMotion, hubSegment: (NavKey) -> Int?) {
-    val stack = rememberNavBackStack(remember { screens.configuration }, StartupRoute)
-    remember(stack) { navigator.attach(stack) }
+private fun AppNavDisplay(navigator: Navigator, screens: NavScreens, motion: KeelMotion, hubSegment: (NavKey) -> Int?, open: OpenScreens) {
+    val initial = remember { open.initial().toTypedArray() }
+    val stack = rememberNavBackStack(remember { screens.configuration }, *initial)
+    remember(stack) {
+        open.follow(stack)
+        navigator.attach(stack)
+    }
     val navMotion = remember(motion, hubSegment) { NavMotion(motion, hubSegment) }
     CompositionLocalProvider(LocalSegmentArrivals provides rememberSegmentArrivals(navigator, hubSegment)) {
         NavDisplay(

@@ -18,6 +18,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.swing)
 
     // The desktop smoke test: the whole app inside a Compose test on JVM, with the fake backend.
+    // The smoke test reads the graph (it changes the language): it needs to see what it is made of.
+    testImplementation(projects.apps.shell)
+    testImplementation(projects.foundation.dashboard)
     testImplementation(kotlin("test"))
     testImplementation(libs.compose.ui.test)
     testImplementation(projects.foundation.data)

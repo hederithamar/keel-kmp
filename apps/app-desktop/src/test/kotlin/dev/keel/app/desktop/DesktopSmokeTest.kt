@@ -14,13 +14,14 @@ import androidx.compose.ui.test.runComposeUiTest
 import dev.keel.app.KeelApp
 import dev.keel.app.createAppGraph
 import dev.keel.foundation.common.AppLanguage
+import dev.keel.foundation.common.Texts
 import dev.keel.foundation.data.local.InMemorySecureStore
 import kotlin.test.Test
 
 /**
  * The desktop smoke test: the whole app (the same [KeelApp] as the window) inside a Compose test, with the
  * fake backend. It checks that it starts, that the demo account signs in, that it reaches home through
- * onboarding, and that in Profile › My roles a code is created and redeemed. If a change breaks the graph, navigation or startup, it fails here without opening a window.
+ * onboarding, that in Profile › My roles a code is created and redeemed, and that changing the language stays there. If a change breaks the graph, navigation or startup, it fails here without opening a window.
  */
 @OptIn(ExperimentalTestApi::class)
 class DesktopSmokeTest {
@@ -51,11 +52,26 @@ class DesktopSmokeTest {
         AppLanguage.chosen = "en"
         val graph = createAppGraph(secureStore = InMemorySecureStore())
         setContent { KeelApp(graph) }
-        runCatching { walkthrough() }.onFailure {
+        runCatching {
+            walkthrough()
+            changesLanguageInPlace { graph.languageSettings.set("es") }
+        }.onFailure {
             println("SMOKE FAILED: ${it::class.simpleName}: ${it.message?.take(300)}")
             println("SMOKE SCREEN: " + texts().take(40).joinToString(" | ") { t -> t.take(50) })
             throw it
         }
+        AppLanguage.chosen = null
+    }
+
+    /** Changing the language repaints the app, and the person stays on the screen they were on (My roles). */
+    private fun ComposeUiTest.changesLanguageInPlace(change: () -> Unit) {
+        val before = Texts.Roles.redeemTitle
+        check(has(before)) { "It is not on My roles" }
+        ui(change)
+        waitForIdle()
+        val after = Texts.Roles.redeemTitle
+        check(after != before) { "The language did not change" }
+        waitFor(after)
     }
 
     private fun ComposeUiTest.walkthrough() {
