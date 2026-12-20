@@ -22,6 +22,7 @@ They can't conflict: the base doesn't have these files (or created them once and
 | `config/texts/project/` | Your texts, your languages and whatever you change about a base text |
 | `backend/firebase/rules/90-project.rules` | The rules for your collections |
 | `backend/firebase/rules/91-project-notices.rules` | Your own notice switches in `preferences.notices` (`projectNoticeKeys()`) |
+| `config/architecture-debt.json` | Files of yours that already broke an architecture rule when it arrived (`python3 -I tools/architecture.py --start`) |
 | `tools/templates/project/` | Your templates for new features |
 | `local.properties` | Your keys. It doesn't go into the repository |
 

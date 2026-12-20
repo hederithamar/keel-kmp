@@ -37,8 +37,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 - `LiveCta` (the live card's button) and `LiveRed` are public, so a project's own live banner or screen matches the
   card.
 - Payments: `PayResult.Pending` and the failure `PaymentPending`, for a purchase the store is still waiting for (a cash
-  payment, a parent's permission); before it looked like a failed one. If your project has a `when` over `PayResult`, add
-  the case. RevenueCat's Test Store key no longer closes a store build: purchases are unavailable there.
+  payment, a parent's permission); before it looked like a failed one. RevenueCat's Test Store key no
+  longer closes a store build: purchases are unavailable there.
 - Published content in several languages: `en/screens/home.json`, `es/screens/home.json`… are asked for without the
   language and come in the person's, or whole in the fallback's ([README](foundation/content/README.md)).
   `HostedContent.language(path)` says which one it came in. Files without a language stay as they are.
@@ -49,6 +49,9 @@ you have to do** (if anything). A version that asks for nothing says so.
   screen to ask wins.
 - `TextFieldType.Number` (numeric keyboard); with `DebugOverrides.emulator`, Cloud Functions also go to the local emulator
   (port 5001); and `FakeFirestore.beforeAnswer` holds an answer, to test what happens if something changes meanwhile.
+- `tools/architecture.py`, in `tools/verify.sh`: the architecture rules detekt does not see (Firestore by hand, network in a
+  feature, a ViewModel inside its screen, layers backwards, animations that ignore the person's level, a state with
+  functions, optional modules in the base…). "Every finding becomes a rule" ([Testing](docs/testing.md)).
 
 **What changes in your project**
 
@@ -59,7 +62,11 @@ you have to do** (if anything). A version that asks for nothing says so.
 - `tools/migrations.py` records the commit a version tag points to (an annotated tag no longer records the tag
   object).
 
-**What you have to do**: nothing.
+**What you have to do**
+
+- If `tools/architecture.py` finds files of yours that break a rule, fix them or save them once as your debt:
+  `python3 -I tools/architecture.py --start` (it writes `config/architecture-debt.json`, which only goes down).
+- If you have a `when` over `PayResult`, add `Pending`.
 
 ## 0.1.0 · December 17, 2026
 

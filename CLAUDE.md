@@ -26,6 +26,9 @@ from. Read the [README](README.md): it says what is there and what is missing.
   design system already wraps is used through its `Keel…` version, and a provider's SDK is only imported in its module.
   An exception carries `@Suppress` with its reason. After changing a rule, run `./gradlew --stop` before running
   detekt again.
+- What detekt does not see (plumbing repeated by hand, layers backwards, a state with functions) is checked by
+  `python3 -I tools/architecture.py`. A mistake found by reading becomes a rule or a test in the same commit that fixes it
+  ([how](docs/testing.md#every-finding-becomes-a-rule)).
 - Server ([backend/firebase](backend/firebase/README.md)): rules are written in `backend/firebase/rules/*.rules` and assembled with
   `python3 -I tools/rules.py` (don't edit `firestore.rules` by hand). Its tests: `backend/firebase/tests/run.sh`.
   A new rule comes with its test of what is allowed and what is forbidden.

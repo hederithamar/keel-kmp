@@ -21,6 +21,7 @@ the script disagree, the script wins.
 | Firestore rules | `backend/firebase/tests/*_test.py` | `backend/firebase/tests/run.sh roles` | Firebase emulator | Step 2 (if the CLI is there) |
 | The app against the real rules | `foundation/data/src/jvmTest/.../RoleGrantsEmulatorTest.kt` | `backend/firebase/tests/run.sh` (no names) | Firebase emulator | Step 2 |
 | Architecture and design limits | `config/detekt/`, `tools/detekt-rules/` | `./gradlew -Pkeel.extras=all detekt` | The computer | Step 3 |
+| Repeated plumbing: what detekt does not see | `tools/architecture.py` | `python3 -I tools/architecture.py` (its tests: `tools/test_architecture.py`) | The computer | Step 1 |
 | Logic (ViewModels, repositories, domain) | `src/commonTest` of each module | `./gradlew :feature:roles:impl:jvmTest` | JVM | Step 4 |
 | Components and screens in Compose | `src/jvmTest` (`runComposeUiTest`) | `./gradlew :foundation:designsystem:jvmTest` | JVM, windowless | Step 4 |
 | Catalog snapshots, light and dark | `foundation/designsystem/src/jvmTest/snapshots` | `./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` | JVM (Skia) | Step 4 |
@@ -102,6 +103,19 @@ python3 -I tools/flows.py
 lists each feature's tested flows; with `--check` (which `tools/verify.sh` runs) it fails if a feature has none. The
 feature that `tools/new_feature.py` creates is already born with its own.
 
+### Every finding becomes a rule
+
+A review that only fixes what it found finds the same thing again next time. In the same commit that fixes it:
+
+1. **It can be seen in the text** (an import, a call, a name): a rule in `tools/architecture.py` with its case in
+   `tools/test_architecture.py`, or in detekt if it needs the syntax tree. Existing files that break it are fixed or
+   stay in its debt, which only goes down.
+2. **It is behavior** (an old read erases a new change, a network failure shown as "all up to date"): a test that fails
+   without the fix. `FakeFirestore.beforeAnswer` holds an answer halfway.
+3. **It can only be seen by reading** (the same piece copied in two features, a screen that decides): one line in the
+   guide where whoever writes that code will look. And a large change is read twice, the second time by someone who did
+   not write it.
+
 ### Shared doubles
 
 Before writing an `object : SomethingRepository` inside a test, see whether it is already in `foundation/testing`. Every
@@ -115,7 +129,7 @@ Before writing an `object : SomethingRepository` inside a test, see whether it i
 | `FakeProfiles` | `UserProfileRepository` | A profile in memory |
 | `FakeRoles` | `RolesRepository` | The person's roles, set by hand; counts each `refresh` |
 | `FakeFeatureFlags` | `FeatureFlags` | Turning flags on and off |
-| `FakeFirestore` | The server | An in-memory Firestore that understands reads, writes and queries |
+| `FakeFirestore` | The server | An in-memory Firestore that understands reads, writes and queries; `beforeAnswer` holds an answer halfway |
 | `MemoryDeviceStore` | `DeviceStore` | What is stored on the device |
 | `TestClock` | `Clock` | The time: it only advances with `clock.advance(2.hours)` |
 

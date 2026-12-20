@@ -19,6 +19,8 @@ python3 -I tools/plans.py --check
 python3 -I tools/flows.py --check
 python3 -I tools/combinations.py --check
 python3 -I tools/components.py --check
+python3 -I tools/test_architecture.py 2>/dev/null || { python3 -I tools/test_architecture.py; exit 1; }
+python3 -I tools/architecture.py
 # Inside the thorough setup test (test_setup.py --thorough runs this script in the freshly created project) the setup is not repeated.
 [ -n "$KEEL_INSIDE_SETUP" ] || python3 -I tools/test_setup.py
 
