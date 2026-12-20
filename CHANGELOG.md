@@ -45,6 +45,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 - A screen registered with `DialogSceneStrategy.dialog(...)` really opens as a sheet: the shell was not using that
   strategy and painted it full screen.
 - Changing the language in Profile keeps the person on the screen they were on; before, the app started over from home.
+- `DarkStatusBarIcons`, like `LightStatusBarIcons` for a light background behind the bar whatever the theme. The last
+  screen to ask wins.
 
 **What changes in your project**
 

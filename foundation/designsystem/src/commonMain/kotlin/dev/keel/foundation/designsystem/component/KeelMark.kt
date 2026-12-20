@@ -281,3 +281,10 @@ const val SplashMarkY = 0.5f
  */
 @Composable
 expect fun LightStatusBarIcons(enabled: Boolean)
+
+/**
+ * While [enabled], the status bar icons go dark: for a light background behind the bar whatever the app's theme (a light
+ * cover with the dark theme). The last screen to ask wins; when none asks, what the app had comes back.
+ */
+@Composable
+expect fun DarkStatusBarIcons(enabled: Boolean)

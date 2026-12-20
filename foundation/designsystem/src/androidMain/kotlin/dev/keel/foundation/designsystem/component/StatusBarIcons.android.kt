@@ -17,34 +17,42 @@ import androidx.compose.ui.platform.LocalView
 import java.util.WeakHashMap
 
 @Composable
-actual fun LightStatusBarIcons(enabled: Boolean) {
+actual fun LightStatusBarIcons(enabled: Boolean) = StatusBarIcons(enabled, dark = false)
+
+@Composable
+actual fun DarkStatusBarIcons(enabled: Boolean) = StatusBarIcons(enabled, dark = true)
+
+@Composable
+private fun StatusBarIcons(enabled: Boolean, dark: Boolean) {
     val view = LocalView.current
     if (!enabled || view.isInEditMode) return
-    DisposableEffect(view) {
+    DisposableEffect(view, dark) {
         val window = view.context.findActivity()?.window
+        val request = IconRequest(dark)
         if (window != null) {
-            val holders = lightIcons.getOrPut(window) { LightIcons(before = window.darkStatusIcons()) }
-            holders.count++
-            window.setDarkStatusIcons(false)
+            iconRequests.getOrPut(window) { IconRequests(before = window.darkStatusIcons()) }.open += request
+            window.setDarkStatusIcons(dark)
         }
         onDispose {
-            val holders = window?.let { lightIcons[it] } ?: return@onDispose
-            if (--holders.count == 0) {
-                lightIcons.remove(window)
-                window.setDarkStatusIcons(holders.before)
-            }
+            val requests = window?.let { iconRequests[it] } ?: return@onDispose
+            requests.open -= request
+            if (requests.open.isEmpty()) iconRequests.remove(window)
+            window.setDarkStatusIcons(requests.open.lastOrNull()?.dark ?: requests.before)
         }
     }
 }
 
-/**
- * How many screens ask for light icons in each window and how they were before the first one. When moving from one
- * screen to another, the one leaving finishes after the new one has already started: only the last one restores
- * the previous state.
- */
-private class LightIcons(var before: Boolean, var count: Int = 0)
+/** A screen asking for its icons; each one is its own (compared by identity). */
+private class IconRequest(val dark: Boolean)
 
-private val lightIcons = WeakHashMap<Window, LightIcons>()
+/**
+ * The screens asking for their icons in each window, and how they were before the first one. When moving from one
+ * screen to another, the one leaving finishes after the new one has already started: the last one to ask wins and only
+ * when none is left does the previous state come back.
+ */
+private class IconRequests(var before: Boolean, val open: MutableList<IconRequest> = mutableListOf())
+
+private val iconRequests = WeakHashMap<Window, IconRequests>()
 
 /** Dark icons (for light backgrounds) in the status bar. */
 private fun Window.darkStatusIcons(): Boolean {
@@ -73,7 +81,7 @@ private fun Window.setLegacyFlag(flag: Int, on: Boolean) {
 
 /**
  * Android: the bar icons are dark with the light app and light with the dark one. If a screen has requested
- * light icons ([LightStatusBarIcons]), the status bar ones stay that way and this is what they return to when it leaves.
+ * its own icons ([LightStatusBarIcons], [DarkStatusBarIcons]), the status bar ones stay that way and this is what they return to when it leaves.
  * It goes inside the theme: it takes the background color from there.
  */
 @Composable
@@ -84,8 +92,8 @@ actual fun AppAppearance(dark: Boolean, forced: Boolean) {
     DisposableEffect(view, dark, background) {
         val window = view.context.findActivity()?.window
         if (window != null) {
-            val holders = lightIcons[window]
-            if (holders != null) holders.before = !dark else window.setDarkStatusIcons(!dark)
+            val requests = iconRequests[window]
+            if (requests != null) requests.before = !dark else window.setDarkStatusIcons(!dark)
             window.setDarkNavigationIcons(!dark)
             // What the app does not draw (behind the navigation bar) also takes the theme color.
             window.setBackgroundDrawable(ColorDrawable(background))

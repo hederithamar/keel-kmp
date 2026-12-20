@@ -15,24 +15,35 @@ import platform.UIKit.setStatusBarStyle
  * in the Xcode project): SwiftUI's, which wraps Compose, does not ask its child.
  */
 @Composable
-actual fun LightStatusBarIcons(enabled: Boolean) {
+actual fun LightStatusBarIcons(enabled: Boolean) = StatusBarIcons(enabled, dark = false)
+
+@Composable
+actual fun DarkStatusBarIcons(enabled: Boolean) = StatusBarIcons(enabled, dark = true)
+
+@Composable
+private fun StatusBarIcons(enabled: Boolean, dark: Boolean) {
     if (!enabled) return
-    DisposableEffect(Unit) {
-        lightIcons++
+    DisposableEffect(dark) {
+        val request = IconRequest(dark)
+        iconRequests += request
         applyStatusBar()
         onDispose {
-            lightIcons--
+            iconRequests -= request
             applyStatusBar()
         }
     }
 }
 
-/** How many screens ask for light icons: when moving from one to another, the one leaving finishes after the new one has started. */
-private var lightIcons = 0
+/** A screen asking for its icons; each one is its own (compared by identity). */
+private class IconRequest(val dark: Boolean)
+
+/** The screens asking for their icons: when moving from one to another, the one leaving finishes after the new one has started, so the last one wins. */
+private val iconRequests = mutableListOf<IconRequest>()
 
 private fun applyStatusBar() {
     val style = when {
-        lightIcons > 0 || appDark == true -> UIStatusBarStyleLightContent
+        iconRequests.isNotEmpty() -> if (iconRequests.last().dark) UIStatusBarStyleDarkContent else UIStatusBarStyleLightContent
+        appDark == true -> UIStatusBarStyleLightContent
         appDark == false -> UIStatusBarStyleDarkContent
         else -> UIStatusBarStyleDefault
     }
