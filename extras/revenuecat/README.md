@@ -23,6 +23,8 @@ Items marked with 👤 can only be done by a person, with their accounts.
    ```
 
    With a test environment, the same ones with `keel.dev.` (like the Firebase ones).
+   RevenueCat's **Test Store** key (`test_...`) works only in a debug build: in a store build its SDK closes the app on
+   purpose, so there purchases are simply unavailable.
 5. **Turn it on**, in `project.properties`: `extras=purchases,revenuecat` and
    `app.modules=:extras:purchases, :extras:revenuecat` (project setup does this for you with `--extras purchases,revenuecat`). In the
    feature for your plans: `implementation(projects.extras.purchases)`.

@@ -90,6 +90,19 @@ class StorePurchasesTest {
     }
 
     @Test
+    fun aPaymentTheStoreIsWaitingForIsItsOwnFailureAndGivesNoAccess() = runTest {
+        store.result = PayResult.Pending
+        val outcome = purchases.buy(Product(pro, "Pro", "$99", "pro_monthly"))
+        assertIs<PaymentPending>(((outcome as Outcome.Failure).error as AppError.Unknown).cause)
+        assertEquals(PurchaseState(), purchases.state.value)
+        assertEquals(0, server.syncs)
+
+        // The payment went through later: the provider told the server and opening the screen brings it.
+        server.saved["ana"] = active
+        assertEquals(Outcome.Success(active), purchases.refresh())
+    }
+
+    @Test
     fun aProductThatIsNotOfThatPlanIsNotCharged() = runTest {
         val outcome = purchases.buy(Product(pro, "Pro", "$99", "credits_10"))
         assertIs<StoreUnavailable>(((outcome as Outcome.Failure).error as AppError.Unknown).cause)

@@ -46,6 +46,7 @@ class StorePurchases(
         if (user == null || !checkout.available || catalog.planOf(product.id)?.id != product.plan.id) return fail(StoreUnavailable())
         when (checkout.pay(product.id)) {
             PayResult.Cancelled -> fail(PurchaseCancelled())
+            PayResult.Pending -> fail(PaymentPending())
             PayResult.Failed -> Outcome.Failure(AppError.Unknown())
             PayResult.Paid -> server.sync(user)?.let(::publish) ?: fail(PaidButUnconfirmed())
         }

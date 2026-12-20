@@ -3,8 +3,8 @@ package dev.keel.extras.purchases
 /** A product as the store offers it today: its [id] there, and the name and price already in the person's currency. */
 data class Offer(val id: String, val title: String, val price: String)
 
-/** How a charge ended. */
-enum class PayResult { Paid, Cancelled, Failed }
+/** How a charge ended. [Pending]: the store is waiting for something else (a cash payment, a parent's permission). */
+enum class PayResult { Paid, Pending, Cancelled, Failed }
 
 /**
  * The store, and nothing more: the only thing a provider has to know how to do. Whoever connects a new one implements this;
@@ -25,7 +25,7 @@ interface Checkout {
     /** The products [ids] the store offers today. Those it does not know are left out. Empty if it could not be queried. */
     suspend fun offers(ids: List<String>): List<Offer>
 
-    /** Charges for product [id] (one of [offers]); it ends when the person pays, cancels or fails. */
+    /** Charges for product [id] (one of [offers]); it ends when the person pays, cancels, fails or leaves it pending. */
     suspend fun pay(id: String): PayResult
 
     /** Links to the person again what they already bought with their store account (new phone). */

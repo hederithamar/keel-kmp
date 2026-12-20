@@ -36,6 +36,9 @@ you have to do** (if anything). A version that asks for nothing says so.
   older app shows the list.
 - `LiveCta` (the live card's button) and `LiveRed` are public, so a project's own live banner or screen matches the
   card.
+- Payments: `PayResult.Pending` and the failure `PaymentPending`, for a purchase the store is still waiting for (a cash
+  payment, a parent's permission); before it looked like a failed one. If your project has a `when` over `PayResult`, add
+  the case. RevenueCat's Test Store key no longer closes a store build: purchases are unavailable there.
 
 **What changes in your project**
 

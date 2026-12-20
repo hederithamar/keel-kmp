@@ -20,7 +20,8 @@ interface Purchases {
     /**
      * Starts the purchase of [product] (one of [products]); it ends when the provider answers. Cancelling halfway is
      * a harmless failure ([PurchaseCancelled]). If it was paid but the server could not confirm it, it fails with
-     * [PaidButUnconfirmed]: it is not charged again; [refresh] brings it as soon as there is a connection.
+     * [PaidButUnconfirmed]: it is not charged again; [refresh] brings it as soon as there is a connection. If the store
+     * is waiting for something else, it fails with [PaymentPending]: [refresh] brings it once the payment goes through.
      */
     suspend fun buy(product: Product): Outcome<PurchaseState>
 
@@ -39,6 +40,9 @@ class PurchaseCancelled : Exception("The purchase was canceled.")
 
 /** The store charged, but the server has not confirmed it yet (offline, or it took long). It is not charged again. */
 class PaidButUnconfirmed : Exception("The payment went through; confirmation is pending.")
+
+/** The store has the order but not the money yet (a cash payment, a parent's permission). Nothing is granted until it is paid. */
+class PaymentPending : Exception("The store is waiting for the payment.")
 
 /** Purchases cannot be made here: there is no store (desktop), its keys are missing or there is no session. */
 class StoreUnavailable : Exception("Purchases cannot be made here.")

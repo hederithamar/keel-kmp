@@ -2,10 +2,12 @@ package dev.keel.extras.revenuecat
 
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.configure
+import com.revenuecat.purchases.kmp.models.PurchasesErrorCode
 import com.revenuecat.purchases.kmp.models.StoreProduct
 import dev.keel.extras.purchases.Checkout
 import dev.keel.extras.purchases.Offer
 import dev.keel.extras.purchases.PayResult
+import dev.keel.foundation.common.DebugOverrides
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -17,7 +19,8 @@ import kotlin.coroutines.suspendCoroutine
  * real one. The id it receives is the session's, the same one the server stores `purchases/{uid}` under.
  */
 internal class RevenueCatCheckout(private val apiKey: String) : Checkout {
-    override val available: Boolean = apiKey.isNotBlank()
+    // The SDK closes the app on purpose if a store build carries the Test Store key: there, it is as if there were no key.
+    override val available: Boolean get() = apiKey.isNotBlank() && (DebugOverrides.enabled || !apiKey.startsWith(TEST_KEY))
 
     // What the store last offered: charging needs its product, not just its id.
     private var offered = mapOf<String, StoreProduct>()
@@ -52,7 +55,15 @@ internal class RevenueCatCheckout(private val apiKey: String) : Checkout {
         return suspendCoroutine { c ->
             Purchases.sharedInstance.purchase(
                 storeProduct = product,
-                onError = { _, cancelled -> c.resume(if (cancelled) PayResult.Cancelled else PayResult.Failed) },
+                onError = { error, cancelled ->
+                    c.resume(
+                        when {
+                            cancelled -> PayResult.Cancelled
+                            error.code == PurchasesErrorCode.PaymentPendingError -> PayResult.Pending
+                            else -> PayResult.Failed
+                        },
+                    )
+                },
                 onSuccess = { _, _ -> c.resume(PayResult.Paid) },
             )
         }
@@ -61,5 +72,9 @@ internal class RevenueCatCheckout(private val apiKey: String) : Checkout {
     override suspend fun restore(): Boolean {
         if (!Purchases.isConfigured) return false
         return suspendCoroutine { c -> Purchases.sharedInstance.restorePurchases(onError = { c.resume(false) }, onSuccess = { c.resume(true) }) }
+    }
+
+    private companion object {
+        const val TEST_KEY = "test_"
     }
 }

@@ -59,6 +59,7 @@ What `buy` returns:
 | `Success` | Paid and the server confirmed it | The new thing is already in `state` |
 | `Failure(Unknown(PurchaseCancelled))` | Closed the purchase | Nothing |
 | `Failure(Unknown(PaidButUnconfirmed))` | Paid, but it could not be confirmed (offline) | "Your payment went through; you will see it in a moment". It is not charged again: `refresh()` brings it |
+| `Failure(Unknown(PaymentPending))` | The store is waiting for a cash payment or a parent's permission | "Your purchase is on its way; it opens once the payment goes through". When it does, the provider notifies the server and `refresh()` brings it |
 | `Failure(Unknown(StoreUnavailable))` | There is no store here, keys are missing or there is no session | Hide the purchase |
 
 ## The rules that are not broken
