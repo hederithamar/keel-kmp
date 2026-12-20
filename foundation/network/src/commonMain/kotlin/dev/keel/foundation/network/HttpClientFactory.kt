@@ -90,8 +90,8 @@ private val CountRequests = io.ktor.client.plugins.api.createClientPlugin("Count
 }
 
 /**
- * With [DebugOverrides.emulator], requests to Firestore, Firebase sign-in and Hosting go to the local emulator
- * (`firebase emulators:start`, ports 8080, 9099 and 5005) instead of Google: tests
+ * With [DebugOverrides.emulator], requests to Firestore, Firebase sign-in, Hosting and the functions go to the local emulator
+ * (`firebase emulators:start`, ports 8080, 9099, 5005 and 5001) instead of Google: tests
  * do not depend on the internet or on what is published (a VPN that inspects HTTPS used to break them). Everything else (YouTube,
  * images) stays the same. The Firestore emulator accepts the Auth emulator's tokens and applies the rules.
  */
@@ -103,6 +103,8 @@ private val DebugEmulator = io.ktor.client.plugins.api.createClientPlugin("Debug
             request.url.host == "identitytoolkit.googleapis.com" || request.url.host == "securetoken.googleapis.com" -> 9099 to "/" + request.url.host
             // The Hosting content (screens, directory, configuration): the one from this same commit, served here.
             request.url.host.endsWith(".web.app") -> 5005 to ""
+            // The functions: "us-central1-my-project.cloudfunctions.net/name" is "/my-project/us-central1/name" there.
+            request.url.host.endsWith(FUNCTIONS) -> 5001 to functionsPath(request.url.host)
             else -> return@onRequest
         }
         val path = request.url.encodedPath
@@ -112,3 +114,14 @@ private val DebugEmulator = io.ktor.client.plugins.api.createClientPlugin("Debug
         request.url.encodedPath = prefix + path
     }
 }
+
+private const val FUNCTIONS = ".cloudfunctions.net"
+
+/** "/my-project/us-central1", from "us-central1-my-project.cloudfunctions.net" (a region is "us-central1"). */
+internal fun functionsPath(host: String): String {
+    val name = host.removeSuffix(FUNCTIONS)
+    val region = REGION.find(name)?.value.orEmpty()
+    return "/" + name.removePrefix("$region-") + "/" + region
+}
+
+private val REGION = Regex("^[a-z]+-[a-z]+[0-9]+")

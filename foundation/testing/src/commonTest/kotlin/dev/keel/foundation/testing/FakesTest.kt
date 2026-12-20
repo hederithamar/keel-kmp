@@ -6,7 +6,10 @@ import dev.keel.foundation.domain.FeatureFlag
 import dev.keel.foundation.domain.RoleHolding
 import dev.keel.foundation.domain.RoleKinds
 import dev.keel.foundation.domain.Roles
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.buildJsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -50,6 +53,20 @@ class FakesTest {
         assertTrue(flags.isOn(flag))
         flags.override(flag, null)
         assertFalse(flags.isOn(flag))
+    }
+
+    @Test
+    fun anAnswerCanBeHeldWhileSomethingChanges() = runTest {
+        val firestore = FakeFirestore()
+        firestore.put("notes/1", buildJsonObject { })
+        val arrives = CompletableDeferred<Unit>()
+        val asked = CompletableDeferred<String>()
+        firestore.beforeAnswer = { path -> asked.complete(path); arrives.await() }
+        val reading = async { firestore.rest.json("notes/1", "token") }
+        assertEquals("notes/1", asked.await())
+        assertFalse(reading.isCompleted)
+        arrives.complete(Unit)
+        reading.await()
     }
 
     @Test

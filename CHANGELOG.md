@@ -47,6 +47,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 - Changing the language in Profile keeps the person on the screen they were on; before, the app started over from home.
 - `DarkStatusBarIcons`, like `LightStatusBarIcons` for a light background behind the bar whatever the theme. The last
   screen to ask wins.
+- `TextFieldType.Number` (numeric keyboard); with `DebugOverrides.emulator`, Cloud Functions also go to the local emulator
+  (port 5001); and `FakeFirestore.beforeAnswer` holds an answer, to test what happens if something changes meanwhile.
 
 **What changes in your project**
 

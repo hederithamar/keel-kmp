@@ -29,6 +29,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * A fake Firestore to test what a `Remote` stores, without a network. It is a real [FirestoreRest] on top of a
@@ -88,8 +90,23 @@ class FakeFirestore(projectId: String = "keel-test", token: String? = "token") {
     /** What a query answers ([parent] is the owning document; empty for a group one): paths from [documents]. */
     var query: (parent: String, body: JsonObject) -> List<String> = { _, _ -> emptyList() }
 
+    /**
+     * Runs after an answer is ready and before it arrives (the path, without its query): waiting here holds the answer, to
+     * test what happens if something changes meanwhile.
+     */
+    var beforeAnswer: suspend (path: String) -> Unit = {}
+
+    // The code may ask for several things at once; what is stored here is not made for that.
+    private val oneAtATime = Mutex()
+
     val rest = FirestoreRest(
-        HttpClient(MockEngine { request -> handle(request) }) {
+        HttpClient(
+            MockEngine { request ->
+                val answer = oneAtATime.withLock { handle(request) }
+                beforeAnswer(request.url.toString().removePrefix(root).removePrefix("/").substringBefore('?'))
+                answer
+            },
+        ) {
             expectSuccess = true
             install(ContentNegotiation) { json() }
         },

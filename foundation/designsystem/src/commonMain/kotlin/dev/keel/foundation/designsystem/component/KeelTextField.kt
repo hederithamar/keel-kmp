@@ -68,6 +68,7 @@ fun KeelTextField(
                 TextFieldType.Email -> KeyboardType.Email
                 TextFieldType.Password -> KeyboardType.Password
                 TextFieldType.Code -> KeyboardType.Ascii
+                TextFieldType.Number -> KeyboardType.Number
             },
             capitalization = if (model.type == TextFieldType.Code) KeyboardCapitalization.Characters else KeyboardCapitalization.Unspecified,
             // Only free text is autocorrected: an email, a password or a code is not (iOS changed them).

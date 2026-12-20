@@ -27,7 +27,7 @@ data class ButtonModel(
  * [Code]: an invitation or access code (letters and numbers): in capitals and without autocorrect (the iOS keyboard
  * added a letter when you tapped outside the field).
  */
-enum class TextFieldType { Text, Email, Password, Code }
+enum class TextFieldType { Text, Email, Password, Code, Number }
 
 @Serializable
 data class TextFieldModel(
