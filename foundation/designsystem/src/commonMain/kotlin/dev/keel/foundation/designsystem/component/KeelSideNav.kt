@@ -121,13 +121,14 @@ private fun SideNavItem(item: HubNavItemModel, selected: Boolean, extended: Bool
     val ink = if (selected) colors.textPrimary.color else colors.textSecondary.color
     val pill = if (selected) colors.brandAccent.color.copy(alpha = 0.85f) else androidx.compose.ui.graphics.Color.Transparent
     val icon = KeelIcons.named(item.icon)
+    val lock = rememberSectionLock(item.action)
     val label = @Composable { modifier: Modifier ->
         Text(
             item.title,
             style = KeelTheme.typography.labelMedium.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
             color = ink,
             maxLines = 1,
-            modifier = modifier,
+            modifier = modifier.unavailable(lock),
         )
     }
     val base = Modifier
@@ -139,13 +140,15 @@ private fun SideNavItem(item: HubNavItemModel, selected: Boolean, extended: Bool
             base.fillMaxWidth().background(pill).padding(horizontal = Spacing.m, vertical = Spacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            icon?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp)) }
+            icon?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp).unavailable(lock)) }
             label(Modifier.padding(start = Spacing.m))
+            if (lock != null) KeelLockBadge(Modifier.padding(start = Spacing.s), size = NavLock)
         }
     } else {
         Column(base.width(80.dp).padding(vertical = Spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(width = 56.dp, height = 32.dp).clip(RoundedCornerShape(16.dp)).background(pill), contentAlignment = Alignment.Center) {
-                icon?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp)) }
+                icon?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp).unavailable(lock)) }
+                if (lock != null) KeelLockBadge(Modifier.align(Alignment.TopEnd), size = NavLock)
             }
             label(Modifier.padding(top = Spacing.xs))
         }

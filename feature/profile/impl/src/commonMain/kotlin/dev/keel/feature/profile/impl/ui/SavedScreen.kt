@@ -25,6 +25,7 @@ import dev.keel.foundation.designsystem.component.KeelTopBar
 import dev.keel.foundation.designsystem.layout.contentWidth
 import dev.keel.foundation.designsystem.model.CardModel
 import dev.keel.foundation.designsystem.model.TopBarModel
+import dev.keel.foundation.designsystem.component.lockedBy
 import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.designsystem.theme.Spacing
 import dev.keel.foundation.designsystem.theme.color
@@ -67,6 +68,7 @@ internal fun SavedScreen(onBack: () -> Unit, onOpen: (SavedItem) -> Unit, viewMo
                         subtitle = listOfNotNull(kindLabel(item.kind), item.subtitle).joinToString(" · "),
                         showChevron = true,
                     ),
+                    modifier = Modifier.lockedBy(item.action),
                     onClick = { onOpen(item) },
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {

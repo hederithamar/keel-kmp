@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import dev.keel.foundation.common.Texts
+import dev.keel.foundation.designsystem.layout.LocalSideNav
 import dev.keel.foundation.designsystem.layout.contentInset
 import dev.keel.foundation.designsystem.model.IconToken
 import dev.keel.foundation.designsystem.motion.rememberSmooth
@@ -71,6 +72,19 @@ private val CompactGap = 8.dp
 private val FieldMargin = 16.dp
 private val BackWidth = 56.dp
 
+/** The hub's bar in the header ([KeelHubMorphBar]): its row, what surrounds the segments, and the bell or the avatar. */
+private val HubRow = 48.dp
+private val SegmentsPadding = 24.dp
+private val HubGaps = 28.dp
+private val HubSide = 44.dp
+
+/** The row of the action under the search field, with the hub's bar. */
+private val ActionGap = 12.dp
+private val ActionRow = 48.dp
+
+/** What the top of the header takes (the arrow or the hub's bar): whole and shrunk. */
+private class HeaderTop(val full: Dp, val compact: Dp)
+
 /**
  * The cover of a section where the first thing is searching (a catalog, a directory): a brand-blue header
  * with the title and the large search field ([field], a [KeelSearchField] with `onBrand`), and the list on a sheet. When scrolling down, the
@@ -79,6 +93,10 @@ private val BackWidth = 56.dp
  *
  * [motif]: the section's motif ([HeroMotifs]) instead of the brand's sun; [action]: something at the top right (a
  * filter, a sort). Both fade out with the titles as it shrinks.
+ *
+ * [bar]: the hub's bar instead of the arrow, when the screen is one of the navigation's destinations (`HubNavHeader` of
+ * `foundation:dashboard`): it receives how much the header has shrunk and rearranges with it; the search field goes below,
+ * full width, and [action] drops to a row of its own under it.
  *
  * The list's first element is the header gap: [content] starts at index [SearchScaffoldFirstItem].
  * Each element sets its own side margin, so swipeable rows reach the edge; [spacing] separates them.
@@ -96,6 +114,7 @@ fun KeelSearchScaffold(
     spacing: Dp = 0.dp,
     motif: String? = null,
     action: (@Composable () -> Unit)? = null,
+    bar: (@Composable (collapse: () -> Float) -> Unit)? = null,
     overlay: @Composable (topInset: Dp) -> Unit = {},
     snackbar: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
@@ -108,8 +127,16 @@ fun KeelSearchScaffold(
     // With a stamp, the title is the hero's smaller one, so the drawing fits on its right.
     val titleStyle = if (motif == null) KeelTheme.typography.displaySmall else KeelTheme.typography.headlineMedium
     val titles = with(density) { KeelTheme.text.eyebrow.lineHeight.toDp() + titleStyle.lineHeight.toDp() }
-    val collapsed = status + CompactGap + SearchFieldOnBrandHeight + CompactGap
-    val expanded = status + BackRow + titles + FieldGap + SearchFieldOnBrandHeight + FieldBottom + SheetCorner
+    val segments = with(density) { KeelTheme.typography.labelLarge.lineHeight.toDp() } + SegmentsPadding
+    val top = when {
+        bar == null -> HeaderTop(BackRow, 0.dp)
+        // With the side navigation the bar is a single row, and it does not shrink.
+        LocalSideNav.current -> HeaderTop(HubRow + CompactGap, HubRow + CompactGap)
+        else -> HeaderTop(HubRow + segments + HubGaps, maxOf(segments, HubSide) + CompactGap)
+    }
+    val below = if (bar == null || action == null) 0.dp else ActionRow
+    val collapsed = status + top.compact + CompactGap + SearchFieldOnBrandHeight + CompactGap
+    val expanded = status + top.full + titles + FieldGap + SearchFieldOnBrandHeight + below + FieldBottom + SheetCorner
     val range = with(density) { (expanded - collapsed).toPx() }
     // When searching, the header shrinks even if the list is at the top.
     val forced = rememberSmooth(if (searching) 1f else 0f)
@@ -139,7 +166,7 @@ fun KeelSearchScaffold(
             content()
         }
         overlay(collapsed)
-        SearchHeader(title, titleStyle, eyebrow, onBack, field, collapse, expanded, collapsed, status, inset, listState, motif, action)
+        SearchHeader(title, titleStyle, eyebrow, onBack, field, collapse, expanded, collapsed, status, inset, listState, motif, action, bar, top, below)
         Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding()) { snackbar() }
     }
 }
@@ -162,6 +189,9 @@ private fun SearchHeader(
     listState: LazyListState,
     motif: String?,
     action: (@Composable () -> Unit)?,
+    bar: (@Composable (collapse: () -> Float) -> Unit)?,
+    top: HeaderTop,
+    below: Dp,
 ) {
     val colors = KeelTheme.colors
     val reveal = rememberHeroMotifReveal(motif)
@@ -174,7 +204,7 @@ private fun SearchHeader(
             .brandHeader(colors.brand.color, colors.background.color, collapse),
         content = {
             if (motif == null) HeaderDots(status)
-            else Spacer(Modifier.fillMaxSize().heroMotif(motif, colors.brandAccent.color, sheetInset = SheetCorner + FieldBottom + SearchFieldOnBrandHeight - HeroFieldToSheet, reveal = { reveal }))
+            else Spacer(Modifier.fillMaxSize().heroMotif(motif, colors.brandAccent.color, sheetInset = SheetCorner + FieldBottom + below + SearchFieldOnBrandHeight - HeroFieldToSheet, reveal = { reveal }))
             Column {
                 Text(eyebrow.uppercase(), style = KeelTheme.text.eyebrow, color = colors.brandAccent.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -186,7 +216,7 @@ private fun SearchHeader(
                     modifier = Modifier.semantics { heading() },
                 )
             }
-            IconButton(onClick = onBack) { Icon(IconToken.Back.imageVector, contentDescription = Texts.Common.back, tint = colors.onBrand.color) }
+            if (bar != null) Box { bar(collapse) } else IconButton(onClick = onBack) { Icon(IconToken.Back.imageVector, contentDescription = Texts.Common.back, tint = colors.onBrand.color) }
             Box { field() }
             Box { action?.invoke() }
         },
@@ -199,20 +229,21 @@ private fun SearchHeader(
         val margin = FieldMargin.roundToPx()
         val backdrop = measurables[0].measure(Constraints.fixed(w, full))
         val titles = measurables[1].measure(Constraints(maxWidth = (w - 2 * (left + margin)).coerceAtLeast(0)))
-        val back = measurables[2].measure(Constraints())
-        val fieldX = left + lerp(margin, BackWidth.roundToPx(), c)
+        val back = measurables[2].measure(if (bar == null) Constraints() else Constraints.fixedWidth(w))
+        val fieldX = left + if (bar == null) lerp(margin, BackWidth.roundToPx(), c) else margin
         val fieldH = SearchFieldOnBrandHeight.roundToPx()
         val search = measurables[3].measure(Constraints.fixed((w - fieldX - left - margin).coerceAtLeast(0), fieldH))
-        val fieldTop = full - (SheetCorner + FieldBottom).roundToPx() - fieldH
-        val fieldY = lerp(fieldTop, (status + CompactGap).roundToPx(), c)
+        val fieldTop = full - (SheetCorner + FieldBottom + below).roundToPx() - fieldH
+        val fieldY = lerp(fieldTop, (status + top.compact + CompactGap).roundToPx(), c)
         val extra = measurables[4].measure(Constraints())
         layout(w, h) {
             val fade = (1f - c * 2f).coerceIn(0f, 1f)
             // The action leaves with the titles: no longer visible, it is not touchable either.
-            if (fade > 0f) extra.placeWithLayer(w - left - margin - extra.width, (status + CompactGap).roundToPx() + (BackRow.roundToPx() - extra.height) / 2 - CompactGap.roundToPx()) { alpha = fade }
+            if (fade > 0f && bar == null) extra.placeWithLayer(w - left - margin - extra.width, (status + CompactGap).roundToPx() + (BackRow.roundToPx() - extra.height) / 2 - CompactGap.roundToPx()) { alpha = fade }
+            if (fade > 0f && bar != null) extra.placeWithLayer(fieldX, fieldY + fieldH + ActionGap.roundToPx()) { alpha = fade }
             backdrop.placeWithLayer(0, 0) { alpha = fade }
-            titles.placeWithLayer(left + margin + Spacing.xs.roundToPx(), (status + BackRow).roundToPx() - ((1f - fade) * 12.dp.toPx()).roundToInt()) { alpha = fade }
-            back.place(left + Spacing.xs.roundToPx(), (status + CompactGap).roundToPx() + lerp(0, (fieldH - back.height) / 2, c))
+            titles.placeWithLayer(left + margin + Spacing.xs.roundToPx(), (status + top.full).roundToPx() - ((1f - fade) * 12.dp.toPx()).roundToInt()) { alpha = fade }
+            if (bar != null) back.place(0, 0) else back.place(left + Spacing.xs.roundToPx(), (status + CompactGap).roundToPx() + lerp(0, (fieldH - back.height) / 2, c))
             search.place(fieldX, fieldY)
         }
     }

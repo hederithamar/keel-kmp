@@ -10,8 +10,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 /**
  * The app's side bar on large screens, with the same destinations as the top bar: they come
- * from home's `nav`. [selected] is the position of the chosen destination (Inicio is 0); null if
- * none (your profile, [profileSelected]).
+ * from home's `nav`. [selected] is the position of the chosen destination in it (Inicio is 0; hiding one does not move the
+ * others); null if none (your profile, [profileSelected]).
  */
 @Composable
 fun AppSideNav(
@@ -26,9 +26,9 @@ fun AppSideNav(
     val state by viewModel.state.collectAsStateWithLifecycle()
     KeelSideNav(
         items = state.nav,
-        selectedId = selected?.let { state.nav.getOrNull(it)?.id },
+        selectedId = state.nav.firstOrNull { state.places[it.id] == selected }?.id,
         userName = state.userName,
-        onSelect = { item -> onSelect(state.nav.indexOf(item), item) },
+        onSelect = { item -> onSelect(state.places.getValue(item.id), item) },
         onProfileClick = onProfileClick,
         modifier = modifier,
         extended = extended,

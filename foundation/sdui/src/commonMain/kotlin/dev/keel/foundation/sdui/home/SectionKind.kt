@@ -17,6 +17,8 @@ import kotlinx.serialization.KSerializer
  * class MySectionKind : SectionKind<MySection>(MySection::class, MySection.serializer()) {
  *     @Composable
  *     override fun Content(section: MySection, onAction: (String) -> Unit, modifier: Modifier) { ... }
+ *
+ *     override fun without(section: MySection, hidden: (String) -> Boolean) = section.takeUnless { hidden.covers(it.action) }
  * }
  * ```
  *
@@ -32,6 +34,12 @@ abstract class SectionKind<T : HomeSection>(val type: KClass<T>, val serializer:
 
     /** How much it takes up, roughly, when the screen is split in two columns: 1 a row, 2 a card or carousel, 3 a list. */
     open val columnWeight: Int get() = 2
+
+    /**
+     * The [section] without what opens something [hidden]; null if nothing is left. Piece by piece, never the whole card
+     * because of one of its rows (`SectionReach.kt`, with `covers` and `keep` for the usual cases).
+     */
+    abstract fun without(section: T, hidden: (action: String) -> Boolean): T?
 
     /** Draws the section. [onAction] receives the opaque action of the tapped element. */
     @Composable

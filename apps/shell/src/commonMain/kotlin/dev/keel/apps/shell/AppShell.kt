@@ -126,6 +126,7 @@ fun AppShell(
     ) {
         // Before any navigation (like `routeAction` in the app): a turned-off section does not open from anywhere.
         dev.keel.foundation.navigation.SectionGate.intercept = graph.sectionLocks::intercept
+        dev.keel.foundation.navigation.SectionGate.hides = graph.sectionLocks::isHidden
         val motion by graph.motionSettings.preference.collectAsState()
         // The language the person chose in Profile (or the phone's). On changing it, the app is repainted in the new
         // language and the person stays on the screen they were on.

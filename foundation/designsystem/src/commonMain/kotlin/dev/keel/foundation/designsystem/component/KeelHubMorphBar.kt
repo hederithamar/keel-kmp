@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -85,6 +86,7 @@ fun KeelHubMorphBar(
         return
     }
     val ink = lerp(KeelTheme.colors.textPrimary.color, Color.White, overMedia.coerceIn(0f, 1f))
+    val openInbox = onInboxClick.unlessHidden(inboxKey)
     val dock = items.firstOrNull { it.dock }
     val segmentItems = if (dock == null) items else items - dock
     val trackColor = hubTrack(segmentsOverMedia)
@@ -123,8 +125,8 @@ fun KeelHubMorphBar(
             if (dock != null) {
                 HubDock(dock, selected = selectedId == dock.id, overMedia = segmentsOverMedia, progress = progress, onSelect = { onSelect(dock) }, modifier = Modifier.layoutId(DOCK))
             }
-            if (onInboxClick != null) {
-                Box(Modifier.layoutId(BELL)) { HubBell(onInboxClick, unread, inboxKey, overMedia) }
+            if (openInbox != null) {
+                Box(Modifier.layoutId(BELL)) { HubBell(openInbox, unread, inboxKey, overMedia) }
             }
             Box(Modifier.layoutId(AVATAR)) {
                 HubAvatar(userName, onProfileClick, selected = profileSelected, overMedia = overMedia, news = profileNews)
@@ -217,6 +219,7 @@ private fun HubDock(
     val idle = lerp(colors.textSecondary.color, Color.White, overMedia.coerceIn(0f, 1f))
     val chip = hubTrack(overMedia)
     val ink = if (selected) onPill else idle
+    val lock = rememberSectionLock(item.action)
     val slide = with(LocalDensity.current) { 14.dp.toPx() }
     Box(
         modifier
@@ -231,19 +234,19 @@ private fun HubDock(
             .semantics { contentDescription = item.title },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            item.title,
-            style = KeelTheme.typography.labelLarge,
-            color = ink,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.wrapContentWidth(unbounded = true).graphicsLayer { alpha = (1f - progress() * 2f).coerceIn(0f, 1f) },
-        )
+        Row(
+            Modifier.wrapContentWidth(unbounded = true).graphicsLayer { alpha = (1f - progress() * 2f).coerceIn(0f, 1f) },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(item.title, style = KeelTheme.typography.labelLarge, color = ink, maxLines = 1, softWrap = false, modifier = Modifier.unavailable(lock))
+            if (lock != null) KeelLockBadge(size = NavLock)
+        }
         Icon(
             KeelIcons.named(item.icon) ?: KeelIcons.Gamepad,
             contentDescription = null,
             tint = ink,
-            modifier = Modifier.size(20.dp).graphicsLayer {
+            modifier = Modifier.size(20.dp).unavailable(lock).graphicsLayer {
                 val a = ((progress() - 0.4f) / 0.6f).coerceIn(0f, 1f)
                 alpha = a
                 translationX = (1f - a) * slide

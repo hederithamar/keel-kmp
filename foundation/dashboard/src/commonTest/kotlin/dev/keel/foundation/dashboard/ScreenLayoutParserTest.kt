@@ -39,21 +39,6 @@ class ScreenLayoutParserTest {
     }
 
     @Test
-    fun whatOpensAHiddenSectionIsRemoved() {
-        val raw = """{"sections":[{"type":"info_row","id":"a","row":{"title":"Pedidos","action":"orders"}},
-            {"type":"tile_grid","id":"b","tiles":[{"title":"Catálogo","action":"screen/catalogo"},{"title":"Ofertas","action":"offers/semana"}]}]}"""
-        val hidden = { action: String -> action.startsWith("offers/semana") || action == "orders" }
-        val layout = ScreenLayoutParser.parse(raw, hidden = hidden).layout
-        assertEquals(listOf("b"), layout?.sections?.map { it.id })
-        val tiles = ScreenLayoutParser.prune(
-            kotlinx.serialization.json.Json.parseToJsonElement("""{"tiles":[{"title":"Catálogo","action":"screen/catalogo"},{"title":"Ofertas","action":"offers/semana"}]}"""),
-            setOf(ScreenLayoutParser.BRANCH),
-            hidden,
-        )
-        assertEquals("""{"tiles":[{"title":"Catálogo","action":"screen/catalogo"}]}""", tiles.toString())
-    }
-
-    @Test
     fun missingChromeIsSimpleWithoutTitle() {
         assertEquals(SimpleChrome(title = ""), ScreenLayoutParser.parse("{}").layout?.chrome)
     }

@@ -175,6 +175,11 @@ data class SearchBarModel(
     /** Suggestions that rotate in the placeholder ("Search \"sushi\""). */
     val hints: List<String> = emptyList(),
     val action: String? = ActionUri.SEARCH,
+    /**
+     * What each hint suggests looking for, in the same order as [hints] (an action, `""` if it is nothing in particular): with
+     * its section hidden, that hint is not shown.
+     */
+    val hintOpens: List<String> = emptyList(),
 )
 
 @Serializable
@@ -290,6 +295,9 @@ data class OptionModel(
  *
  * [dock]: at the top it is one more segment, with its name only; when scrolling down it leaves the pill and becomes its [icon]
  * in a circle next to the bell (`KeelHubMorphBar`).
+ *
+ * [whenHidden]: with what [action] opens hidden, this other destination takes its place, so the navigation does not end up
+ * with a gap. A version that does not know it just shows one less.
  */
 @Serializable
 data class HubNavItemModel(
@@ -299,4 +307,5 @@ data class HubNavItemModel(
     val action: String? = null,
     val after: String? = null,
     val dock: Boolean = false,
+    val whenHidden: HubNavItemModel? = null,
 )

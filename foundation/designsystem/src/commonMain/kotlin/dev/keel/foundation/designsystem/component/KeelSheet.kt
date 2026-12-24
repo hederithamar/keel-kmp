@@ -72,6 +72,8 @@ import kotlinx.coroutines.launch
  * On large screens (600 or more) it opens as a window in the center, up to 480 wide (the peek one, already full).
  * [titleAction] goes next to the title, before the "×" (the reader's "Aa"). With [onTitleClick] the title is tappable and carries "▾"
  * ("Center ▾" opens the sheet to switch branch).
+ *
+ * Without a [title], [eyebrow] puts a short line in its place, next to the "×", for a sheet whose content has its own title.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,11 +87,12 @@ fun KeelSheet(
     onExpand: (expanded: Boolean) -> Unit = {},
     titleAction: (@Composable () -> Unit)? = null,
     onTitleClick: (() -> Unit)? = null,
+    eyebrow: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // Large screens: the sheet opens as a window in the center.
     if (windowSize().wide) {
-        KeelSheetWindow(onDismiss, title, fullHeight || peek, containerColor, titleAction, onTitleClick, modifier, content)
+        KeelSheetWindow(onDismiss, title, fullHeight || peek, containerColor, titleAction, onTitleClick, modifier, eyebrow, content)
         if (peek) {
             val expand by rememberUpdatedState(onExpand)
             LaunchedEffect(Unit) { expand(true) }
@@ -121,7 +124,7 @@ fun KeelSheet(
                 // The peek one ends in its own footer (previous and next): no extra space below.
                 .padding(bottom = if (peek) 0.dp else Spacing.l),
         ) {
-            if (title != null) SheetTitle(title, titleAction, onTitleClick, onClose = { scope.launch { state.hide() }.invokeOnCompletion { onDismiss() } })
+            if (title != null || eyebrow != null) SheetTitle(title, eyebrow, titleAction, onTitleClick, onClose = { scope.launch { state.hide() }.invokeOnCompletion { onDismiss() } })
             content()
         }
     }
@@ -140,6 +143,7 @@ private fun KeelSheetWindow(
     titleAction: (@Composable () -> Unit)?,
     onTitleClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    eyebrow: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     androidx.compose.ui.window.Dialog(
@@ -159,7 +163,7 @@ private fun KeelSheetWindow(
                     .padding(horizontal = Spacing.m)
                     .padding(top = Spacing.m, bottom = Spacing.l),
             ) {
-                if (title != null) SheetTitle(title, titleAction, onTitleClick, onClose = onDismiss)
+                if (title != null || eyebrow != null) SheetTitle(title, eyebrow, titleAction, onTitleClick, onClose = onDismiss)
                 content()
             }
         }
@@ -171,7 +175,7 @@ private val SheetWindowMaxHeight = 760.dp
 
 /** The sheet's title in the theme's serif, its action and the "×". */
 @Composable
-private fun SheetTitle(title: String, titleAction: (@Composable () -> Unit)?, onTitleClick: (() -> Unit)?, onClose: () -> Unit) {
+private fun SheetTitle(title: String?, eyebrow: String?, titleAction: (@Composable () -> Unit)?, onTitleClick: (() -> Unit)?, onClose: () -> Unit) {
     val colors = KeelTheme.colors
     Row(Modifier.fillMaxWidth().padding(bottom = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
         // With [onTitleClick] the whole row up to the actions is tappable, not just the name (with "Ruth 1" it would be a small target).
@@ -186,12 +190,16 @@ private fun SheetTitle(title: String, titleAction: (@Composable () -> Unit)?, on
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                title,
-                style = KeelTheme.typography.titleLarge,
-                color = colors.textPrimary.color,
-                modifier = Modifier.semantics { heading() },
-            )
+            if (title != null) {
+                Text(
+                    title,
+                    style = KeelTheme.typography.titleLarge,
+                    color = colors.textPrimary.color,
+                    modifier = Modifier.semantics { heading() },
+                )
+            } else if (eyebrow != null) {
+                KeelEyebrow(eyebrow, Modifier.semantics { heading() })
+            }
             if (onTitleClick != null) Icon(KeelIcons.ChevronDown, contentDescription = null, tint = colors.textPrimary.color, modifier = Modifier.padding(start = Spacing.xs).size(20.dp))
         }
         titleAction?.invoke()

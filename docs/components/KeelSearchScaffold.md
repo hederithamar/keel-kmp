@@ -14,6 +14,10 @@ room for the results.
 [motif]: the section's motif ([HeroMotifs]) instead of the brand's sun; [action]: something at the top right (a
 filter, a sort). Both fade out with the titles as it shrinks.
 
+[bar]: the hub's bar instead of the arrow, when the screen is one of the navigation's destinations (`HubNavHeader` of
+`foundation:dashboard`): it receives how much the header has shrunk and rearranges with it; the search field goes below,
+full width, and [action] drops to a row of its own under it.
+
 The list's first element is the header gap: [content] starts at index [SearchScaffoldFirstItem].
 Each element sets its own side margin, so swipeable rows reach the edge; [spacing] separates them.
 [overlay]: something on top of the list, below the header (the scroll index).
@@ -30,6 +34,7 @@ Each element sets its own side margin, so swipeable rows reach the edge; [spacin
 | `spacing` | `Dp` | `0.dp` |
 | `motif` | `String?` | `null` |
 | `action` | `(@Composable () -> Unit)?` | `null` |
+| `bar` | `(@Composable (collapse: () -> Float) -> Unit)?` | `null` |
 | `overlay` | `@Composable (topInset: Dp) -> Unit` | `{}` |
 | `snackbar` | `@Composable () -> Unit` | `{}` |
 | `content` | `LazyListScope.() -> Unit` | required |

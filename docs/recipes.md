@@ -75,7 +75,9 @@ The server arranges screens with the base's sections (`foundation:sdui`). When y
    The `@SerialName` is the `"type"` the server sends; once published, don't change it.
 2. Next to it, a `SectionKind<MySection>` that draws it (`Content`) and, if you want, its loading shape (`Skeleton`),
    contributed with `@ContributesIntoSet(AppScope::class, binding = binding<SectionKind<*>>())`.
-3. A test that reads your JSON with `SduiParsing.parseSections` after `SectionKinds.install(listOf(MySectionKind))`.
+3. In the same class, `without(section, hidden)`: your section without what opens something hidden, piece by piece, or null if
+   nothing is left (`section.takeUnless { hidden.covers(it.action) }` when it is a single thing; `hidden.keep(items, …)` for a list).
+4. A test that reads your JSON with `SduiParsing.parseSections` after `SectionKinds.install(listOf(MySectionKind))`.
 
 Apps that don't have it installed skip that section, like any type they don't know. A name the base already uses is
 ignored: the base's wins.

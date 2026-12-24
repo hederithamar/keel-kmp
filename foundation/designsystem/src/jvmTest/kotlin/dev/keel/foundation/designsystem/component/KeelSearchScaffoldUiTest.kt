@@ -21,6 +21,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.keel.foundation.designsystem.layout.LocalSideNav
+import dev.keel.foundation.designsystem.model.HubNavItemModel
 import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.designsystem.theme.color
 import kotlin.test.Test
@@ -116,5 +119,42 @@ class KeelSearchScaffoldUiTest {
         assertEquals(0, fastScrollTarget(0f, 339))
         assertEquals(338, fastScrollTarget(1f, 339))
         assertEquals(0, fastScrollTarget(0.5f, 0))
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun ScreenWithBar(sideNav: Boolean, list: LazyListState) = CompositionLocalProvider(LocalSideNav provides sideNav) {
+        KeelTheme {
+            Box(Modifier.size(390.dp, 800.dp)) {
+                KeelSearchScaffold(
+                    title = "Catalog", eyebrow = "339 products", onBack = {}, searching = false, listState = list,
+                    field = { KeelSearchField("", {}, "Number", onBrand = true, modifier = Modifier.testTag("field")) },
+                    action = { Text("Sort", Modifier.testTag("action")) },
+                    bar = { collapse ->
+                        KeelHubMorphBar(
+                            title = "Downtown", userName = "Ana", onTitleClick = {}, onSelect = {}, onProfileClick = {}, progress = collapse,
+                            items = listOf(HubNavItemModel(id = "a", title = "One"), HubNavItemModel(id = "b", title = "Two")), selectedId = "b",
+                            modifier = Modifier.testTag("bar"),
+                        )
+                    },
+                ) { items(60) { Text("Row $it", Modifier.height(56.dp)) } }
+            }
+        }
+    }
+
+    /** As a hub destination: the bar takes the arrow's place, the field goes below it and the action below the field. */
+    @Test
+    fun withTheHubBarNothingOverlapsOpenOrShrunk() = listOf(false, true).forEach { sideNav ->
+        runComposeUiTest {
+            val list = LazyListState()
+            setContent { ScreenWithBar(sideNav, list) }
+            fun bounds(tag: String) = onNodeWithTag(tag).getBoundsInRoot()
+            assertTrue(onNodeWithText("339 products", ignoreCase = true).getBoundsInRoot().top >= bounds("bar").bottom, "sideNav=$sideNav")
+            assertTrue(bounds("action").top >= bounds("field").bottom)
+            assertTrue(onNodeWithText("Row 0").getBoundsInRoot().top >= bounds("action").bottom)
+            runOnIdle { runBlocking { list.scrollToItem(30) } }
+            waitForIdle()
+            assertTrue(bounds("field").top >= bounds("bar").bottom, "sideNav=$sideNav: field ${bounds("field")}, bar ${bounds("bar")}")
+            assertTrue(onNodeWithText("Row 29").getBoundsInRoot().top >= bounds("field").bottom)
+        }
     }
 }

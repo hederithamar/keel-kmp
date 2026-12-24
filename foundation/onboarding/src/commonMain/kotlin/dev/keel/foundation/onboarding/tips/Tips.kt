@@ -9,6 +9,7 @@ import dev.keel.foundation.domain.NothingRetired
 import dev.keel.foundation.domain.RetiredContent
 import dev.keel.foundation.domain.AnalyticsEvents
 import dev.keel.foundation.domain.AnalyticsTracker
+import dev.keel.foundation.domain.SectionLocks
 import dev.keel.foundation.domain.SessionRepository
 import com.russhwolf.settings.Settings
 import dev.zacsweers.metro.AppScope
@@ -23,8 +24,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 
 /**
@@ -164,6 +167,8 @@ class HostedTips(
     private val analytics: AnalyticsTracker,
     /** What was retired from the review board (`news~{id}`): it is not announced or shown in Lo nuevo. */
     private val retired: RetiredContent = NothingRetired,
+    /** News about something hidden is not announced either; when it is shown again, it appears if it is still current. */
+    private val sectionLocks: SectionLocks = SectionLocks(),
 ) : Tips {
     private val seen = SeenTips(settings)
 
@@ -179,7 +184,7 @@ class HostedTips(
     private var noticeTracked = false
 
     private val revision = MutableStateFlow(0)
-    override val changes: Flow<Unit> = revision.map { }
+    override val changes: Flow<Unit> = merge(revision, sectionLocks.locks.drop(1)).map { }
 
     private val _requested = MutableStateFlow<HomeTip?>(null)
     override val requested: StateFlow<HomeTip?> = _requested.asStateFlow()
@@ -280,7 +285,7 @@ class HostedTips(
     private suspend fun eligible(catalog: TipsCatalog): List<NewsDto> {
         val gone = retired.retired()
         return TipsPlanner.eligible(catalog, platform, appVersion, HostedAppUpdates.appDay(now()), roles())
-            .filterNot { RetiredContent.key(RetiredContent.NEWS, it.id) in gone }
+            .filterNot { RetiredContent.key(RetiredContent.NEWS, it.id) in gone || sectionLocks.isHidden(it.action) }
     }
 
     private suspend fun roles(): Set<String> = audiences.flatMap {
@@ -297,7 +302,7 @@ class HostedTips(
         val raw = attempt { content.get(ContentCatalog.PATH) }.getOrNull() ?: content.cached(ContentCatalog.PATH)
         val gone = retired.retired()
         return ContentCatalog.parse(raw)?.let { TipsPlanner.content(it, HostedAppUpdates.appDay(now())) }.orEmpty()
-            .filterNot { RetiredContent.key(RetiredContent.NEWS, it.id) in gone }
+            .filterNot { RetiredContent.key(RetiredContent.NEWS, it.id) in gone || sectionLocks.isHidden(it.action) }
     }
 
     private companion object {

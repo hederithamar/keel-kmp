@@ -11,6 +11,7 @@ Base path: `src/commonMain/kotlin/dev/keel/foundation/sdui/`.
 |---|---|
 | `home/Sections.kt` | `HomeSection`, `BaseSection` (the base's types, sealed) and a `data class` per type, with its `@SerialName`; `TabsSection` and `SectionTab` |
 | `home/SectionKind.kt` | `SectionKind` (a section type of the project's own: how it is read and drawn) and `SectionKinds` (the ones installed; `foundation:dashboard` fills it when the app opens) |
+| `home/SectionReach.kt` | `HomeSection.without(hidden)`: a section without what opens something hidden, piece by piece; null if nothing is left |
 | `home/SduiParsing.kt` | The shared `Json`, `resolveVariables` (`{{key|text}}`) and `parseSections` (one section at a time) |
 | `render/HomeSectionRenderer.kt` | `LazyListScope.homeSections` (each section is an item), `homeSectionsInColumns` (two columns on a wide screen), `HomeSectionView` (a single section) and the tab row |
 | `render/SectionSkeletons.kt` | `LazyListScope.sectionSkeletons` and `SectionSkeleton`: each type's loading shape |
@@ -56,7 +57,7 @@ flowchart LR
 
 - **A new base section type**, in this order: the model and the component in `:foundation:designsystem`; the class with
   `@SerialName` in `home/Sections.kt`; its branch in `HomeSectionView` and in `contentType`
-  (`render/HomeSectionRenderer.kt`); its branch in `SectionSkeleton` (`render/SectionSkeletons.kt`); and a case in
+  (`render/HomeSectionRenderer.kt`); what it opens in `withoutHidden` (`home/SectionReach.kt`); its branch in `SectionSkeleton` (`render/SectionSkeletons.kt`); and a case in
   `SectionsParsingTest`. The `when`s over `BaseSection` are exhaustive: without the branch it doesn't compile.
 - **A section type of the project's own**: a class `: HomeSection` and its `SectionKind` in a project module,
   contributed with `@IntoSet` ([recipe](../../docs/recipes.md)). The base doesn't change.
@@ -79,6 +80,8 @@ flowchart LR
 - Default values of the editorial sections, `live_card`, `stream_list`, `shortcut_cards` and `option_group`.
 - Escaped variables (quotes), a default value with `|` and an empty variable.
 - `card_list` with actions; tabs with the same tolerance and empty tabs.
+
+`SectionReachTest.kt`: a title only loses its link, a card keeps its other rows and a section goes away only when nothing is left.
 
 No test: the renderer and the skeletons, and most types one by one (the layout tests of `:foundation:dashboard` and of each
 feature cover them).

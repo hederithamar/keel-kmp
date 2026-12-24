@@ -11,7 +11,9 @@ Base path: `src/commonMain/kotlin/dev/keel/foundation/dashboard/`.
 | File | What is in it |
 |---|---|
 | `ScreenLayout.kt` | `ScreenLayout` and the frames: the sealed `ScreenChrome`, `SimpleChrome`, `HubChrome`, `HubBottomBar`; `layoutFeatured` |
-| `ScreenLayoutParser.kt` | Reads a screen's JSON (`schemaVersion`, `chrome`, `sections`) and returns `ScreenLayoutResult`. First it removes (`prune`) what asks for something the person doesn't have (`"requires": "branch"`) and what opens a hidden section |
+| `ScreenLayoutParser.kt` | Reads a screen's JSON (`schemaVersion`, `chrome`, `sections`) and returns `ScreenLayoutResult`. First it removes (`prune`) what asks for something the person doesn't have (`"requires": "branch"`) |
+| `ScreenReach.kt` | What is hidden (or this app does not open) is removed from the complete screen: frame and sections, piece by piece (`SectionReach.kt` in `:foundation:sdui`); and the destination that takes the place of a hidden one (`whenHidden`) |
+| `LayoutVariables.kt` | What a layout can say about the person (`{{user.…}}`) and what they have (`"requires"`), for the screens and the navigation |
 | `SectionAvailability.kt` | `SectionAvailabilityInitializer`: reads `config/sections.json` (sections turned off or hidden from the server) and passes it to `SectionLocks` |
 | `DashboardDefinition.kt` | What a feature contributes: `DashboardDefinition`, `ScreenVariables`, `ScreenSlot`, `ScreenFeatured`, `Inbox`, `ProfileBadge`; and `DashboardBindings` (`@Multibinds`) |
 | `AppActions.kt` | `AppActions`: which actions the running app knows how to open; what it doesn't open isn't drawn |
@@ -22,7 +24,7 @@ Base path: `src/commonMain/kotlin/dev/keel/foundation/dashboard/`.
 | `HubScaffold.kt` | The frame all hubs share: the glass, swiping between segments, the blur below and what floats at the bottom (notice, "Back to top" and the search bar), with `HubBottomSpace` at the end of the list. Used by `HubDashboard` and can be used by a native cover |
 | `HubDashboard.kt` | The hub the server builds, inside `HubScaffold`: fixed hero, sheet and, depending on the layout, the row of verticals or (with `nav`) the segments |
 | `HeroCarousel.kt`, `HeroCover.kt`, `HubBarMorph.kt` | The hub's cover carousel and how much the sheet covers it (`rememberHeroCover`, `hubBarMorph`) |
-| `AppNav.kt`, `AppSideNav.kt`, `HubSwipe.kt` | `AppNavViewModel`: the app's destinations outside the hub (the `AppSideNav` sidebar and swiping between segments, `rememberHubSwipe`); they come from the `nav` of the home layout |
+| `AppNav.kt`, `HubNavHeader.kt`, `AppSideNav.kt`, `HubSwipe.kt` | `AppNavViewModel`: the app's destinations outside the hub, the same ones home shows; they come from the `nav` of the home layout. `HubNavHeader` is home's bar on a screen of your own; `AppSideNav`, the sidebar; `rememberHubSwipe`, swiping between segments |
 | `UsageCounter.kt` | How many times you open each action (on the phone only) and `withUsage`, which fills the `tile_grid`s with `usage` ("What you use most") |
 | `VerticalScreen.kt` | `ScreenHost` and `dashboardScreen<T>(screenId, host)` to register a vertical's home |
 | `ContentRoute.kt` | `ContentRoute(screenId)` and `contentScreen(...)`: content screens, which can be saved |
@@ -63,9 +65,11 @@ flowchart TD
   F --> P["ScreenLayoutParser.parse + variables"]
   P -- good --> C[DashboardLayoutCache.write]
   P -- bad or offline --> B["cache, then DashboardDefinition.fallback"]
-  P --> X["AppActions, installed verticals, slots, usage"]
+  P --> X["AppActions, installed verticals, slots, featured"]
   B --> X
-  X --> U[DashboardUiState]
+  X --> V["without what is hidden (ScreenReach)"]
+  V --> Y["usage, today's featured"]
+  Y --> U[DashboardUiState]
   U --> K{chrome}
   K -- simple --> SD[SimpleDashboard]
   K -- hub --> HD[HubDashboard]
@@ -75,6 +79,8 @@ flowchart TD
 - The raw text is stored (with its `{{variables}}`), not the resolved one. `shownRaw` allows resolving it again when
   the profile, the branch you are viewing, the turned-off sections, a `ScreenVariables`, a `ScreenSlot` or a
   `ScreenFeatured` change.
+- What is hidden is removed last, with the screen complete: what a slot fills in or the app features is filtered too, and what is
+  next to it stays. What is chosen (the most used, the three featured) is chosen among what is left.
 - Variables this module sets: `user.name`, `user.firstName`, `user.initial`, `user.email`, and with a branch
   `user.branch.name` and `user.branch.organization`. The rest are contributed by the features.
 - When `HostedContent.changes` carries `screens/{id}.json`, the screen is requested again. "Pull to refresh" forces
@@ -98,6 +104,8 @@ Everything is contributed with `@Provides @IntoSet` from your feature, without t
   repeating what opens the same thing.
 - **`Inbox`**: an inbox (e.g. notices); the hub shows a bell with a dot while there are unread items.
 - **`ProfileBadge`**: a dot on your avatar while there is something new.
+- **`HubNavHeader`**: home's bar (title, segments, bell and avatar) on a screen the server does not build, when it is one of the
+  navigation's destinations (`rememberHubDestination(action)` says which, or null). On a search cover, `KeelSearchScaffold(bar = …)`.
 - **`AppActions`** (`@Provides`, one per app): which actions this app opens. Without it, it opens everything.
 - **`ScreenHost`**: each app builds one (where "back", profile or another screen leads) and passes it to its
   verticals.
@@ -109,6 +117,8 @@ From the server, without releasing a version:
 
 - **Turning a section off or hiding it:** `config/sections.json`, with the action as the key. Without `hidden` it
   shows with a lock and its message; with `"hidden": true` everything that opens it disappears.
+  In `nav`, `"whenHidden": { … }` on a destination says which other one takes its place, and `hintOpens` in the search what each
+  hint suggests, so a hint about something hidden is not shown.
 
   ```json
   { "schemaVersion": 1, "sections": {
@@ -139,6 +149,7 @@ From the server, without releasing a version:
 - `DashboardViewModelTest`: server wins, bundled frame before the response, fallback, error and retry, idempotent
   `load`, crossed verticals, skeletons, cache only of good layouts and profile variables.
 - `ScreenLayoutParserTest`: `simple`, no chrome, unknown chrome, new schema, invalid JSON and `hub`.
+- `ScreenReachTest`: what is hidden, on home and in the navigation outside it; `HubNavHeaderUiTest`: where each tap of the bar leads.
 - `ScreenSlotsTest`, `AppActionsTest`, `HeroCarouselTest`, `HeroCoverTest`, `HubSwipeTest`, `SectionsConfigTest`,
   `UsageTest`, `DashboardLayoutCacheTest` and `HostedDashboardLayoutSourceTest` (the `screens/{id}.json` path).
 

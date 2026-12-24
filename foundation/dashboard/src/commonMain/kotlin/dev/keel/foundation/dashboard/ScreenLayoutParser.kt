@@ -42,7 +42,6 @@ object ScreenLayoutParser {
         raw: String,
         variables: Map<String, String> = emptyMap(),
         has: Set<String> = setOf(BRANCH),
-        hidden: (action: String) -> Boolean = { false },
     ): ScreenLayoutResult {
         val json = SduiParsing.json
         val layout = attempt {
@@ -53,38 +52,32 @@ object ScreenLayoutParser {
         }
         // The chrome is pruned too: a hero with `"requires": "branch"` does not show without a branch.
         val chrome = layout.chrome
-            ?.let { prune(it, has, hidden) }
+            ?.let { prune(it, has) }
             ?.let { attempt { json.decodeFromJsonElement(ScreenChrome.serializer(), it) }.getOrNull() }
             ?: if (layout.chrome == null) SimpleChrome(title = "") else null
         if (chrome == null) return ScreenLayoutResult(layout = null, skipped = listOf("chrome not supported"))
 
         val skipped = mutableListOf<String>()
-        val sections = SduiParsing.parseSections(layout.sections.mapNotNull { prune(it, has, hidden) }, skipped)
+        val sections = SduiParsing.parseSections(layout.sections.mapNotNull { prune(it, has) }, skipped)
         return ScreenLayoutResult(ScreenLayout(layout.schemaVersion, chrome, sections), skipped)
     }
 
     /** The field that applies to any object and is resolved before reading the section (it belongs to no model). */
     const val REQUIRES = "requires"
 
-    /** The field with what an object opens: if its section is hidden, the object is removed. */
-    private const val ACTION = "action"
-
     /** What can be asked for in `"requires"`. */
     const val BRANCH = "branch"
 
     /**
-     * Removes what asks for something the person does not have ([REQUIRES]), at any level (sections, tiles, rows,
-     * tabs), and what opens a hidden section ([hidden]: `config/sections.json` with `"hidden": true`): an object
-     * whose `action` is hidden is not shown.
+     * Removes what asks for something the person does not have ([REQUIRES]), at any level (sections, tiles, rows, tabs).
+     * What is hidden is removed later, with the screen complete (`ScreenReach.kt`).
      */
-    internal fun prune(element: JsonElement, has: Set<String>, hidden: (String) -> Boolean = { false }): JsonElement? = when (element) {
+    internal fun prune(element: JsonElement, has: Set<String>): JsonElement? = when (element) {
         is JsonObject -> {
             val needs = (element[REQUIRES] as? JsonPrimitive)?.contentOrNull
-            val action = (element[ACTION] as? JsonPrimitive)?.contentOrNull
-            if ((needs != null && needs !in has) || (action != null && hidden(action))) null
-            else JsonObject(element.mapValues { (_, v) -> prune(v, has, hidden) ?: JsonNull })
+            if (needs != null && needs !in has) null else JsonObject(element.mapValues { (_, v) -> prune(v, has) ?: JsonNull })
         }
-        is JsonArray -> JsonArray(element.mapNotNull { prune(it, has, hidden) })
+        is JsonArray -> JsonArray(element.mapNotNull { prune(it, has) })
         else -> element
     }
 }

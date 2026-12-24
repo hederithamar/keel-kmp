@@ -19,6 +19,8 @@ On large screens (600 or more) it opens as a window in the center, up to 480 wid
 [titleAction] goes next to the title, before the "×" (the reader's "Aa"). With [onTitleClick] the title is tappable and carries "▾"
 ("Center ▾" opens the sheet to switch branch).
 
+Without a [title], [eyebrow] puts a short line in its place, next to the "×", for a sheet whose content has its own title.
+
 | Parameter | Type | Default |
 | --- | --- | --- |
 | `onDismiss` | `() -> Unit` | required |
@@ -30,6 +32,7 @@ On large screens (600 or more) it opens as a window in the center, up to 480 wid
 | `onExpand` | `(expanded: Boolean) -> Unit` | `{}` |
 | `titleAction` | `(@Composable () -> Unit)?` | `null` |
 | `onTitleClick` | `(() -> Unit)?` | `null` |
+| `eyebrow` | `String?` | `null` |
 | `content` | `@Composable ColumnScope.() -> Unit` | required |
 
 ## KeelBottomActions

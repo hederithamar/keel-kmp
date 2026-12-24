@@ -113,10 +113,18 @@ fun KeelHubTopBar(
         }
         // With the side navigation, your avatar lives in it and the search moves up here.
         if (sideNav && onSearchClick != null) HubSearchField(onSearchClick, overMedia, Modifier.weight(1.4f))
-        HubBell(onInboxClick, unread, inboxKey, overMedia)
+        HubBell(onInboxClick.unlessHidden(inboxKey), unread, inboxKey, overMedia)
         if (!sideNav) HubAvatar(userName, onProfileClick, selected = profileSelected, overMedia = overMedia, news = profileNews)
     }
 }
+
+/** The bell does not go without its inbox: with the notices hidden ([inboxKey]) it is not drawn. */
+@Composable
+internal fun (() -> Unit)?.unlessHidden(inboxKey: String?): (() -> Unit)? =
+    if (rememberSectionLock(inboxKey)?.hidden == true) null else this
+
+/** The lock next to a destination's name. */
+internal val NavLock = 20.dp
 
 /** The bar's search on large screens: a pill that opens Search. */
 @Composable
@@ -187,7 +195,18 @@ fun KeelHubSegments(
                     .padding(vertical = Spacing.s),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(item.title, style = KeelTheme.typography.labelLarge, color = if (on) onPill else idle, maxLines = 1)
+                val lock = rememberSectionLock(item.action)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        item.title,
+                        style = KeelTheme.typography.labelLarge,
+                        color = if (on) onPill else idle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).unavailable(lock),
+                    )
+                    if (lock != null) KeelLockBadge(size = NavLock)
+                }
             }
         }
     }

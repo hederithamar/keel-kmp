@@ -89,7 +89,7 @@ class DashboardViewModel(
     private val analytics: AnalyticsTracker = NoAnalytics,
     // Not nullable: a `Type?` parameter is another key for DI and would always stay at its default value.
     private val myBranch: MyBranchRepository = NoBranch,
-    private val variableSources: Set<ScreenVariables> = emptySet(),
+    variableSources: Set<ScreenVariables> = emptySet(),
     private val content: HostedContent = NoContent,
     private val slots: Set<ScreenSlot> = emptySet(),
     private val savedItems: SavedRepository = NoSaved,
@@ -101,6 +101,8 @@ class DashboardViewModel(
     /** What the app cannot open is not drawn (e.g. an app without search); without it, everything. */
     private val appActions: AppActions = AppActions(),
 ) : ViewModel() {
+
+    private val variables = LayoutVariables(sessionRepository, profiles, myBranch, variableSources)
 
     private val installed = entries.sortedBy { it.order }
 
@@ -184,7 +186,7 @@ class DashboardViewModel(
             } catch (e: Exception) {
                 null
             }
-            val remote = raw?.let { ScreenLayoutParser.parse(it, variables()) }
+            val remote = raw?.let { ScreenLayoutParser.parse(it, variables.current()) }
             // The original text (with its {{variables}}) is saved, not the one already resolved for this user.
             if (raw != null && remote?.layout != null) cache.write(id, raw)
             val shown = (if (remote?.layout != null) raw else null) ?: cache.read(id)?.takeIf { parse(it) != null }
@@ -247,38 +249,16 @@ class DashboardViewModel(
         _state.update { it.copy(chrome = layout.chrome, sections = layout.sections) }
     }
 
-    private fun userName(): String =
-        profiles.current()?.name?.takeIf { it.isNotBlank() } ?: sessionRepository.currentUser.value?.name.orEmpty()
-
-    private fun variables(): Map<String, String> = buildMap {
-        val profile = profiles.current()
-        val name = userName()
-        put("user.name", name)
-        put("user.firstName", name.substringBefore(" "))
-        // Profile: the hero's initial and the email (resolved on the phone; they go nowhere).
-        put("user.initial", name.trim().take(1).uppercase())
-        put("user.email", sessionRepository.currentUser.value?.email.orEmpty())
-        profile?.address?.let { address ->
-            put("user.address.label", address.label)
-            put("user.address.line", address.line)
-        }
-        profile?.let { put("user.tier", it.tier) }
-        // Their branch: the one being viewed (one of theirs). With none, the layout uses its default text
-        // (`{{user.branch.name|Elige tu sucursal}}`).
-        myBranch.viewingNow()?.let { branch ->
-            put("user.branch.name", branch.name)
-            branch.organization?.let { put("user.branch.organization", it) }
-        }
-        variableSources.forEach { putAll(it.current()) }
-    }
+    private fun userName(): String = variables.userName()
 
     private fun parse(raw: String): ScreenLayout? =
-        ScreenLayoutParser.parse(
-            raw,
-            variables(),
-            has = if (myBranch.viewingNow() != null) setOf(ScreenLayoutParser.BRANCH) else emptySet(),
-            hidden = { sectionLocks.isHidden(it) || !appActions.opens(it) },
-        ).layout?.withinReach(appActions)?.withInstalledVerticals()?.withSlots(slots)?.withUsage(usage.counts())
+        ScreenLayoutParser.parse(raw, variables.current(), variables.has()).layout
+            // From the server, only what this app knows how to open (what it adds afterwards, it always knows).
+            ?.without { !appActions.opens(it) }
+            ?.withInstalledVerticals()?.withSlots(slots)
+            // Now complete, without what is hidden; then, what is chosen among what is left (the most used, today's featured).
+            ?.withReplacedNav(sectionLocks::isHidden)?.without(sectionLocks::isHidden)
+            ?.withUsage(usage.counts())?.withFeaturedOf(today())?.withinReach(appActions)
 
     /** Today in the app's time zone; in debug, the test date ([DebugOverrides.today]) wins. */
     private fun today(): Long = DebugOverrides.today?.let(CivilDate::epochDayOf) ?: AppTime.day(Clock.System.now().epochSeconds)
@@ -293,7 +273,7 @@ class DashboardViewModel(
             chrome = current.copy(
                 verticals = mergeVerticals(current.verticals),
                 featured = withAppFeatured(current.featured, featuredSources.filter { it.screenId == screenId }.flatMap { it.current() }),
-            ).featuredOn(today()),
+            ),
         )
         is SimpleChrome -> this
     }

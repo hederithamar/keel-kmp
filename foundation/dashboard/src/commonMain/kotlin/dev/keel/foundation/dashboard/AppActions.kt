@@ -5,7 +5,7 @@ import dev.keel.foundation.model.ActionUri
 /**
  * Which actions the running app knows how to open. Server-built screens are the same in every app of the project,
  * but each app only ships its own modules: **what the app cannot open is not drawn**. A button, a tile or a row whose
- * `action` does not open is removed when the screen is read (like those of a switched-off section), and the
+ * `action` does not open is removed (by the same rule as what is hidden, `ScreenReach.kt`), and the
  * navigation bar with fewer than two destinations, the bottom search and the top title that opens something
  * (`location` with `action`) are removed if the app does not open them.
  *
@@ -34,4 +34,4 @@ internal fun ScreenLayout.withinReach(actions: AppActions): ScreenLayout {
 }
 
 /** A navigation with a single destination leads nowhere. */
-private const val MIN_NAV = 2
+internal const val MIN_NAV = 2

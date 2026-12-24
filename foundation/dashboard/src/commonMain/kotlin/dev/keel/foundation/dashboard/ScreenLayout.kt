@@ -121,6 +121,10 @@ internal fun withAppFeatured(fromLayout: List<CampaignHeroModel>, fromApp: List<
 fun layoutFeatured(raw: String, today: Long): List<CampaignHeroModel> =
     (ScreenLayoutParser.parse(raw).layout?.chrome as? HubChrome)?.featuredOn(today)?.featured.orEmpty()
 
+/** [HubChrome.featuredOn], on the whole screen. */
+internal fun ScreenLayout.withFeaturedOf(today: Long): ScreenLayout =
+    (chrome as? HubChrome)?.let { copy(chrome = it.featuredOn(today)) } ?: this
+
 /** Leaves in [HubChrome.featured] only what is current on day [today] (days since 1970, in the app's time zone); without dates, always. */
 internal fun HubChrome.featuredOn(today: Long): HubChrome = copy(
     featured = featured.filter { item ->

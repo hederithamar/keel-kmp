@@ -19,6 +19,12 @@ object SectionGate {
      */
     var intercept: (action: String?) -> Boolean = { false }
 
+    /**
+     * Is what [action] opens hidden (`SectionLocks.isHidden`)? For an app where the hub gives its place to another destination
+     * (`whenHidden` in the layout's `nav`). The app connects it at startup; without it nothing is hidden.
+     */
+    var hides: (action: String) -> Boolean = { false }
+
     /** If [route]'s section is switched off, it notifies and returns true: it does not open. */
     fun blocks(route: Any): Boolean = intercept(routeAction(route))
 }

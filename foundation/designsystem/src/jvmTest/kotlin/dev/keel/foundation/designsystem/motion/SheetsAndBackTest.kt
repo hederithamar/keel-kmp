@@ -27,6 +27,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.keel.foundation.designsystem.layout.LocalWindowWidth
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.designsystem.component.KeelSheet
 import dev.keel.foundation.designsystem.theme.KeelTheme
@@ -57,6 +59,23 @@ class SheetsAndBackTest {
         onNodeWithContentDescription(Texts.Common.close).performClick()
         waitForIdle()
         assertTrue(dismissed >= 1, "the \"×\" did not close the sheet")
+    }
+
+    /** A sheet whose content has its own title: a short line next to the "×", on a phone and as a window. */
+    @Test
+    fun withoutATitleTheShortLineTakesItsPlace() = listOf(390.dp, 1000.dp).forEach { width ->
+        runComposeUiTest {
+            var dismissed = 0
+            setContent {
+                CompositionLocalProvider(LocalWindowWidth provides width) {
+                    KeelTheme { KeelSheet(onDismiss = { dismissed++ }, title = null, eyebrow = "Returns") { Text("How to return an order") } }
+                }
+            }
+            onNodeWithText("Returns", ignoreCase = true).assertIsDisplayed()
+            onNodeWithContentDescription(Texts.Common.close).performClick()
+            waitForIdle()
+            assertTrue(dismissed >= 1, "the \"×\" did not close the sheet ($width)")
+        }
     }
 
     @Test

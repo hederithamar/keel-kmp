@@ -21,7 +21,7 @@ class AppActionsTest {
     """.trimIndent()
 
     private fun read(actions: AppActions): ScreenLayout =
-        ScreenLayoutParser.parse(catalog, hidden = { !actions.opens(it) }).layout!!.withinReach(actions)
+        ScreenLayoutParser.parse(catalog).layout!!.without { !actions.opens(it) }.withinReach(actions)
 
     @Test
     fun theFullAppPaintsEverything() {

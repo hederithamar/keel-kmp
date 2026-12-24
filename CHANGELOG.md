@@ -59,12 +59,25 @@ you have to do** (if anything). A version that asks for nothing says so.
   project's ([recipe](docs/recipes.md#only-for-some-people)).
 - `SectionLocks.home`: an app that is all about one section keeps it in view with its lock if it is hidden, instead of
   leaving home blank.
+- What is hidden (`"hidden": true`) is removed from the **complete** screen, piece by piece and by a single rule
+  (`SectionReach.kt`, `ScreenReach.kt`): also from what the app fills in or features. A title only loses its link and a card keeps
+  its other rows; a section goes away when nothing is left.
+- The side bar and swiping between segments offer the same destinations as home, without the hidden ones; Saved and What's new
+  leave them out too. With `whenHidden`, another destination takes the place of the hidden one, and `hintOpens` removes the search
+  hint that suggests it. `SectionGate.hides` tells the app's own navigation.
+- A destination with a lock shows it in the segments, in the one set apart and in the side bar. With the notices hidden there is no
+  bell.
+- `HubNavHeader`: home's bar on a screen the server does not build; and `KeelSearchScaffold(bar = …)`, the same bar on a search
+  cover.
+- `KeelSheet(eyebrow = …)`: a short line next to the "×" when the content has its own title.
 - `CachedResources` makes a `CachedResource` without touching `Settings`; `inMemory` for what should not stay on the phone.
 - `AppUnderTest` (`apps/app-desktop/src/test`): the whole app in a test with a fake Firestore, in seconds, to go through
   several features without a phone. It uses `TestEngine`, `FakeFirestore.answer` and `FakeFirestore.answerQueries()`.
 
 **What changes in your project**
 
+- Hiding what a card opens no longer takes everything inside it: its other rows stay. And what your slots and featured items add is
+  now hidden too, without doing anything in them.
 - "All", "Saved" and "What's new" really close when they are turned off: before, they showed the lock and opened anyway.
 - Everyone signed in reads `sections/` when opening the app and every 10 minutes: one Firestore read if there is nothing
   turned off, and one per section turned off. Deleting an account also deletes its `viewers/{uid}`.
@@ -79,6 +92,9 @@ you have to do** (if anything). A version that asks for nothing says so.
 
 - If `tools/architecture.py` finds files of yours that break a rule, fix them or save them once as your debt:
   `python3 -I tools/architecture.py --start` (it writes `config/architecture-debt.json`, which only goes down).
+- If you have section types of your own, add `without(section, hidden)` to each `SectionKind`: what is left of it without what
+  opens something hidden ([recipe](docs/recipes.md)). It does not compile until you do.
+- `ScreenLayoutParser.parse` no longer takes `hidden`: if you called it with it, filter afterwards.
 - If you have a `when` over `PayResult`, add `Pending`.
 - Publish the rules again (`60-sections.rules`). If your project already had its own `sections`, `viewerLists` or `viewers`
   collections, keep a single `match` for each: with two, whichever allows more wins.

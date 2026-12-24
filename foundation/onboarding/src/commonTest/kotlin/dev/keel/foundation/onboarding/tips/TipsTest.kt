@@ -6,7 +6,9 @@ import dev.keel.foundation.content.HostedAppUpdates
 import dev.keel.foundation.content.HostedContent
 import dev.keel.foundation.domain.AnalyticsTracker
 import dev.keel.foundation.domain.RetiredContent
+import dev.keel.foundation.domain.SectionLocks
 import dev.keel.foundation.domain.SessionRepository
+import dev.keel.foundation.model.SectionLock
 import dev.keel.foundation.model.User
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,7 +28,7 @@ class TipsTest {
             { "anchor": "section:para-hoy", "title": "Para hoy", "text": "Lo de hoy." },
             { "anchor": "home:search", "title": "Busca", "text": "Lo que sea." } ],
           "news": [
-            { "id": "nombre", "title": "Cambia tu nombre", "text": "En Perfil.", "from": "2026-11-27", "until": "2027-01-31" },
+            { "id": "nombre", "title": "Cambia tu nombre", "text": "En Perfil.", "action": "profile/name", "from": "2026-11-27", "until": "2027-01-31" },
             { "id": "programa", "title": "Agenda una cita", "text": "En 4 pasos.", "audience": "staff", "from": "2026-11-20" },
             { "id": "futura", "title": "Aún no", "text": "…", "from": "2026-12-15" },
             { "id": "vencida", "title": "Ya pasó", "text": "…", "until": "2026-11-01" },
@@ -54,12 +56,13 @@ class TipsTest {
     private val content = FakeContent(catalogJson)
 
     private var retired = emptySet<String>()
+    private val locks = SectionLocks()
 
     private fun tips() = HostedTips(content, settings, session, setOf(object : TipsAudience {
         override suspend fun audiences() = roles
     }), analytics, object : RetiredContent {
         override suspend fun retired() = this@TipsTest.retired
-    }).apply {
+    }, locks).apply {
         appVersion = "0.1.0"
         platform = "android"
         // November 27, 2026, noon in the app's time zone.
@@ -159,5 +162,17 @@ class TipsTest {
         assertTrue(tips().whatsNew().any { it.news.id == "nombre" })
         retired = setOf("news~nombre")
         assertTrue(tips().whatsNew().none { it.news.id == "nombre" })
+    }
+
+    @Test
+    fun newsAboutSomethingHiddenIsNotAnnounced() = runTest {
+        val tips = tips()
+        assertEquals("nombre", tips.notice()?.first?.id)
+        locks.set(mapOf("profile/name" to SectionLock("profile/name", "Your name", "", hidden = true)))
+        assertNull(tips.notice())
+        assertTrue(tips.whatsNew().none { it.news.id == "nombre" })
+        // Shown again it comes back; with a lock it is not removed.
+        locks.set(mapOf("profile/name" to SectionLock("profile/name", "Your name", "")))
+        assertEquals("nombre", tips.notice()?.first?.id)
     }
 }
