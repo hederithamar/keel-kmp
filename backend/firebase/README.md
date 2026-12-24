@@ -28,6 +28,7 @@ when pulling its improvements:
 | `31-catalog.rules` | **generated** from `config/roles.toml` | Which roles exist, who grants them and what they allow |
 | `40-purchases.rules` | base | What each person bought (`purchases/{uid}`): only the server writes it. `hasPlan('pro')` for what is paid |
 | `50-settings.rules` | base | `config/flags`: the feature flags the server turns on or off for everyone. Anyone reads it; whoever operates the app writes it |
+| `60-sections.rules` | base | Sections turned off from Firestore (`sections`), lists of people who do see them (`viewerLists`) and which ones each person is on (`viewers/{uid}`). Whoever operates the app writes them |
 | `90-project.rules` | **yours** | Whether the app is open, and the rules for your collections |
 | `91-project-notices.rules` | **yours** | The notice switches your project adds to the base's in `preferences.notices` (`projectNoticeKeys()`) |
 

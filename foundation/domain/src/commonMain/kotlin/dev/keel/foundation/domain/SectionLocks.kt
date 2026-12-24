@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * The currently "Unavailable" sections, one per app. It merges two sources: the server's sections file
- * ([set]) and what the admin set from the app (`sections/` and `retired/` in Firestore, [setFromApp]). A turned-off
+ * ([set]) and what whoever operates the app set in Firestore (`sections/`, [setFromApp]), as it applies to this person. A turned-off
  * section is still visible, dimmed and with a lock; tapping it does not open it and the sheet with its message appears ([blocked]). The
  * rules for the keys, stateless, are in [SectionKeys].
  *
@@ -40,13 +40,23 @@ class SectionLocks {
     /** Something turned off was tapped: the app shows the sheet with its message. */
     val blocked: SharedFlow<SectionLock> = _blocked.asSharedFlow()
 
+    /**
+     * The section this app is all about, if it is about one: hidden, it stays in view with its lock (an app with nothing on
+     * its home explains nothing). What is inside it can still be hidden on its own. The app sets it at startup.
+     */
+    var home: String? = null
+        set(value) {
+            field = value
+            publish()
+        }
+
     /** What is in the server's sections file. */
     fun set(locks: Map<String, SectionLock>) {
         _fromFile.value = locks
         publish()
     }
 
-    /** What the admin set from the app (Firestore `sections/` and `retired/`). */
+    /** What whoever operates the app set (Firestore `sections/`), without what this person can see for being on a list. */
     fun setFromApp(locks: Map<String, SectionLock>) {
         _fromApp.value = locks
         publish()
@@ -60,7 +70,7 @@ class SectionLocks {
         while (true) {
             val file = _fromFile.value
             val app = _fromApp.value
-            _locks.value = SectionKeys.merge(file, app)
+            _locks.value = SectionKeys.merge(file, app).mapValues { (key, lock) -> if (key == home) lock.copy(hidden = false) else lock }
             if (_fromFile.value === file && _fromApp.value === app) return
         }
     }

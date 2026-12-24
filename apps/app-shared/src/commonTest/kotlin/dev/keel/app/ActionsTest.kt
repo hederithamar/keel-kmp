@@ -18,6 +18,14 @@ class ActionsTest {
         assertEquals(ContentRoute("bienvenida"), routeOf("screen/bienvenida"))
     }
 
+    /** What is turned off is recognized by its route: without this, the shortcut shows the lock and opens anyway. */
+    @Test
+    fun whatEachActionOpensCanBeTurnedOff() {
+        listOf(ActionUri.ALL, ActionUri.SAVED, ActionUri.WHATS_NEW, "screen/bienvenida").forEach { action ->
+            assertEquals(action, sectionActionOf(checkNotNull(routeOf(action))))
+        }
+    }
+
     @Test
     fun whatIsNotTheAppsHasNoRoute() {
         assertNull(routeOf("https://example.com"))

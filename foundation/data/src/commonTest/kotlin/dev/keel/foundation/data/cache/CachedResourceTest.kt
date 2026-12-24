@@ -94,4 +94,17 @@ class CachedResourceTest {
         r.refresh()
         assertEquals(1, reads)
     }
+
+    /** What should not stay on the phone (other people's names) is only in memory. */
+    @Test
+    fun inMemoryNothingIsLeftOnThePhone() = runTest {
+        val phone = MapSettings()
+        val caches = CachedResources(phone)
+        val names = caches.inMemory("names", String.serializer(), 5.minutes) { "Luis" }
+        names.use("ana")
+        assertEquals("Luis", names.refresh())
+        assertEquals(emptySet(), phone.keys)
+        caches.create("notices", String.serializer(), 5.minutes) { "Hi" }.apply { use("ana") }.refresh()
+        assertEquals(1, phone.keys.size)
+    }
 }

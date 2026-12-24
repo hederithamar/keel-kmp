@@ -3,6 +3,8 @@ package dev.keel.foundation.network
 import io.ktor.http.encodedPath
 import dev.keel.foundation.common.AppConfig
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -18,7 +20,18 @@ import kotlinx.serialization.json.Json
  */
 internal expect fun httpEngine(): HttpClientEngineFactory<*>
 
-internal fun createHttpClient(config: AppConfig): HttpClient = HttpClient(httpEngine()) {
+internal fun createHttpClient(config: AppConfig): HttpClient =
+    TestEngine.engine?.let { engine -> HttpClient(engine) { setUp(config) } } ?: HttpClient(httpEngine()) { setUp(config) }
+
+/**
+ * For tests that open the whole app: with an [engine] (Ktor's `MockEngine`), the app's client answers from it instead of
+ * going out to the network; everything else about the client stays the real one. No app sets it.
+ */
+object TestEngine {
+    var engine: HttpClientEngine? = null
+}
+
+private fun HttpClientConfig<*>.setUp(config: AppConfig) {
     expectSuccess = true
     install(ContentNegotiation) {
         json(Json { ignoreUnknownKeys = true; explicitNulls = false })

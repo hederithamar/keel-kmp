@@ -115,6 +115,12 @@ From the server, without releasing a version:
     "screen/catalog": { "title": "The catalog", "message": "We'll be back on Monday with what's new." } } }
   ```
 
+- **The same, without publishing a file, and who it is for:** a document in Firestore, `sections/{key with ~}` (`key`, `title`,
+  `message`, `hidden`; `until` to end on its own). With `openTo`, the people on those lists do see it and everyone else
+  sees it as `hidden` says ([Only for some people](../../docs/recipes.md#only-for-some-people)). The file and Firestore are
+  merged: if either hides it, it is hidden.
+- **An app that is all about one section** says so at startup (`graph.sectionLocks.home = "shop"`): hidden, it stays in view
+  with its lock instead of leaving home blank.
 - **Showing something only to whoever has a branch:** `"requires": "branch"` on any section, tile or row.
 
 ## Dependencies

@@ -87,7 +87,10 @@ class FakeFirestore(projectId: String = "keel-test", token: String? = "token") {
     /** With this, every call fails as if offline. */
     var offline = false
 
-    /** What a query answers ([parent] is the owning document; empty for a group one): paths from [documents]. */
+    /**
+     * What a query answers ([parent] is the owning document; empty for a group one): paths from [documents]. Nothing unless
+     * the test says; [answerQueries] answers them from what is stored.
+     */
     var query: (parent: String, body: JsonObject) -> List<String> = { _, _ -> emptyList() }
 
     /**
@@ -101,11 +104,7 @@ class FakeFirestore(projectId: String = "keel-test", token: String? = "token") {
 
     val rest = FirestoreRest(
         HttpClient(
-            MockEngine { request ->
-                val answer = oneAtATime.withLock { handle(request) }
-                beforeAnswer(request.url.toString().removePrefix(root).removePrefix("/").substringBefore('?'))
-                answer
-            },
+            MockEngine { request -> answer(this, request) },
         ) {
             expectSuccess = true
             install(ContentNegotiation) { json() }
@@ -117,6 +116,13 @@ class FakeFirestore(projectId: String = "keel-test", token: String? = "token") {
     // The address and the name prefix are provided by the real client: they are not repeated here.
     private val root: String get() = rest.base.orEmpty()
     private val names: String get() = rest.names.orEmpty()
+
+    /** What this fake server answers to [request]: for a test whose engine also serves other hosts (the whole app). */
+    suspend fun answer(scope: MockRequestHandleScope, request: HttpRequestData): HttpResponseData {
+        val answer = oneAtATime.withLock { scope.handle(request) }
+        beforeAnswer(request.url.toString().removePrefix(root).removePrefix("/").substringBefore('?'))
+        return answer
+    }
 
     /** Stores a document, as if it were already on the server. */
     fun put(path: String, fields: JsonObject) {

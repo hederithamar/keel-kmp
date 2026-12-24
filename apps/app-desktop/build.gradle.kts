@@ -24,6 +24,9 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(libs.compose.ui.test)
     testImplementation(projects.foundation.data)
+    // The whole app with a fake Firestore (AppUnderTest).
+    testImplementation(projects.foundation.testing)
+    testImplementation(projects.foundation.network)
 }
 
 tasks.withType<Test>().configureEach {

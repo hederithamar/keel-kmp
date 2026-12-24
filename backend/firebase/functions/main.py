@@ -115,6 +115,8 @@ def delete_account(db, uid: str) -> None:
         for doc in source.where(filter=firestore.FieldFilter(field, "==", uid)).stream():
             doc.reference.delete()
     db.collection("betaTesters").document(uid).delete()
+    # The viewer lists it was on.
+    db.collection("viewers").document(uid).delete()
     # The profile with everything inside it: saved items, activity log and their phones for the push.
     db.recursive_delete(user)
     try:

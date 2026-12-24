@@ -49,6 +49,19 @@ class SectionLocksTest {
         assertFalse(sections.intercept("saved"))
     }
 
+    /** An app about a single section, if it is hidden, says so with its lock instead of ending up blank. */
+    @Test
+    fun whatTheWholeAppIsAboutIsNotHiddenButLocked() {
+        val hidden = mapOf("shop" to lock("shop").copy(hidden = true), "shop/gifts" to lock("shop/gifts").copy(hidden = true))
+        sections.setFromApp(hidden)
+        assertTrue(sections.isHidden("shop"))
+        // Also if it is set after the locks arrived.
+        sections.home = "shop"
+        assertFalse(sections.isHidden("shop"))
+        assertEquals("shop", sections.lockFor("shop/offers")?.key)
+        assertTrue(sections.isHidden("shop/gifts"))
+    }
+
     @Test
     fun theAppsSettingsMergeWithTheFileAndHidingWins() {
         sections.set(mapOf("notices" to lock("notices"), "saved" to SectionLock("saved", "Guardados", "", hidden = true)))

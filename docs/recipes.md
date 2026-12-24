@@ -42,6 +42,23 @@ Order of precedence: what was changed in Debug (test builds only) › the server
 them from another service (Remote Config, LaunchDarkly): another implementation of `RemoteFlags` in the graph, in its
 own module.
 
+## Only for some people
+
+To show something to a team before opening it to everyone, without releasing a version:
+
+1. **The list:** a document `viewerLists/team` (`name`), and one per person, `viewers/{uid}` (`uid`, `name`, `lists: ["team"]`).
+2. **What it is for:** `sections/{key with ~}` with `openTo: ["team"]`. The key is the action (`screen/gifts` goes in
+   `sections/screen~gifts`); `hidden` says whether everyone else does not see it or sees it with a lock.
+3. Every document also says who wrote it and when (`by`, `at` with the server's time; `byName` in the first two). Only whoever
+   operates the app can write them (`backend/firebase/rules/60-sections.rules`), from the Firebase console or from a screen of
+   your project; after saving there, `AppLocksSync.refresh()` shows it right away. The base does not bring that screen.
+4. It worked if whoever is on the list sees it when opening the app (or within 10 minutes) and everyone else does not.
+   `ReservedSectionTest` goes through it.
+
+Each person only reads which lists they are on. Whoever operates the app has to be on the list too to see it. Removing a list
+does not open anything: everyone sees its things as `hidden` says. An item for a list has no end date, because it would open
+to everyone. And **it does not protect data**: it is what the app shows; what is published on Hosting stays public.
+
 ## A design system component
 
 1. Create it in `foundation/designsystem/.../component/` as `KeelSomething`, with the theme's colors and sizes (`KeelTheme`, `Spacing`).

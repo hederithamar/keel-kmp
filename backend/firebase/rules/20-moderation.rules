@@ -2,7 +2,7 @@
 // reports/{uid}_{path}     someone reports something published; whoever operates the app handles it.
 // trash/{path with ~}      what someone removed, with its exact copy: it can be restored or deleted for good.
 // retired/{kind~id}        what is retired from the app: the whole app reads it so as not to show it.
-// Turned-off sections do not live here: the app reads them from Hosting (config/sections.json).
+// Turned-off sections do not live here: they are in 60-sections.rules and on Hosting (config/sections.json).
 
 function docAt(p) {
   return path('/databases/' + database + '/documents/' + p);

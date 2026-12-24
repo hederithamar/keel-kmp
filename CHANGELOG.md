@@ -53,8 +53,21 @@ you have to do** (if anything). A version that asks for nothing says so.
   feature, a ViewModel inside its screen, layers backwards, animations that ignore the person's level, a state with
   functions, optional modules in the base…). "Every finding becomes a rule" ([Testing](docs/testing.md)).
 
+- Sections can also be turned off from Firestore (`sections/`), without publishing `config/sections.json`, and **only for
+  some people**: with `openTo`, whoever is on one of those lists (`viewerLists/`, `viewers/{uid}`) sees it and everyone else
+  sees it hidden or locked. The base brings the rules, the reading and the last state offline; the screen to manage it is the
+  project's ([recipe](docs/recipes.md#only-for-some-people)).
+- `SectionLocks.home`: an app that is all about one section keeps it in view with its lock if it is hidden, instead of
+  leaving home blank.
+- `CachedResources` makes a `CachedResource` without touching `Settings`; `inMemory` for what should not stay on the phone.
+- `AppUnderTest` (`apps/app-desktop/src/test`): the whole app in a test with a fake Firestore, in seconds, to go through
+  several features without a phone. It uses `TestEngine`, `FakeFirestore.answer` and `FakeFirestore.answerQueries()`.
+
 **What changes in your project**
 
+- "All", "Saved" and "What's new" really close when they are turned off: before, they showed the lock and opened anyway.
+- Everyone signed in reads `sections/` when opening the app and every 10 minutes: one Firestore read if there is nothing
+  turned off, and one per section turned off. Deleting an account also deletes its `viewers/{uid}`.
 - The theme curtain, the server flags and the stored-data migrations use `attempt` instead of `runCatching`: a
   cancelled screen no longer counts as a failure.
 - `tools/update_base.sh` skips a generator the project removed along with its module (`tools/plans.py` without
@@ -67,6 +80,10 @@ you have to do** (if anything). A version that asks for nothing says so.
 - If `tools/architecture.py` finds files of yours that break a rule, fix them or save them once as your debt:
   `python3 -I tools/architecture.py --start` (it writes `config/architecture-debt.json`, which only goes down).
 - If you have a `when` over `PayResult`, add `Pending`.
+- Publish the rules again (`60-sections.rules`). If your project already had its own `sections`, `viewerLists` or `viewers`
+  collections, keep a single `match` for each: with two, whichever allows more wins.
+- In `sectionActionOf` (`KeelApp.kt`), check that each of your features' routes is there: without it, its shortcut shows the
+  lock and opens anyway.
 
 ## 0.1.0 · December 17, 2026
 

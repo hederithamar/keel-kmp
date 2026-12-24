@@ -21,6 +21,7 @@ import dev.keel.foundation.model.ActionUri
 import dev.keel.foundation.notifications.NotificationLinks
 import dev.keel.foundation.onboarding.tips.TipsHost
 import dev.keel.feature.access.api.AccessRoute
+import dev.keel.feature.home.api.AllRoute
 import dev.keel.feature.home.api.HomeRoute
 import dev.keel.feature.home.impl.navigation.homeScreen
 import dev.keel.feature.login.api.LoginRoute
@@ -127,9 +128,13 @@ suspend fun refreshContent(graph: AppGraph) = graph.hostedContent.sync(force = t
 
 /**
  * The action of the section that [route] opens, to turn it off from the server. null: it is not from a section that can be
- * turned off (home, profile, access…). Each project feature adds its routes here.
+ * turned off (home, profile, access…). Each project feature adds its routes here: without it, its shortcut shows the lock and
+ * opens anyway.
  */
 internal fun sectionActionOf(route: Any): String? = when (route) {
     is ContentRoute -> "screen/${route.screenId}"
+    is AllRoute -> ActionUri.ALL
+    is SavedRoute -> ActionUri.SAVED
+    is WhatsNewRoute -> ActionUri.WHATS_NEW
     else -> null
 }

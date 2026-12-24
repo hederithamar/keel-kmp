@@ -255,6 +255,8 @@ internal class FirestoreAccountRepository(
                     .forEach { name -> deleteDoc(name.substringAfter("/documents/"), token) }
             }
             deleteDoc("betaTesters/$uid", token)
+            // The viewer lists they are on (who may see a section that is only for some).
+            quietly { deleteDoc("viewers/$uid", token) }
             deleteDoc("users/$uid", token)
             // The account itself (needs a recent ID token: the session's renews itself).
             try {
@@ -298,6 +300,7 @@ internal class FirestoreAccountRepository(
                 }
                 put("profile", part("profile") { listOfNotNull(docOrNull("users/$uid", token)) }.firstOrNull() ?: JsonNull)
                 put("access", part("access") { listOfNotNull(docOrNull("betaTesters/$uid", token)) }.firstOrNull() ?: JsonNull)
+                put("viewerLists", part("viewerLists") { listOfNotNull(docOrNull("viewers/$uid", token)) }.firstOrNull() ?: JsonNull)
                 // What they bought (written by the server; without payments in the project, it does not exist and comes out empty).
                 put("purchases", part("purchases") { listOfNotNull(docOrNull("purchases/$uid", token)) }.firstOrNull() ?: JsonNull)
                 for (sub in SUBCOLLECTIONS + "reactions") put(sub, part(sub) { fullDocumentsIn("users/$uid/$sub", token) })

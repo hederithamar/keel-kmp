@@ -1,0 +1,53 @@
+// ---------- Sections turned off, and who may see them ----------
+// This file belongs to the base. It is what the app shows, not a lock on the data: what is published on Hosting stays public.
+//   sections/{key with ~}   a section with a lock or hidden (the key is its action: "screen/gifts" is `screen~gifts`).
+//                           `until`: it opens on its own. `openTo`: the viewer lists that do see it; everyone else sees it
+//                           as `hidden` says.
+//   viewerLists/{id}        a list of people: its name. Only whoever operates the app sees it.
+//   viewers/{uid}           which lists a person is on. One document per person: each one reads only their own.
+
+// Anyone signed in reads them, even without access yet: that way nothing hidden peeks out when they get in.
+match /sections/{sid} {
+  allow read: if signedIn();
+  allow create, update: if isAdmin()
+    && request.resource.data.keys().hasOnly(['key', 'title', 'message', 'hidden', 'by', 'byName', 'at', 'until', 'openTo'])
+    && text(request.resource.data, 'key', 80)
+    && sid == request.resource.data.key.replace('/', '~')
+    && text(request.resource.data, 'title', 80)
+    && request.resource.data.message is string && request.resource.data.message.size() <= 300
+    && request.resource.data.hidden is bool
+    && (!('until' in request.resource.data) || (request.resource.data.until is timestamp && request.resource.data.until > request.time))
+    // Not with an end date: when it came, it would open to everyone.
+    && (!('openTo' in request.resource.data) || (!('until' in request.resource.data)
+        && request.resource.data.openTo is list && request.resource.data.openTo.size() > 0 && request.resource.data.openTo.size() <= 20))
+    && signedByMe();
+  allow delete: if isAdmin();
+}
+
+function signedByMe() {
+  return request.resource.data.by == request.auth.uid
+    && request.resource.data.byName is string && request.resource.data.byName.size() <= 100
+    && request.resource.data.at == request.time;
+}
+
+match /viewerLists/{lid} {
+  allow read, delete: if isAdmin();
+  allow create, update: if isAdmin()
+    && request.resource.data.keys().hasOnly(['name', 'by', 'byName', 'at'])
+    && text(request.resource.data, 'name', 60)
+    && signedByMe();
+}
+
+match /viewers/{uid} {
+  allow get: if isOwner(uid) || isAdmin();
+  allow list: if isAdmin();
+  allow create, update: if isAdmin()
+    && request.resource.data.keys().hasOnly(['uid', 'name', 'lists', 'by', 'at'])
+    && request.resource.data.uid == uid
+    && request.resource.data.name is string && request.resource.data.name.size() <= 100
+    && request.resource.data.lists is list && request.resource.data.lists.size() > 0 && request.resource.data.lists.size() <= 50
+    && request.resource.data.by == request.auth.uid
+    && request.resource.data.at == request.time;
+  // The person too: when they delete their account.
+  allow delete: if isOwner(uid) || isAdmin();
+}

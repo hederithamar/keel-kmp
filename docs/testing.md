@@ -25,6 +25,7 @@ the script disagree, the script wins.
 | Logic (ViewModels, repositories, domain) | `src/commonTest` of each module | `./gradlew :feature:roles:impl:jvmTest` | JVM | Step 4 |
 | Components and screens in Compose | `src/jvmTest` (`runComposeUiTest`) | `./gradlew :foundation:designsystem:jvmTest` | JVM, windowless | Step 4 |
 | Catalog snapshots, light and dark | `foundation/designsystem/src/jvmTest/snapshots` | `./gradlew :foundation:designsystem:jvmTest --tests "*CatalogSnapshotTest*"` | JVM (Skia) | Step 4 |
+| A walkthrough across features: the whole app with a fake Firestore (`AppUnderTest`) | `apps/app-desktop/src/test` | `./gradlew :apps:app-desktop:test` | JVM | Step 4 |
 | Smoke: the whole app with the fake backend | `apps/app-desktop/src/test` | `./gradlew :apps:app-desktop:test` | JVM | Step 4 |
 | That everything compiles | — | `./gradlew compileAndroidMain compileKotlinIosSimulatorArm64` | Android, iOS, desktop | Step 5 |
 | End to end: the real app, tapped like a person would | `.maestro/` | `tools/e2e.sh` | Android phone or emulator, in English | No (see below) |
@@ -87,6 +88,7 @@ this table (and saying why) in the same commit.
 | What a project adds | Its files: `project.properties`, `ProjectScreens.kt` ([who owns each file](ownership.md)) |
 | A profile option | An `OnboardingStep` with `profileShortcut()` |
 | A list that must scroll up when the status bar is tapped | `ScrollToTopEffect(listState)` |
+| Test a walkthrough that crosses features | `AppUnderTest.launch { … }` in `apps/app-desktop/src/test`: seconds, no phone. `.maestro/` only for what needs one (permissions, notifications, the system) |
 | A role or permission | `config/roles.toml` (never an `if` on a role's name) |
 
 ### One test per flow
@@ -129,7 +131,7 @@ Before writing an `object : SomethingRepository` inside a test, see whether it i
 | `FakeProfiles` | `UserProfileRepository` | A profile in memory |
 | `FakeRoles` | `RolesRepository` | The person's roles, set by hand; counts each `refresh` |
 | `FakeFeatureFlags` | `FeatureFlags` | Turning flags on and off |
-| `FakeFirestore` | The server | An in-memory Firestore that understands reads, writes and queries; `beforeAnswer` holds an answer halfway |
+| `FakeFirestore` | The server | An in-memory Firestore that understands reads, writes and queries; `answerQueries()` answers queries from what is stored; `beforeAnswer` holds an answer halfway |
 | `MemoryDeviceStore` | `DeviceStore` | What is stored on the device |
 | `TestClock` | `Clock` | The time: it only advances with `clock.advance(2.hours)` |
 
