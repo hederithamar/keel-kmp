@@ -1,0 +1,19 @@
+# The content gate on Cloudflare. It is published with publish.py, which also uploads the content: the environment is always named.
+# This file is yours: put your names here. `bucket_name` is the R2 bucket and FIREBASE_PROJECT, the project your app signs in with.
+name = "keel-content"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+# account_id = "…"  # your Cloudflare account: it is not a secret, and it avoids publishing to another one
+
+[env.dev]
+name = "keel-content-dev"
+workers_dev = true
+vars = { FIREBASE_PROJECT = "your-project-dev" }
+r2_buckets = [{ binding = "CONTENT", bucket_name = "keel-content-dev" }]
+
+[env.prod]
+name = "keel-content"
+workers_dev = true
+vars = { FIREBASE_PROJECT = "your-project" }
+r2_buckets = [{ binding = "CONTENT", bucket_name = "keel-content" }]

@@ -48,6 +48,33 @@ class HostedContentTest {
         }) { expectSuccess = true }
     }
 
+    /** The phone turned off while the file was being written: it stays there, empty, with its hash already saved. */
+    @Test
+    fun anEmptyFileIsNotACopyAndIsDownloadedAgain() = runTest {
+        val settings = MapSettings()
+        assertEquals("home v1", content(settings).get("screens/home.json"))
+        settings.putString(SettingsContentFiles.KEY + "screens/home.json", "")
+        val c = content(settings)
+        assertEquals(null, c.cached("screens/home.json"))
+        assertEquals("home v1", c.get("screens/home.json"))
+        assertEquals("home v1", c.cached("screens/home.json"))
+    }
+
+    /** An older version of the app kept the copy when the file stopped being published: the next manifest clears it. */
+    @Test
+    fun aCopyLeftByAnOlderVersionIsRemovedToo() = runTest {
+        val settings = MapSettings()
+        assertEquals("dir v1", content(settings).get("data/c.json"))
+        assertEquals("x", content(settings).get("extra.json"))
+        settings.putString("content.manifest", """{"files":{"screens/home.json":"a1"}}""")
+        manifest = """{"files":{"screens/home.json":"a2"}}"""
+        val c = content(settings)
+        c.sync(force = true)
+        assertEquals(null, c.cached("data/c.json"))
+        // One that was never listed is not touched.
+        assertEquals("x", c.cached("extra.json"))
+    }
+
     @Test
     fun aFileIsDownloadedAsBytesWithoutSavingIt() = runTest {
         val c = content()
@@ -273,5 +300,40 @@ class HostedContentTest {
         c.sync(force = true)
         assertEquals(setOf("guides/1.json"), changed.await())
         assertEquals("guía", c.get("guides/1.json"))
+    }
+
+    @Test
+    fun aForgottenFileLeavesThePhoneAndComesBackWhenAskedForAgain() = runTest {
+        val settings = MapSettings()
+        val c = content(settings)
+        c.get("screens/home.json")
+        c.forget("screens/home.json")
+        assertEquals(null, c.cached("screens/home.json"))
+        assertTrue(settings.keys.none { "screens/home.json" in it })
+        assertEquals("home v1", c.get("screens/home.json"))
+    }
+
+    @Test
+    fun aFileIsForgottenInEveryLanguage() = runTest {
+        translated()
+        val c = content()
+        AppLanguage.chosen = "es"
+        c.get("screens/home.json")
+        AppLanguage.chosen = "en"
+        c.get("screens/home.json")
+        c.forget("screens/home.json")
+        assertEquals(null, c.cached("screens/home.json"))
+        AppLanguage.chosen = "es"
+        assertEquals(null, c.cached("screens/home.json"))
+    }
+
+    @Test
+    fun whatOnlyMovesToAnotherLanguageKeepsItsCopyMeanwhile() = runTest {
+        val c = content()
+        c.get("screens/home.json")
+        manifest = """{"files":{"es/screens/home.json":"e1","data/c.json":"b1"}}"""
+        c.sync(force = true)
+        offline = true
+        assertEquals("home v1", c.cached("screens/home.json"))
     }
 }

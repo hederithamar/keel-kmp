@@ -11,7 +11,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import kotlinx.coroutines.Job
@@ -47,10 +50,14 @@ internal object Media3Player : AudioPlayer {
     private var track: AudioTrack? = null
     private var part: AudioPart? = null
 
+    /** What is downloaded over the network; it carries the session of the track that is playing. */
+    private val http = DefaultHttpDataSource.Factory()
+
     /** The player, created the first time it is used (null if the app did not call [AndroidAudio.init]). */
     internal val player: ExoPlayer?
         get() = built ?: AndroidAudio.context?.let { context ->
             ExoPlayer.Builder(context)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
                 .setAudioAttributes(
                     AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(),
                     true,
@@ -84,6 +91,7 @@ internal object Media3Player : AudioPlayer {
         if (player.currentMediaItem?.mediaId == track.id && !_state.value.failed) {
             player.seekTo(ms)
         } else {
+            http.setDefaultRequestProperties(track.session?.let { mapOf("Authorization" to "Bearer $it") }.orEmpty())
             val metadata = MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist).build()
             player.setMediaItem(MediaItem.Builder().setMediaId(track.id).setUri(AudioFiles.local(track.file)?.let { "file://$it" } ?: track.url).setMediaMetadata(metadata).build(), ms)
             player.prepare()

@@ -80,6 +80,9 @@ internal data class NewsDto(
 internal data class ContentCatalog(val schemaVersion: Int = 1, val contenido: List<ContentDto> = emptyList()) {
     companion object {
         const val PATH = "config/new-content.json"
+
+        /** One piece per content: nobody hears about what they may not see. */
+        const val PIECES = "pieces/new-content/"
         private val json = Json { ignoreUnknownKeys = true }
 
         fun parse(raw: String?): ContentCatalog? = raw

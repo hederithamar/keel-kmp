@@ -74,8 +74,19 @@ you have to do** (if anything). A version that asks for nothing says so.
 - `AppUnderTest` (`apps/app-desktop/src/test`): the whole app in a test with a fake Firestore, in seconds, to go through
   several features without a phone. It uses `TestEngine`, `FakeFirestore.answer` and `FakeFirestore.answerQueries()`.
 
+- **Content that only some people get, decided by the server**: what is reserved for a list (`sections/`, `viewerLists`) can
+  leave Hosting and be handed out by a gate that checks who asks ([`backend/cloudflare`](backend/cloudflare/README.md),
+  optional). The app finds it in the Hosting manifest (`gate`) and removes from the phone what a person stops getting.
+  `HostedContent` gains `granted`, `gated()`, `source()`, `pieces()`, `cachedPieces()` and `forget()`.
+- `GatedSection` (with `@Provides @IntoSet`) hides a section on its own for whoever the gate gives nothing of it.
+- `openTo: ["everyone"]` in `sections/` opens to all what the gate keeps closed by default.
+- Audio with a session: `AudioTrack.session` and `AudioFiles.download(…, session, …)`; `AudioFiles.names()` lists what is saved.
+- "What's new" can be published in pieces (`pieces/new-content/`), so nobody hears about what they may not see.
+
 **What changes in your project**
 
+- On iPhone, a download that the server rejects is no longer saved as if it were the audio.
+- What stops being published in the Hosting manifest is removed from the phone.
 - Hiding what a card opens no longer takes everything inside it: its other rows stay. And what your slots and featured items add is
   now hidden too, without doing anything in them.
 - "All", "Saved" and "What's new" really close when they are turned off: before, they showed the lock and opened anyway.
@@ -90,6 +101,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 
 **What you have to do**
 
+- `AudioFiles.download` takes the session before the progress: pass `null` if anyone can download the audio.
+- Without a content gate, nothing else.
 - If `tools/architecture.py` finds files of yours that break a rule, fix them or save them once as your debt:
   `python3 -I tools/architecture.py --start` (it writes `config/architecture-debt.json`, which only goes down).
 - If you have section types of your own, add `without(section, hidden)` to each `SectionKind`: what is left of it without what

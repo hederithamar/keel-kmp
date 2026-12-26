@@ -18,6 +18,8 @@ kotlin {
             implementation(libs.multiplatform.settings.noarg)
         }
         commonTest.dependencies {
+            // SessionContentGate, for GatedContentTest: the real one against a fake server.
+            implementation(projects.foundation.data)
             implementation(kotlin("test"))
             implementation(libs.ktor.client.mock)
             implementation(libs.multiplatform.settings.test)

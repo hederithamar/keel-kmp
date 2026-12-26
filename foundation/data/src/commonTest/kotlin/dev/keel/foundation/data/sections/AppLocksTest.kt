@@ -55,6 +55,13 @@ class AppLocksTest {
         assertEquals(listOf("screen/gifts"), inside.sections.map { it.key })
     }
 
+    /** What the gate keeps closed by default, opened to all: nobody sees it turned off, on a list or not. */
+    @Test
+    fun openToEveryoneTurnsNothingOff() = runTest {
+        gifts("everyone")
+        assertEquals(emptySet(), assertNotNull(remote.load()).forMe(now).keys)
+    }
+
     /** Failing to read which lists the person is on opens nothing: the known ones apply, or none. */
     @Test
     fun withoutKnowingTheirListsWhatIsHiddenStaysHidden() = runTest {

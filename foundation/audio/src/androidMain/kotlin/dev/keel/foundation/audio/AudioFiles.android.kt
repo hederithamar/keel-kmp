@@ -11,13 +11,14 @@ actual object AudioFiles {
 
     actual fun local(id: String): String? = dir?.let { File(it, audioFileName(id)) }?.takeIf { it.isFile }?.absolutePath
 
-    actual suspend fun download(id: String, url: String, progress: (Float) -> Unit): Boolean = withContext(Dispatchers.IO) {
+    actual suspend fun download(id: String, url: String, session: String?, progress: (Float) -> Unit): Boolean = withContext(Dispatchers.IO) {
         val folder = dir ?: return@withContext false
         folder.mkdirs()
         val target = File(folder, audioFileName(id))
         val part = File(folder, audioFileName(id) + ".part")
         val ok = runCatching {
             val connection = URL(url).openConnection() as HttpURLConnection
+            session?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
             try {
                 if (connection.responseCode !in 200..299) return@runCatching false
                 val total = connection.contentLengthLong
@@ -46,6 +47,8 @@ actual object AudioFiles {
     actual fun remove(id: String) {
         dir?.let { File(it, audioFileName(id)).delete() }
     }
+
+    actual fun names(): List<String> = dir?.list().orEmpty().filter { it.endsWith(".m4a") }.map { it.removeSuffix(".m4a") }
 
     private const val BUFFER = 64 * 1024
 }

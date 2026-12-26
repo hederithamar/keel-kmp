@@ -1,3 +1,7 @@
 # The content that comes down from the server (foundation/content).
 # On the splash, while it catches up.
 initializer = { en = "Content", es = "Contenido" }
+# A section the content gate does not hand to this person, opened from a link or a notification.
+closed = { en = "This isn't available for your account.", es = "Esto no está disponible para tu cuenta." }
+# On the splash, while the app finds out what to hide.
+closedInitializer = { en = "Your sections", es = "Tus secciones" }

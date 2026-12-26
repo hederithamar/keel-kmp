@@ -3,6 +3,8 @@ package dev.keel.foundation.onboarding.tips
 import dev.keel.foundation.common.attempt
 import dev.keel.foundation.content.HostedAppUpdates
 import dev.keel.foundation.content.HostedContent
+import dev.keel.foundation.content.cachedPieces
+import dev.keel.foundation.content.pieces
 import dev.keel.foundation.content.contentPlatform
 import dev.keel.foundation.common.AppVersion
 import dev.keel.foundation.domain.NothingRetired
@@ -299,9 +301,10 @@ class HostedTips(
     }.toSet()
 
     private suspend fun contentNow(): List<ContentDto> {
-        val raw = attempt { content.get(ContentCatalog.PATH) }.getOrNull() ?: content.cached(ContentCatalog.PATH)
+        val raw = attempt { content.pieces(ContentCatalog.PIECES, ContentCatalog.PATH) }.getOrNull()
+            ?: content.cachedPieces(ContentCatalog.PIECES, ContentCatalog.PATH)
         val gone = retired.retired()
-        return ContentCatalog.parse(raw)?.let { TipsPlanner.content(it, HostedAppUpdates.appDay(now())) }.orEmpty()
+        return TipsPlanner.content(ContentCatalog(contenido = raw.mapNotNull(ContentCatalog::parse).flatMap { it.contenido }), HostedAppUpdates.appDay(now()))
             .filterNot { RetiredContent.key(RetiredContent.NEWS, it.id) in gone || sectionLocks.isHidden(it.action) }
     }
 

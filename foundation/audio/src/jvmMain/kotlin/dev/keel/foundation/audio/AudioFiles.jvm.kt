@@ -4,7 +4,9 @@ package dev.keel.foundation.audio
 actual object AudioFiles {
     actual fun local(id: String): String? = null
 
-    actual suspend fun download(id: String, url: String, progress: (Float) -> Unit): Boolean = false
+    actual suspend fun download(id: String, url: String, session: String?, progress: (Float) -> Unit): Boolean = false
 
     actual fun remove(id: String) = Unit
+
+    actual fun names(): List<String> = emptyList()
 }

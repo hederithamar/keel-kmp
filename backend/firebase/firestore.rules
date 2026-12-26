@@ -909,10 +909,11 @@ service cloud.firestore {
 
     // ===== rules/60-sections.rules =====
     // ---------- Sections turned off, and who may see them ----------
-    // This file belongs to the base. It is what the app shows, not a lock on the data: what is published on Hosting stays public.
+    // This file belongs to the base. It is what the app shows and what the content gate hands out (backend/cloudflare).
+    // It is not a lock on what is published on Hosting: that stays public.
     //   sections/{key with ~}   a section with a lock or hidden (the key is its action: "screen/gifts" is `screen~gifts`).
     //                           `until`: it opens on its own. `openTo`: the viewer lists that do see it; everyone else sees it
-    //                           as `hidden` says.
+    //                           as `hidden` says. ['everyone'] opens to all what the gate keeps closed by default.
     //   viewerLists/{id}        a list of people: its name. Only whoever operates the app sees it.
     //   viewers/{uid}           which lists a person is on. One document per person: each one reads only their own.
 

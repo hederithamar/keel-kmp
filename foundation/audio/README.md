@@ -32,8 +32,12 @@ player.state.collect { s -> /* s.playing, s.position, s.duration, s.loading, s.e
   types, without pausing).
 - `AudioTrack.partAt(position)` says which part is playing; `skipTarget(position, forward, duration)`, where
   "previous" and "next" lead.
-- `AudioFiles` stores an audio so it can be heard without internet: `download(id, url, progress)`, `local(id)` and
+- `AudioFiles` stores an audio so it can be heard without internet: `download(id, url, session, progress)`, `local(id)` and
   `remove(id)`. `play` uses the stored file (`AudioTrack.file`, by default its `id`) if it exists.
+- **Audio that only some people get:** `AudioTrack.session` and the `session` of `download` (null if anyone can download it).
+  Android sends it in `Authorization`; the iPhone's player sends it in the `session` cookie, because `AVPlayer` has no public
+  way to send headers. The server has to read both, as the [content gate](../../backend/cloudflare/README.md) does.
+  `HostedContent.source(path)` gives the address and the session together.
 - `AudioSpeeds` are the speeds on offer; `speedLabel` ("1.25×") and `clock` ("3:12") give the bar's texts.
 
 ## What each app provides

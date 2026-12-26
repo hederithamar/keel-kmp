@@ -1,0 +1,9 @@
+# Who gets each content of the gate when nobody has said anything in the app. This file is yours. One table per folder of
+# `content/` (its name is the key, with ~ instead of /):
+#
+#   ["guide~team"]
+#   default = "hidden"          # public: anyone with an account · hidden: nobody, until someone opens it in `sections/`
+#   title = "Team guide"        # optional: how the screen that manages it names it
+#   within = ["screen~team"]    # optional: other keys that also have to be open
+#
+# A folder without a table is uploaded closed: nobody gets it until someone decides.

@@ -17,6 +17,8 @@ import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.setVolume
 import platform.AVFoundation.AVPlayerItem
 import platform.AVFoundation.AVPlayerItemStatusFailed
+import platform.AVFoundation.AVURLAsset
+import platform.AVFoundation.AVURLAssetHTTPCookiesKey
 import platform.AVFoundation.currentItem
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
@@ -27,6 +29,12 @@ import platform.AVFoundation.seekToTime
 import platform.AVFoundation.setRate
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
+import platform.Foundation.NSHTTPCookie
+import platform.Foundation.NSHTTPCookieDomain
+import platform.Foundation.NSHTTPCookieName
+import platform.Foundation.NSHTTPCookiePath
+import platform.Foundation.NSHTTPCookieSecure
+import platform.Foundation.NSHTTPCookieValue
 import platform.Foundation.NSURL
 import platform.MediaPlayer.MPMediaItemPropertyArtist
 import platform.MediaPlayer.MPMediaItemPropertyPlaybackDuration
@@ -65,13 +73,21 @@ internal object AvPlayer : AudioPlayer {
         val session = AVAudioSession.sharedInstance()
         session.setCategory(AVAudioSessionCategoryPlayback, mode = AVAudioSessionModeSpokenAudio, options = 0u, error = null)
         session.setActive(true, error = null)
-        val next = AVPlayer(playerItem = AVPlayerItem(uRL = url))
+        val next = AVPlayer(playerItem = AVPlayerItem(asset = AVURLAsset(uRL = url, options = track.session?.let { sessionCookie(url, it) })))
         player = next
         this.track = track
         _state.value = AudioState(trackId = track.id, position = from, speed = _state.value.speed, loading = true)
         if (from > 0) next.seekToTime(CMTimeMakeWithSeconds(from, TIMESCALE))
         remoteCommands()
         resume(next)
+    }
+
+    /** AVPlayer has no public way to send a header, but it does send cookies: the server also reads the session there. */
+    private fun sessionCookie(url: NSURL, session: String): Map<Any?, *>? {
+        val cookie = NSHTTPCookie.cookieWithProperties(
+            mapOf(NSHTTPCookieName to "session", NSHTTPCookieValue to session, NSHTTPCookieDomain to url.host, NSHTTPCookiePath to "/", NSHTTPCookieSecure to "TRUE"),
+        ) ?: return null
+        return mapOf(AVURLAssetHTTPCookiesKey to listOf(cookie))
     }
 
     override fun toggle() {

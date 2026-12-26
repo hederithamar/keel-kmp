@@ -12,6 +12,8 @@ Package `dev.keel.foundation.content`, in `src/commonMain`.
 | File | What is in it |
 |---|---|
 | `HostedContent.kt` | The `HostedContent` interface, its `ManifestHostedContent` implementation, `ContentLanguages` (where a file is in each language), the `Manifest` model (`internal`), `ContentInitializer` and `syncOnSignals` |
+| `Granted.kt` | What the content gate hands to this account, as saved on the phone |
+| `ClosedContent.kt` | `GatedSection`: a section that hides on its own when the gate does not hand its content to this person |
 | `AppUpdates.kt` | `AppUpdates`, `AppUpdateState` and `HostedAppUpdates`: reads `config/app.json` and says whether this version must update now (`minSupported`), before a date (`upcoming`) or whether there is a new one (`latest`, `latestBy`). Also `contentPlatform` (`"android"`, `"ios"` or `"desktop"`) |
 | `ContentFiles.kt` and `ContentFiles.<platform>.kt` | Where each file's text is stored: `FileContentFiles` (a folder per platform) or `SettingsContentFiles` as a fallback |
 
@@ -29,6 +31,11 @@ class CatalogSource(private val content: HostedContent) {
   and again every time a deployment changes it.
 - `get(path)`: what is current, once. `cached(path)`: what is stored, without network, to draw the first frame.
 - `bytes(path)`: a file that isn't text (a PDF), downloaded on the spot and not stored.
+- `source(path)`: the address of a file and the session it needs, for a player that downloads on its own.
+- `pieces(folder, whole)` and `cachedPieces`: a list published in pieces, only the ones this person may see; with no pieces,
+  the whole list.
+- `granted`: the contents the gate hands to this person; null if there is no gate or it has not answered. `gated()`: all of
+  them and their default, for the screen where whoever operates the app manages them.
 - `sync(force = true)`: check the manifest now ("pull to refresh").
 - `release`: the number of the release that the latest manifest carries.
 
@@ -46,6 +53,11 @@ class CatalogSource(private val content: HostedContent) {
   `files` carries a hash per file (any text that changes when the file changes); `minApp`, the minimum app version
   that each file declaring it requires. Keel doesn't ship the tool that generates it: it is part of your project's
   backend.
+
+- **Files that only some people get** don't go on Hosting. If the manifest carries `"gate": "https://…"`, what is not in
+  `files` is asked to the [content gate](../../backend/cloudflare/README.md) with the session, under the same path: whoever
+  asks doesn't notice. What a person stops getting (or their session, on signing out) takes its copy off the phone; if the
+  gate doesn't answer, it stays.
 
 - **A file in several languages** is published once per language, under its code: `en/screens/home.json` and
   `es/screens/home.json`. Whoever asks names it without the language (`get("screens/home.json")`) and gets the person's;

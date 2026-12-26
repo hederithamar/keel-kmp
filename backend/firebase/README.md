@@ -12,7 +12,7 @@ without any of this using the fake backend; this is for when a project connects 
 | `firestore.indexes.json` | The indexes the app's queries need |
 | `functions/` | Cloud Functions in Python: `main.py` (the triggers) and `role_notices.py` (what they decide, dependency-free and tested) |
 | `tests/` | Rules tests against the emulator |
-| `public/` | What Hosting publishes (screens, configuration, directory) |
+| `public/` | What Hosting publishes (screens, configuration, directory). Anyone can download it: what is only for some people goes in the [content gate](../cloudflare/README.md) |
 
 ## The rules, in parts
 

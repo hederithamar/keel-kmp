@@ -13,8 +13,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * The currently "Unavailable" sections, one per app. It merges two sources: the server's sections file
- * ([set]) and what whoever operates the app set in Firestore (`sections/`, [setFromApp]), as it applies to this person. A turned-off
+ * The currently "Unavailable" sections, one per app. It merges the server's sections file
+ * ([set]), what whoever operates the app set in Firestore (`sections/`, [setFromApp]), as it applies to this person, and what the
+ * content gate does not hand to them ([setClosed]). A turned-off
  * section is still visible, dimmed and with a lock; tapping it does not open it and the sheet with its message appears ([blocked]). The
  * rules for the keys, stateless, are in [SectionKeys].
  *
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class SectionLocks {
     private val _fromFile = MutableStateFlow<Map<String, SectionLock>>(emptyMap())
     private val _fromApp = MutableStateFlow<Map<String, SectionLock>>(emptyMap())
+    private val _closed = MutableStateFlow<Map<String, SectionLock>>(emptyMap())
     private val _locks = MutableStateFlow<Map<String, SectionLock>>(emptyMap())
     private val _blocked = MutableSharedFlow<SectionLock>(extraBufferCapacity = 1)
 
@@ -63,15 +65,25 @@ class SectionLocks {
     }
 
     /**
-     * Merges the two sources into [locks]. The file and the app arrive from different coroutines: if one changed while the
+     * What the content gate does not hand to this person, hidden. What the file or the admin says about a section comes first:
+     * one that is locked is still seen with its lock.
+     */
+    fun setClosed(locks: Map<String, SectionLock>) {
+        _closed.value = locks
+        publish()
+    }
+
+    /**
+     * Merges the sources into [locks]. They arrive from different coroutines: if one changed while the
      * other was being merged, it is merged again, so a mix with a stale half is never left published.
      */
     private fun publish() {
         while (true) {
             val file = _fromFile.value
             val app = _fromApp.value
-            _locks.value = SectionKeys.merge(file, app).mapValues { (key, lock) -> if (key == home) lock.copy(hidden = false) else lock }
-            if (_fromFile.value === file && _fromApp.value === app) return
+            val closed = _closed.value
+            _locks.value = (closed + SectionKeys.merge(file, app)).mapValues { (key, lock) -> if (key == home) lock.copy(hidden = false) else lock }
+            if (_fromFile.value === file && _fromApp.value === app && _closed.value === closed) return
         }
     }
 

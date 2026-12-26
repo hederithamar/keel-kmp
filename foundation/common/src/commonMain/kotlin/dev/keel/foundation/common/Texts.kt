@@ -271,6 +271,10 @@ object Texts {
     object Content {
         /** Content */
         val initializer: String get() = when (l) { 1 -> "Contenido"; else -> "Content" }
+        /** This isn't available for your account. */
+        val closed: String get() = when (l) { 1 -> "Esto no está disponible para tu cuenta."; else -> "This isn't available for your account." }
+        /** Your sections */
+        val closedInitializer: String get() = when (l) { 1 -> "Tus secciones"; else -> "Your sections" }
     }
 
     object Dashboard {

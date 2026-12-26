@@ -21,6 +21,7 @@ They can't conflict: the base doesn't have these files (or created them once and
 | `apps/<yours>-*/`, `iosApp/<Yours>/` | Your other apps, with their `app.properties` (`python3 -I tools/new_app.py`, [decision 012](decisions/012-several-apps-from-the-same-code.md)) |
 | `config/texts/project/` | Your texts, your languages and whatever you change about a base text |
 | `backend/firebase/rules/90-project.rules` | The rules for your collections |
+| `backend/cloudflare/content/` | The files that only some people get ([the content gate](../backend/cloudflare/README.md)) |
 | `backend/firebase/rules/91-project-notices.rules` | Your own notice switches in `preferences.notices` (`projectNoticeKeys()`) |
 | `config/architecture-debt.json` | Files of yours that already broke an architecture rule when it arrived (`python3 -I tools/architecture.py --start`) |
 | `tools/templates/project/` | Your templates for new features |
@@ -38,6 +39,7 @@ and keep your content.
 | `config/plans.toml` | What your app sells |
 | `config/brand.toml` | Your logo |
 | `config/combinations.toml` | If you use a set of optional modules that isn't there, add it at the end |
+| `backend/cloudflare/wrangler.toml`, `content.toml` | Your content gate: its names, its environments and who gets each content by default |
 | `feature/home/` | Home is an example: the normal thing is to replace its content |
 | `iosApp/`, `apps/app-android/src/main/AndroidManifest.xml` | Your app's permissions, capabilities and schemes |
 
@@ -55,6 +57,7 @@ update that touches that file will ask you to resolve the conflict.
 | `config/texts/*.toml` | The base's texts. To change one, repeat it in `config/texts/project/` |
 | `config/setup.toml`, `config/migrations.toml`, `config/detekt/` | What project setup does, the migrations and the code limits |
 | `backend/firebase/rules/00…50-*.rules`, `backend/firebase/functions/` | The base's rules and functions |
+| `backend/cloudflare/src/`, `publish.py`, `test/` | The content gate |
 | `LICENSE-BASE`, `NOTICE` | The base's license and notice: they are kept (in `NOTICE` you add yours at the end) |
 | `BASE.md`, `CHANGELOG.md`, `docs/` | The base's documentation. `BASE.md` updates itself on update |
 

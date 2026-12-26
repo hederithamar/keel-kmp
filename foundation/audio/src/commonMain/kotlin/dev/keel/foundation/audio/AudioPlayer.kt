@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * An audio to play. [title] and [artist] appear in the notification and on the lock screen (the track and its album or
  * series). [url] is the file's full address; [file] is the name it is saved under to listen without internet (if it is
- * already saved, that copy plays).
+ * already saved, that copy plays). [session]: what to show the server that hands [url], if it only hands it to some people.
  */
 data class AudioTrack(
     val id: String,
@@ -19,6 +19,7 @@ data class AudioTrack(
     val artist: String,
     val parts: List<AudioPart> = emptyList(),
     val file: String = id,
+    val session: String? = null,
 ) {
     /** The part playing at [position] (null if there are no parts). */
     fun partAt(position: Double): AudioPart? = parts.lastOrNull { it.start <= position + PART_EDGE }

@@ -29,6 +29,12 @@ python3 -I backend/firebase/functions/test_role_notices.py
 python3 -I backend/firebase/functions/test_account_deletion.py
 python3 -I backend/firebase/functions/test_purchases.py
 python3 -I backend/firebase/functions/test_purchases_functions.py
+python3 -I backend/cloudflare/test/test_publish.py
+if command -v node >/dev/null 2>&1; then
+  node --test --test-reporter=dot backend/cloudflare/test/*.test.js
+else
+  echo "   NOT TESTED: the content gate (Node is missing)"
+fi
 if command -v firebase >/dev/null 2>&1; then
   backend/firebase/tests/run.sh
 else
