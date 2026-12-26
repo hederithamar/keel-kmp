@@ -10,6 +10,8 @@ that the project is born with its identity and its state, that the update brings
 moved (also what the project had changed there), keeps what belongs to the project and records the version. It also
 creates a feature in the project and connects it to the app, and checks that the base's id and name are not left where
 they should not be. Without `--thorough` it does not compile.
+
+It only tests the base: in a project born from it (it has `project.toml`) it says so and does nothing.
 """
 import os
 import pathlib
@@ -89,14 +91,17 @@ def migrations(base: pathlib.Path) -> list:
 
 
 def main() -> None:
+    # A project does not create other projects: its README and its license already moved to BASE.md and LICENSE-BASE.
+    if (ROOT / "project.toml").exists():
+        print("Setting up a project is tested in the base: nothing to test here.")
+        return
     with tempfile.TemporaryDirectory(prefix="keel-setup-") as tmp:
         base, project = pathlib.Path(tmp) / "base", pathlib.Path(tmp) / "project"
         base.mkdir()
         snapshot(base)
 
-        # In a project this is its own number; in the base it stays still, or updating would change the version of their apps.
-        if not (ROOT / "project.toml").exists():
-            check("the base does not bump app.version", "\napp.version=0.1.0\n" in (base / "identity.properties").read_text(encoding="utf-8"))
+        # It stays still in the base, or updating would change the version of the projects' apps.
+        check("the base does not bump app.version", "\napp.version=0.1.0\n" in (base / "identity.properties").read_text(encoding="utf-8"))
 
         # --- The setup ---
         lonely = run(sys.executable, "-I", "tools/new_project.py", str(project), "--name", "X", "--id", "com.x.y", "--extras", "revenuecat", cwd=base, ok=False)
@@ -135,6 +140,9 @@ def main() -> None:
         check("the setup leaves everything in one commit", run("git", "status", "--porcelain", cwd=project).stdout == "")
         check("the base stays as a pull-only remote", "no-push-to-the-base" in run("git", "remote", "get-url", "--push", "base", cwd=project).stdout)
         run("git", "remote", "set-url", "base", str(base), cwd=project)
+        inherited = run(sys.executable, "-I", "tools/test_setup.py", cwd=project, ok=False)
+        check("its own verification does not try to set up a project from it", inherited.returncode == 0 and "tested in the base" in inherited.stdout,
+              inherited.stdout + inherited.stderr)
 
         # --- A new feature in the project ---
         dry = run(sys.executable, "-I", "tools/new_feature.py", "orders", "--title", "Orders", "--dry-run", cwd=project)
@@ -202,12 +210,12 @@ def main() -> None:
               and run(sys.executable, "-I", "tools/new_app.py", "kids2", "--name", "K", "--id", "com.example.kids", cwd=project, ok=False).returncode != 0)
         if "--thorough" in sys.argv:
             kids_build = subprocess.run(["./gradlew", ":apps:kids-android:assembleDebug", ":apps:kids-desktop:compileKotlin", "-q"], cwd=project,
-                                        capture_output=True, text=True, env={**os.environ, **ENV, "KEEL_INSIDE_SETUP": "1"})
+                                        capture_output=True, text=True, env={**os.environ, **ENV})
             check("the other app builds on Android and desktop", kids_build.returncode == 0, kids_build.stderr[-3000:])
             # The expensive part: the freshly created project, with its optional modules and its feature connected,
             # passes its own full verification (tests, Android, iOS and desktop). It takes as long as compiling
             # everything from scratch.
-            inside = {**os.environ, **ENV, "KEEL_INSIDE_SETUP": "1"}
+            inside = {**os.environ, **ENV}
             # What the setup tells whoever creates the project: with other colors, the catalog snapshots are recorded again.
             print("   thorough: recording the catalog snapshots with the project's brand…", flush=True)
             recorded = subprocess.run(["./gradlew", ":foundation:designsystem:jvmTest", "--tests", "*CatalogSnapshotTest*", "-q"], cwd=project,

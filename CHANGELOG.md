@@ -8,6 +8,17 @@ needs one.
 Each version says three things: **what's new**, **what changes in your project** (even if you do nothing) and **what
 you have to do** (if anything). A version that asks for nothing says so.
 
+## Unreleased
+
+**What's new**
+
+- `tools/verify.sh` passes in a project again: it stopped at `tools/test_setup.py`, which tried to set up a project from
+  yours. That test only runs in the base now.
+
+**What you have to do**
+
+- Nothing. If you were running it with `KEEL_INSIDE_SETUP=1`, you no longer need it.
+
 ## 0.2.0 · December 25, 2026
 
 **What's new**

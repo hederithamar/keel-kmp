@@ -21,8 +21,8 @@ python3 -I tools/combinations.py --check
 python3 -I tools/components.py --check
 python3 -I tools/test_architecture.py 2>/dev/null || { python3 -I tools/test_architecture.py; exit 1; }
 python3 -I tools/architecture.py
-# Inside the thorough setup test (test_setup.py --thorough runs this script in the freshly created project) the setup is not repeated.
-[ -n "$KEEL_INSIDE_SETUP" ] || python3 -I tools/test_setup.py
+# Only in the base: in a project born from it, it says so and tests nothing.
+python3 -I tools/test_setup.py
 
 echo "2/5 Server: functions and rules in the emulator"
 python3 -I backend/firebase/functions/test_role_notices.py
