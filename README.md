@@ -46,8 +46,9 @@ A project created with Keel keeps it as a remote, so `tools/update_base.sh` brin
 move or rename what changed. Your code stays in [its own files](docs/ownership.md).
 
 > **Status: 0.2.0, an early version.** It builds for Android, iOS and desktop and opens against a fake backend with
-> nothing to configure. The server rules and functions are tested in the emulator, not against a real Firebase
-> project. What each version brings is in the [changelog](CHANGELOG.md); what is pending, under
+> nothing to configure. **Already in use:** Keel was extracted from ID7, an app on Google Play that now runs on this
+> base, with its own Firebase projects for development and production. The rules and functions Keel ships are tested in
+> the emulator. What each version brings is in the [changelog](CHANGELOG.md); what is pending, under
 > [What's missing](#whats-missing).
 
 ## Get started in three steps
@@ -386,8 +387,9 @@ also `python3 -I tools/test_setup.py --thorough` and the end-to-end flows (`tool
   organizations, branches and groups (today they are created in the Firebase console) and renewing roles that
   expire.
 - **The branch step of onboarding** and the branch directory (today only their contracts exist).
-- **Backend, next**: testing it against a real Firebase project (today, emulator only), what Hosting publishes
-  (screens, configuration, branch directory) and a guard for deploying per environment.
+- **Backend, next**: testing the rules and functions exactly as Keel ships them against a real Firebase project (ID7
+  deploys its own version of them; these, emulator only), what Hosting publishes (screens, configuration, branch
+  directory) and a guard for deploying per environment.
 - **iOS, next**: testing it on a real iPhone with signing, and with Firebase (push notifications, App Check).
 - **General features**: notices, search.
 - **Continuous integration, next**: `verify.yml` on Linux has not run on GitHub yet (it passed there on macOS);
