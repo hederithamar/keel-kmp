@@ -390,7 +390,6 @@ also `python3 -I tools/test_setup.py --thorough` and the end-to-end flows (`tool
 - **Backend, next**: testing the rules and functions exactly as Keel ships them against a real Firebase project (ID7
   deploys its own version of them; these, emulator only), what Hosting publishes (screens, configuration, branch
   directory) and a guard for deploying per environment.
-- **iOS, next**: testing it on a real iPhone with signing, and with Firebase (push notifications, App Check).
 - **General features**: notices, search.
 - **Continuous integration, next**: `verify.yml` on Linux has not run on GitHub yet (it passed there on macOS);
   neither have the version chain and the monthly audit.
