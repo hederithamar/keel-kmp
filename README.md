@@ -391,8 +391,8 @@ also `python3 -I tools/test_setup.py --thorough` and the end-to-end flows (`tool
   deploys its own version of them; these, emulator only), what Hosting publishes (screens, configuration, branch
   directory) and a guard for deploying per environment.
 - **General features**: notices, search.
-- **Continuous integration, next**: `verify.yml` on Linux has not run on GitHub yet (it passed there on macOS);
-  neither have the version chain and the monthly audit.
+- **Continuous integration, next**: `verify.yml` passed in full on GitHub on December 17, 2026, before 0.2.0; the
+  code added since has yet to run there. The version chain and the monthly audit have not completed a run yet.
 - **End-to-end tests on iOS** (the flows in `.maestro/` run on Android).
 
 ## License
