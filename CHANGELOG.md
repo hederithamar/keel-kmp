@@ -8,7 +8,7 @@ needs one.
 Each version says three things: **what's new**, **what changes in your project** (even if you do nothing) and **what
 you have to do** (if anything). A version that asks for nothing says so.
 
-## Unreleased
+## 0.2.0 · December 25, 2026
 
 **What's new**
 
