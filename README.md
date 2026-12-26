@@ -5,9 +5,9 @@
 <h1 align="center">Keel</h1>
 
 <p align="center">
-  <b>A living base for Kotlin Multiplatform and Compose apps.</b><br/>
-  Startup, sign-in, sign-up, onboarding, profile, roles and a backend already solved,<br/>
-  so a new project starts on what makes it different.
+  <b>A Kotlin Multiplatform boilerplate that keeps updating after you start.</b><br/>
+  One command creates an app for Android, iOS and desktop with sign-in, onboarding, profile,<br/>
+  roles, a Firebase backend and its tests already connected.
 </p>
 
 <p align="center">
@@ -36,6 +36,14 @@
 </p>
 
 <p align="center"><sub>Sign-in · Home · Profile · My roles. This is the base untouched: neutral on purpose, each project brings its own brand.</sub></p>
+
+```bash
+python3 -I tools/new_project.py ~/projects/my-app --name "My App" --id com.mycompany.myapp
+```
+
+**Why not just copy a template?** A template is a photo: from the first day, your project and the template drift apart.
+A project created with Keel keeps it as a remote, so `tools/update_base.sh` brings each new version and the migrations
+move or rename what changed. Your code stays in [its own files](docs/ownership.md).
 
 > **Status: 0.2.0, an early version.** It builds for Android, iOS and desktop and opens against a fake backend with
 > nothing to configure. The server rules and functions are tested in the emulator, not against a real Firebase
