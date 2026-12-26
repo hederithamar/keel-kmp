@@ -102,6 +102,11 @@ RULES = {
         re.compile(r"\.(?:ArrowBack|ArrowBackIos|ArrowBackIosNew|KeyboardArrowLeft|ChevronLeft)\b"),
         "Going back carries each platform's icon: IconToken.Back.imageVector, or KeelTopBar, which already brings it.",
     ),
+    "sheet-in-a-dialog": (
+        kotlin, re.compile(r"\A(?=.*DialogSceneStrategy\.dialog\()(?=.*\bKeelSheet\()", re.S),
+        "A KeelSheet is already a window: register its screen with NavScreens.sheet<Route>. Inside a dialog, on iOS closing it "
+        "leaves the app without touch.",
+    ),
     "exposed-sdk": (
         # They exist to hand the SDK over: the HTTP client, the test doubles and the database driver.
         lambda f: gradle(f) and not f.startswith(("foundation/network/", "foundation/testing/", "extras/database/")),

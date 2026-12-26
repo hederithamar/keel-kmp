@@ -96,7 +96,7 @@ fun Modifier.lockedBy(action: String?): Modifier = composed {
 fun KeelLockBadge(modifier: Modifier = Modifier, size: Dp = 22.dp) {
     val colors = KeelTheme.colors
     Box(
-        modifier.size(size).clip(CircleShape).background(colors.surface.color).border(1.dp, colors.border.color, CircleShape),
+        modifier.testTag("lock.badge").size(size).clip(CircleShape).background(colors.surface.color).border(1.dp, colors.border.color, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(KeelIcons.Lock, contentDescription = null, tint = colors.textSecondary.color, modifier = Modifier.size(size * 0.6f))

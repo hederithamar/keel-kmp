@@ -80,14 +80,15 @@ private fun ShortcutCard(item: ShortcutCardModel, onAction: (String) -> Unit, mo
                 item.action?.let(onAction)
             },
     ) {
-        Row(Modifier.padding(Spacing.s + 2.dp).unavailable(lock), verticalAlignment = Alignment.CenterVertically) {
-            KeelAppIcon(item.icon, size = IconSize)
-            Column(Modifier.padding(start = Spacing.s)) {
+        Row(Modifier.padding(Spacing.s + 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            KeelAppIcon(item.icon, Modifier.unavailable(lock), size = IconSize)
+            Column(Modifier.weight(1f).padding(start = Spacing.s).unavailable(lock)) {
                 Text(item.title, style = KeelTheme.typography.titleSmall, color = colors.textPrimary.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 item.subtitle?.let {
                     Text(it, style = KeelTheme.typography.bodySmall, color = colors.textSecondary.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+            if (lock != null) KeelLockBadge(Modifier.padding(start = Spacing.xs))
         }
         Box(Modifier.weight(1f))
         HorizontalDivider(color = colors.border.color)

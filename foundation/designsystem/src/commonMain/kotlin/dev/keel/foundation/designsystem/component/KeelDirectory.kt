@@ -437,7 +437,8 @@ fun KeelTileApps(tiles: List<TileModel>, onAction: (String) -> Unit, modifier: M
                                     KeelAppIcon(tile.icon, background = tile.background?.color, size = AppsIconBox)
                                 }
                             }
-                            if (lock != null) KeelLockBadge(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp))
+                            // It peeks out no more than the tile's padding: beyond it, the tile's shape cuts it.
+                            if (lock != null) KeelLockBadge(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = -Spacing.xs))
                         }
                         Text(
                             tile.title,

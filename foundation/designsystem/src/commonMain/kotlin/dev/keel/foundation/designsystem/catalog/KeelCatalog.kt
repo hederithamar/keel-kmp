@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import dev.keel.foundation.designsystem.component.KeelButton
 import dev.keel.foundation.designsystem.component.KeelCard
 import dev.keel.foundation.designsystem.component.KeelChip
 import dev.keel.foundation.designsystem.component.KeelDivider
 import dev.keel.foundation.designsystem.component.KeelEyebrow
+import dev.keel.foundation.designsystem.component.KeelHubMorphBar
 import dev.keel.foundation.designsystem.component.KeelIcons
 import dev.keel.foundation.designsystem.component.KeelListRow
 import dev.keel.foundation.designsystem.component.KeelListSkeleton
@@ -19,20 +22,28 @@ import dev.keel.foundation.designsystem.component.KeelProgressTrack
 import dev.keel.foundation.designsystem.component.KeelSearchField
 import dev.keel.foundation.designsystem.component.KeelSectionHeader
 import dev.keel.foundation.designsystem.component.KeelSegments
+import dev.keel.foundation.designsystem.component.KeelShortcutCards
 import dev.keel.foundation.designsystem.component.KeelStepProgress
 import dev.keel.foundation.designsystem.component.KeelTextField
+import dev.keel.foundation.designsystem.component.KeelTileApps
 import dev.keel.foundation.designsystem.component.KeelTopBar
+import dev.keel.foundation.designsystem.component.LocalSectionLocks
 import dev.keel.foundation.designsystem.component.StepProgressStyle
 import dev.keel.foundation.designsystem.model.ButtonModel
 import dev.keel.foundation.designsystem.model.ButtonStyle
 import dev.keel.foundation.designsystem.model.CardModel
 import dev.keel.foundation.designsystem.model.ChipModel
+import dev.keel.foundation.designsystem.model.HubNavItemModel
 import dev.keel.foundation.designsystem.model.SectionHeaderModel
+import dev.keel.foundation.designsystem.model.ShortcutCardModel
 import dev.keel.foundation.designsystem.model.TextFieldModel
+import dev.keel.foundation.designsystem.model.TileModel
 import dev.keel.foundation.designsystem.model.TopBarModel
 import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.designsystem.theme.Spacing
 import dev.keel.foundation.designsystem.theme.color
+import dev.keel.foundation.model.SectionLock
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * A design system sample: a stable [id] (it names its snapshot), a [group] to file it under in the catalog, and
@@ -106,7 +117,36 @@ val KeelCatalog: List<CatalogEntry> = listOf(
     CatalogEntry("top-bar", "Structure", "KeelTopBar") {
         KeelTopBar(TopBarModel("Saved", showBack = true))
     },
+    CatalogEntry("locks", "State", "What is locked: KeelHubMorphBar, KeelTileApps and KeelShortcutCards") {
+        val locks = remember { MutableStateFlow(listOf("catalog", "club").associateWith { SectionLock(it, it, "") }) }
+        CompositionLocalProvider(LocalSectionLocks provides locks) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                // At the top and shrunk by the scroll.
+                listOf(0f, 1f).forEach { progress ->
+                    KeelHubMorphBar(
+                        title = "Downtown", items = Destinations, selectedId = "home", userName = "Ann", onTitleClick = null, onSelect = {},
+                        onProfileClick = {}, progress = { progress }, overMedia = 0f,
+                    )
+                }
+                KeelTileApps(
+                    listOf(TileModel(title = "Shop", icon = "gift", action = "shop"), TileModel(title = "Catalog", icon = "bookmark", action = "catalog")),
+                    onAction = {},
+                )
+                KeelShortcutCards(
+                    listOf(
+                        ShortcutCardModel(title = "Shop", icon = "gift", action = "shop", hint = "Nothing yet"),
+                        ShortcutCardModel(title = "Catalog", icon = "bookmark", action = "catalog", hint = "Nothing yet"),
+                    ),
+                    onAction = {},
+                )
+            }
+        }
+    },
     CatalogEntry("skeleton", "State", "KeelListSkeleton") {
         KeelListSkeleton(count = 2)
     },
 )
+
+/** Home's five destinations, for the "locks" sample. */
+private val Destinations = listOf("Home", "Shop", "Help", "Catalog").map { HubNavItemModel(id = it.lowercase(), title = it, action = it.lowercase()) } +
+    HubNavItemModel(id = "club", title = "Club", icon = "bookmark", action = "club", dock = true)

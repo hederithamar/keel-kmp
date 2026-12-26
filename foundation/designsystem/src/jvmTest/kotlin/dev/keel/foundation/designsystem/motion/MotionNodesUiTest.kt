@@ -3,6 +3,7 @@ package dev.keel.foundation.designsystem.motion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -11,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toAwtImage
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import dev.keel.foundation.common.MotionPreference
 import dev.keel.foundation.designsystem.theme.KeelTheme
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -114,6 +117,26 @@ class MotionNodesUiTest {
         onNodeWithTag("piece", useUnmergedTree = true).performTouchInput { up() }
         mainClock.advanceTimeBy(600)
         assertTrue(near(seen().width, rest.width), "it did not return on release")
+    }
+
+    /**
+     * A quick tap: the release arrives in the same frame as the press, before it has started to shrink. With a dispatcher
+     * that queues, like the phone's: the test's usual one runs each `launch` right away and does not show it.
+     */
+    @Test
+    fun aQuickTapDoesNotLeaveItShrunk() = runComposeUiTest(effectContext = StandardTestDispatcher()) {
+        mainClock.autoAdvance = false
+        val source = MutableInteractionSource()
+        setContent {
+            KeelTheme { Box(Modifier.padding(40.dp).pressScale(source)) { Box(Modifier.size(100.dp).testTag("piece")) } }
+        }
+        mainClock.advanceTimeBy(50)
+        val rest = seen()
+        val press = PressInteraction.Press(Offset.Zero)
+        source.tryEmit(press)
+        source.tryEmit(PressInteraction.Release(press))
+        mainClock.advanceTimeBy(1000)
+        assertTrue(near(seen().width, rest.width), "it stayed at ${seen().width} of ${rest.width}")
     }
 
     @Test

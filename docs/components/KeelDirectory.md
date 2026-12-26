@@ -4,6 +4,10 @@
 
 Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelDirectory.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelDirectory.kt)
 
+Catalog sample "locks" (State), in light and in dark:
+
+![locks, light](../../foundation/designsystem/src/jvmTest/snapshots/locks-light.png) ![locks, dark](../../foundation/designsystem/src/jvmTest/snapshots/locks-dark.png)
+
 ## KeelPeopleList
 
 List of people on a card: initials (or photo), name, role and email or call buttons.

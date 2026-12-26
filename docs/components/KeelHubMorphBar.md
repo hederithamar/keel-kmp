@@ -4,6 +4,10 @@
 
 Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelHubMorphBar.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelHubMorphBar.kt)
 
+Catalog sample "locks" (State), in light and in dark:
+
+![locks, light](../../foundation/designsystem/src/jvmTest/snapshots/locks-light.png) ![locks, dark](../../foundation/designsystem/src/jvmTest/snapshots/locks-dark.png)
+
 ## KeelHubMorphBar
 
 The hub bar that rearranges itself with scroll: with [progress] at 0, the title on top (with the bell and

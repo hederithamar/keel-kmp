@@ -314,8 +314,8 @@ private fun AppNavDisplay(navigator: Navigator, screens: NavScreens, motion: Kee
                 rememberViewModelStoreNavEntryDecorator(),
                 rememberSettledDecorator(navigator),
             ),
-            // A screen registered as a sheet (`DialogSceneStrategy.dialog`) goes on top of the one that opened it.
-            sceneStrategies = listOf(DialogSceneStrategy()),
+            // What is registered as a sheet (`NavScreens.sheet`) or a dialog (`DialogSceneStrategy.dialog`) goes on top of the one that opened it.
+            sceneStrategies = listOf(SheetSceneStrategy(), DialogSceneStrategy()),
             transitionSpec = { navMotion.forward(this) },
             popTransitionSpec = { navMotion.pop(this) },
             // The back gesture (Android 14+ and iOS) uses the back one.

@@ -4,6 +4,10 @@
 
 Code: [`foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelShortcutCards.kt`](../../foundation/designsystem/src/commonMain/kotlin/dev/keel/foundation/designsystem/component/KeelShortcutCards.kt)
 
+Catalog sample "locks" (State), in light and in dark:
+
+![locks, light](../../foundation/designsystem/src/jvmTest/snapshots/locks-light.png) ![locks, dark](../../foundation/designsystem/src/jvmTest/snapshots/locks-dark.png)
+
 ## KeelShortcutCards
 
 Shortcuts to what is used often, two by two (`shortcut_cards` section; e.g. the catalog and the orders). Each

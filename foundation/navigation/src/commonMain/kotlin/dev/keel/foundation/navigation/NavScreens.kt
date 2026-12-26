@@ -33,7 +33,7 @@ class NavScreens {
 
     /**
      * The screen for route [T]. [content] receives the route, with its data (`{ route -> route.screenId }`). [metadata]
-     * says how it is shown when it is not a full screen: a dialog sheet is `DialogSceneStrategy.dialog(...)`.
+     * says how it is shown when it is not a full screen: a dialog is `DialogSceneStrategy.dialog(...)`. For a sheet, [sheet].
      */
     inline fun <reified T : NavKey> screen(
         metadata: Map<String, Any> = emptyMap(),
@@ -43,6 +43,14 @@ class NavScreens {
         routes += { subclass(T::class, serializer<T>()) }
         serialNames[T::class] = serializer<T>().descriptor.serialName
     }
+
+    /**
+     * The sheet for route [T]: it opens on top of the screen that asked for it, which stays in view. [content] draws a
+     * `KeelSheet`, which is already a window of its own: that is why it is not registered as a dialog (one window inside
+     * another, and on iOS closing it left the app without touch).
+     */
+    inline fun <reified T : NavKey> sheet(noinline content: @Composable (T) -> Unit) =
+        screen<T>(metadata = mapOf(SheetKey.toString() to true), content = content)
 
     /** What is drawn for each route. A route nobody registered fails when opened, saying which one it is. */
     val provider: (NavKey) -> NavEntry<NavKey>
@@ -69,6 +77,12 @@ class NavScreens {
  * from there ([routeOf]), because Navigation 3 does not expose it.
  */
 data object RouteKey : NavMetadataKey<NavKey>
+
+/** In the data of a screen registered with [NavScreens.sheet]: the shell draws it on top of the one below. */
+data object SheetKey : NavMetadataKey<Boolean>
+
+/** Whether it was registered with [NavScreens.sheet]. */
+val NavEntry<NavKey>.isSheet: Boolean get() = metadata[SheetKey] == true
 
 /** The route of a screen registered with [NavScreens.screen]. */
 val NavEntry<NavKey>.route: NavKey? get() = metadata[RouteKey]

@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import dev.keel.foundation.designsystem.model.HubNavItemModel
 import dev.keel.foundation.model.ActionUri
@@ -126,6 +127,12 @@ internal fun (() -> Unit)?.unlessHidden(inboxKey: String?): (() -> Unit)? =
 /** The lock next to a destination's name. */
 internal val NavLock = 20.dp
 
+/** The lock on a segment's corner: next to the name, with five destinations, there was no room left for the name. */
+internal val SegmentLock = 16.dp
+
+/** From the segment's top right corner: on the bar's edge, above the name, so it covers no letters. */
+internal val SegmentLockOffset = DpOffset((-4).dp, (-7).dp)
+
 /** The bar's search on large screens: a pill that opens Search. */
 @Composable
 private fun HubSearchField(onClick: () -> Unit, overMedia: Float, modifier: Modifier = Modifier) {
@@ -174,8 +181,8 @@ fun KeelHubSegments(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(percent = 50))
-            .then(if (track) Modifier.background(trackColor) else Modifier)
+            // Painted with its shape and not cut to it: the lock peeks out of the edge.
+            .then(if (track) Modifier.background(trackColor, RoundedCornerShape(percent = 50)) else Modifier)
             .padding(4.dp)
             .drawBehind {
                 if (selected < 0) return@drawBehind
@@ -186,27 +193,27 @@ fun KeelHubSegments(
     ) {
         items.forEachIndexed { i, item ->
             val on = i == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(percent = 50))
-                    .selectable(selected = on, role = Role.Tab, onClick = { onSelect(item) })
-                    .testTag("nav.${item.id}")
-                    .padding(vertical = Spacing.s),
-                contentAlignment = Alignment.Center,
-            ) {
-                val lock = rememberSectionLock(item.action)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val lock = rememberSectionLock(item.action)
+            Box(Modifier.weight(1f)) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(percent = 50))
+                        .selectable(selected = on, role = Role.Tab, onClick = { onSelect(item) })
+                        .testTag("nav.${item.id}")
+                        .padding(vertical = Spacing.s),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Text(
                         item.title,
                         style = KeelTheme.typography.labelLarge,
                         color = if (on) onPill else idle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false).unavailable(lock),
+                        modifier = Modifier.unavailable(lock),
                     )
-                    if (lock != null) KeelLockBadge(size = NavLock)
                 }
+                if (lock != null) KeelLockBadge(Modifier.align(Alignment.TopEnd).offset(SegmentLockOffset.x, SegmentLockOffset.y), size = SegmentLock)
             }
         }
     }

@@ -15,8 +15,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 - `Navigator`: `backTo { … }` goes back to the last screen that matches (the lesson, whichever course it belongs to),
   `goInstead(route) { … }` swaps a screen for another (after publishing, the form gives way to what was published and
   "back" no longer returns to it) and `previous` is the screen below the one in view.
-- `NavScreens.screen(metadata = …)` registers a screen that is not full screen (a sheet:
-  `DialogSceneStrategy.dialog(...)`), and `serialNameOf(route)` gives the name a route is saved with.
+- `NavScreens.sheet<Route> { KeelSheet(…) }` registers a screen that opens as a sheet, on top of the one that asked for it.
+  `NavScreens.screen(metadata = …)` registers one that is not full screen (a dialog: `DialogSceneStrategy.dialog(...)`), and `serialNameOf(route)` gives the name a route is saved with.
 - Analytics: a screen nobody named takes its name from the name its route is saved with, not from its class, so it
   keeps its name in a minified (R8) Android build. `routeName<T>()` gives that name without writing it by hand.
 - The language step in Profile only appears when the app ships more than one language.
@@ -42,7 +42,7 @@ you have to do** (if anything). A version that asks for nothing says so.
 - Published content in several languages: `en/screens/home.json`, `es/screens/home.json`… are asked for without the
   language and come in the person's, or whole in the fallback's ([README](foundation/content/README.md)).
   `HostedContent.language(path)` says which one it came in. Files without a language stay as they are.
-- A screen registered with `DialogSceneStrategy.dialog(...)` really opens as a sheet: the shell was not using that
+- A screen registered with `DialogSceneStrategy.dialog(...)` really opens as a dialog: the shell was not using that
   strategy and painted it full screen.
 - Changing the language in Profile keeps the person on the screen they were on; before, the app started over from home.
 - `DarkStatusBarIcons`, like `LightStatusBarIcons` for a light background behind the bar whatever the theme. The last
@@ -67,6 +67,8 @@ you have to do** (if anything). A version that asks for nothing says so.
   hint that suggests it. `SectionGate.hides` tells the app's own navigation.
 - A destination with a lock shows it in the segments, in the one set apart and in the side bar. With the notices hidden there is no
   bell.
+- The lock goes on the corner of its destination, so it no longer shortens the name, and it stays when the bar shrinks. Shortcut
+  cards show it too, and on the tiles it is no longer cut off.
 - `HubNavHeader`: home's bar on a screen the server does not build; and `KeelSearchScaffold(bar = …)`, the same bar on a search
   cover.
 - `KeelSheet(eyebrow = …)`: a short line next to the "×" when the content has its own title.
@@ -85,6 +87,7 @@ you have to do** (if anything). A version that asks for nothing says so.
 
 **What changes in your project**
 
+- A button tapped quickly no longer stays a little shrunk.
 - On iPhone, a download that the server rejects is no longer saved as if it were the audio.
 - What stops being published in the Hosting manifest is removed from the phone.
 - Hiding what a card opens no longer takes everything inside it: its other rows stay. And what your slots and featured items add is
@@ -102,6 +105,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 **What you have to do**
 
 - `AudioFiles.download` takes the session before the progress: pass `null` if anyone can download the audio.
+- A `KeelSheet` in a screen registered with `DialogSceneStrategy.dialog(...)`: change it to `NavScreens.sheet<Route>`. On iOS,
+  closing it left the app without touch. `tools/architecture.py` finds them.
 - Without a content gate, nothing else.
 - If `tools/architecture.py` finds files of yours that break a rule, fix them or save them once as your debt:
   `python3 -I tools/architecture.py --start` (it writes `config/architecture-debt.json`, which only goes down).

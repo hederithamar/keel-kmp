@@ -4,10 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,7 +34,9 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.designsystem.model.HubNavItemModel
 import dev.keel.foundation.designsystem.theme.KeelTheme
@@ -203,7 +206,8 @@ fun KeelHubMorphBar(
 /**
  * The segment that becomes an icon when scrolling down ([HubNavItemModel.dock]). On top, only its name (with the white pill if
  * it is the selected one); when rearranging, the name fades out in the first half and the icon slides in from the
- * right in the second, inside the bell's glass circle. All read at draw time: scrolling does not recompose.
+ * right in the second, inside the bell's glass circle. With a lock, it stays on the corner all the way. All read at draw
+ * time: scrolling does not recompose.
  */
 @Composable
 private fun HubDock(
@@ -221,37 +225,50 @@ private fun HubDock(
     val ink = if (selected) onPill else idle
     val lock = rememberSectionLock(item.action)
     val slide = with(LocalDensity.current) { 14.dp.toPx() }
-    Box(
-        modifier
-            .clip(RoundedCornerShape(percent = 50))
-            .drawBehind {
-                val p = progress().coerceIn(0f, 1f)
-                val fill = if (selected) pill else chip.copy(alpha = chip.alpha * (p * 1.5f).coerceAtMost(1f))
-                drawRect(fill)
-            }
-            .selectable(selected = selected, role = Role.Tab, onClick = onSelect)
-            .testTag("nav.${item.id}")
-            .semantics { contentDescription = item.title },
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            Modifier.wrapContentWidth(unbounded = true).graphicsLayer { alpha = (1f - progress() * 2f).coerceIn(0f, 1f) },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+    // The lock goes outside the shape: on the circle it peeks out of the corner, and the shape would cut it.
+    Box(modifier) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(percent = 50))
+                .drawBehind {
+                    val p = progress().coerceIn(0f, 1f)
+                    val fill = if (selected) pill else chip.copy(alpha = chip.alpha * (p * 1.5f).coerceAtMost(1f))
+                    drawRect(fill)
+                }
+                .selectable(selected = selected, role = Role.Tab, onClick = onSelect)
+                .testTag("nav.${item.id}")
+                .semantics { contentDescription = item.title },
+            contentAlignment = Alignment.Center,
         ) {
-            Text(item.title, style = KeelTheme.typography.labelLarge, color = ink, maxLines = 1, softWrap = false, modifier = Modifier.unavailable(lock))
-            if (lock != null) KeelLockBadge(size = NavLock)
+            Text(
+                item.title,
+                style = KeelTheme.typography.labelLarge,
+                color = ink,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.wrapContentWidth(unbounded = true).graphicsLayer { alpha = (1f - progress() * 2f).coerceIn(0f, 1f) }.unavailable(lock),
+            )
+            Icon(
+                KeelIcons.named(item.icon) ?: KeelIcons.Gamepad,
+                contentDescription = null,
+                tint = ink,
+                modifier = Modifier.size(20.dp).unavailable(lock).graphicsLayer {
+                    val a = ((progress() - 0.4f) / 0.6f).coerceIn(0f, 1f)
+                    alpha = a
+                    translationX = (1f - a) * slide
+                },
+            )
         }
-        Icon(
-            KeelIcons.named(item.icon) ?: KeelIcons.Gamepad,
-            contentDescription = null,
-            tint = ink,
-            modifier = Modifier.size(20.dp).unavailable(lock).graphicsLayer {
-                val a = ((progress() - 0.4f) / 0.6f).coerceIn(0f, 1f)
-                alpha = a
-                translationX = (1f - a) * slide
-            },
-        )
+        if (lock != null) {
+            KeelLockBadge(
+                Modifier.align(Alignment.TopEnd).offset {
+                    val p = progress().coerceIn(0f, 1f)
+                    IntOffset(lerp(SegmentLockOffset.x, 4.dp, p).roundToPx(), lerp(SegmentLockOffset.y, (-4).dp, p).roundToPx())
+                },
+                size = SegmentLock,
+            )
+        }
     }
 }
 

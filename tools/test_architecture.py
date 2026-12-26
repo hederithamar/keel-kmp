@@ -46,6 +46,9 @@ CASES = {
     "back-arrow": (
         [(UI, "Icon(Icons.AutoMirrored.Filled.ArrowBack, null)")],
         [(UI, "Icon(IconToken.Back.imageVector, null)"), ("foundation/designsystem/component/Icons.kt", "Icons.Filled.ArrowBack")]),
+    "sheet-in-a-dialog": (
+        [(UI, "screen<Note>(metadata = DialogSceneStrategy.dialog()) { KeelSheet(onDismiss, title = null) {} }")],
+        [(UI, "sheet<Note> { KeelSheet(onDismiss, title = null) {} }"), (UI, "screen<Note>(metadata = DialogSceneStrategy.dialog()) { Text(a) }")]),
     "exposed-sdk": (
         [("core/notes/build.gradle.kts", "api(libs.ktor.client.core)")],
         [("core/notes/build.gradle.kts", "implementation(libs.ktor.client.core)"), ("foundation/network/build.gradle.kts", "api(libs.ktor.client.core)")]),

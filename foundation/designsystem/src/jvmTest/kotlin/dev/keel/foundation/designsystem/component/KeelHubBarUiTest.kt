@@ -1,10 +1,15 @@
 package dev.keel.foundation.designsystem.component
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -12,8 +17,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.designsystem.model.HubNavItemModel
+import dev.keel.foundation.designsystem.model.ShortcutCardModel
+import dev.keel.foundation.designsystem.model.TileModel
 import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.model.SectionLock
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,6 +116,45 @@ class KeelHubBarUiTest {
         showsTheLock("nav.c", "games") { Morph(1f) }
         listOf(false, true).forEach { extended ->
             showsTheLock("nav.b", "shop") { KeelSideNav(destinations, "a", "Ana", onSelect = {}, onProfileClick = {}, extended = extended) }
+        }
+    }
+
+    /** The lock, whole and inside or on the corner of its destination: [boundsInRoot] is what is left of it after every clip. */
+    private fun wholeLocks(expected: Int, locked: Map<String, SectionLock>, content: @Composable () -> Unit) = runComposeUiTest {
+        locks.value = locked
+        setContent { WithLocks { Box(Modifier.width(402.dp).padding(top = 20.dp)) { content() } } }
+        val badges = onAllNodesWithTag("lock.badge", useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals(expected, badges.size)
+        badges.forEach { assertEquals(it.size.toSize(), it.boundsInRoot.size, "the lock is cut off") }
+    }
+
+    @Test
+    fun theLockIsSeenWholeInTheBarAndOnTilesAndCards() {
+        listOf(0f, 0.5f, 1f).forEach { p -> wholeLocks(2, lock("shop") + lock("games")) { Morph(p) } }
+        wholeLocks(1, lock("shop")) { KeelTileApps(listOf(TileModel(title = "Dos", icon = "bookmark", action = "shop")), onAction = {}) }
+        wholeLocks(1, lock("shop")) { KeelShortcutCards(listOf(ShortcutCardModel(title = "Dos", icon = "bookmark", action = "shop")), onAction = {}) }
+    }
+
+    @Test
+    fun withFiveDestinationsTheLockDoesNotShortenTheName() = listOf(0f, 1f).forEach { p ->
+        runComposeUiTest {
+            locks.value = lock("catalog")
+            val items = listOf("Home", "Shop", "Help", "Catalog").map { HubNavItemModel(id = it, title = it, action = it.lowercase()) } +
+                HubNavItemModel(id = "club", title = "Club", icon = "bookmark", action = "club", dock = true)
+            setContent {
+                WithLocks {
+                    Box(Modifier.width(402.dp)) {
+                        KeelHubMorphBar(null, items, "Home", "Ana", onTitleClick = null, onSelect = {}, onProfileClick = {}, progress = { p })
+                    }
+                }
+            }
+            val texts = mutableListOf<TextLayoutResult>()
+            onNodeWithText("Catalog", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(texts)
+            assertFalse(texts.single().isLineEllipsized(0), "the name is cut off at $p")
+            // And the lock covers no letters: it ends above the line's x-height.
+            val name = onNodeWithText("Catalog", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val badge = onNodeWithTag("lock.badge", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertTrue(badge.bottom <= name.top + name.height / 4, "the lock covers the name at $p")
         }
     }
 

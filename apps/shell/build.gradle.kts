@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.keel.kmp.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 /**
@@ -36,5 +37,11 @@ kotlin {
         api(libs.androidx.navigation3.ui)
         implementation(libs.androidx.lifecycle.viewmodel.navigation3)
         api(libs.metrox.viewmodel.compose)
+    }
+    sourceSets.jvmTest.dependencies {
+        implementation(kotlin("test"))
+        implementation(libs.compose.ui.test)
+        implementation(compose.desktop.currentOs)
+        implementation(libs.kotlinx.serialization.core)
     }
 }

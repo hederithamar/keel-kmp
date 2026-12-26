@@ -68,6 +68,9 @@ internal class PressScaleNode(private var source: InteractionSource) : LayerNode
         watching = coroutineScope.launch {
             scale.snapTo(1f)
             val presses = mutableListOf<PressInteraction.Press>()
+            // Where it is headed, noted here and not read from the animation: with a quick tap the release arrives before the
+            // press has started to move, and it would stay shrunk.
+            var goal = 1f
             source.interactions.collect { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> presses += interaction
@@ -76,7 +79,10 @@ internal class PressScaleNode(private var source: InteractionSource) : LayerNode
                 }
                 val motion = motion
                 val target = if (presses.isNotEmpty() && motion.moves) PRESSED_SCALE else 1f
-                if (target != scale.targetValue) launch { scale.animateTo(target, motion.tween(MotionDurations.SHORT)) }
+                if (target != goal) {
+                    goal = target
+                    launch { scale.animateTo(target, motion.tween(MotionDurations.SHORT)) }
+                }
             }
         }
     }
