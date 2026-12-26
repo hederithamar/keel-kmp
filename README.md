@@ -37,9 +37,10 @@
 
 <p align="center"><sub>Sign-in · Home · Profile · My roles. This is the base untouched: neutral on purpose, each project brings its own brand.</sub></p>
 
-> **Status: stage 3 (with a backend).** It builds for Android, iOS and desktop and opens against a fake backend with
+> **Status: 0.2.0, an early version.** It builds for Android, iOS and desktop and opens against a fake backend with
 > nothing to configure. The server rules and functions are tested in the emulator, not against a real Firebase
-> project. What is pending is listed under [What's missing](#whats-missing).
+> project. What each version brings is in the [changelog](CHANGELOG.md); what is pending, under
+> [What's missing](#whats-missing).
 
 ## Get started in three steps
 
@@ -383,7 +384,7 @@ also `python3 -I tools/test_setup.py --thorough` and the end-to-end flows (`tool
 - **General features**: notices, search.
 - **Continuous integration, next**: `verify.yml` on Linux has not run on GitHub yet (it passed there on macOS);
   neither have the version chain and the monthly audit.
-- **End-to-end tests on iOS** (the flows in `.maestro/` run on Android) and the first tagged version.
+- **End-to-end tests on iOS** (the flows in `.maestro/` run on Android).
 
 ## License
 
