@@ -18,15 +18,18 @@ dependencies {
     implementation(libs.kotlinx.coroutines.swing)
 
     // The desktop smoke test: the whole app inside a Compose test on JVM, with the fake backend.
-    // The smoke test reads the graph (it changes the language): it needs to see what it is made of.
-    testImplementation(projects.apps.shell)
-    testImplementation(projects.foundation.dashboard)
     testImplementation(kotlin("test"))
     testImplementation(libs.compose.ui.test)
     testImplementation(projects.foundation.data)
     // The whole app with a fake Firestore (AppUnderTest).
     testImplementation(projects.foundation.testing)
     testImplementation(projects.foundation.network)
+}
+
+// The tests read the graph, so they need to see everything it is made of, also what a project adds in `app.modules`: they
+// compile against what the app runs with, not only against what app-shared shows.
+configurations.testCompileClasspath {
+    attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
 }
 
 tasks.withType<Test>().configureEach {

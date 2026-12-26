@@ -83,11 +83,20 @@ def snapshot(base: pathlib.Path) -> None:
     run("git", "commit", "--quiet", "-m", "The base", cwd=base)
 
 
+def migrations(base: pathlib.Path) -> list:
+    """The ids of the migrations the base declares right now."""
+    return [m["id"] for m in tomllib.loads((base / "config/migrations.toml").read_text(encoding="utf-8")).get("migration", [])]
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="keel-setup-") as tmp:
         base, project = pathlib.Path(tmp) / "base", pathlib.Path(tmp) / "project"
         base.mkdir()
         snapshot(base)
+
+        # In a project this is its own number; in the base it stays still, or updating would change the version of their apps.
+        if not (ROOT / "project.toml").exists():
+            check("the base does not bump app.version", "\napp.version=0.1.0\n" in (base / "identity.properties").read_text(encoding="utf-8"))
 
         # --- The setup ---
         lonely = run(sys.executable, "-I", "tools/new_project.py", str(project), "--name", "X", "--id", "com.x.y", "--extras", "revenuecat", cwd=base, ok=False)
@@ -121,7 +130,7 @@ def main() -> None:
         texts = (project / "foundation/common/src/commonMain/kotlin/dev/keel/foundation/common/Texts.kt").read_text(encoding="utf-8")
         check("its sign-in tagline ends up in its texts, not in the base's", 'Your shop, \\"at hand\\".' in texts and "in one place" not in texts)
         state = tomllib.loads((project / "project.toml").read_text(encoding="utf-8"))["base"]
-        check("it records which base it is born from", state["commit"] == run("git", "rev-parse", "--short", "HEAD", cwd=base).stdout.strip() and state["migrations"] == [])
+        check("it records which base it is born from", state["commit"] == run("git", "rev-parse", "--short", "HEAD", cwd=base).stdout.strip() and state["migrations"] == migrations(base))
         check("the base does not have project.toml (so it never clashes)", not (base / "project.toml").exists())
         check("the setup leaves everything in one commit", run("git", "status", "--porcelain", cwd=project).stdout == "")
         check("the base stays as a pull-only remote", "no-push-to-the-base" in run("git", "remote", "get-url", "--push", "base", cwd=project).stdout)
@@ -255,7 +264,7 @@ def main() -> None:
         check("it keeps what belongs to the project", (project / "NOTES.md").exists() and "app.id=com.example.shop" in (project / "identity.properties").read_text(encoding="utf-8"))
         check("it states the migration and what is manual", "The extras README becomes GUIDE" in out and "MANUAL: Check your links." in out, out)
         state = tomllib.loads((project / "project.toml").read_text(encoding="utf-8"))["base"]
-        check("it records the version and the migration", state["version"] == "v9.9.9" and state["migrations"] == ["test-moves-guide"], str(state))
+        check("it records the version and the migration", state["version"] == "v9.9.9" and state["migrations"] == migrations(base) and "test-moves-guide" in state["migrations"], str(state))
         check("it leaves nothing half done", run("git", "status", "--porcelain", cwd=project).stdout == "")
         again = run("tools/update_base.sh", "v9.9.9", cwd=project, ok=False)
         check("running it again does nothing", again.returncode == 0 and "You were already on v9.9.9" in again.stdout, again.stdout + again.stderr)

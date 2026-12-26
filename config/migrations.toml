@@ -18,7 +18,7 @@
 #   renames   (optional) [from, to] pairs of paths that are moved with `git mv` before the merge
 #   manual    (optional) what the project has to do that cannot be automated
 #
-# Example (commented out; there are none yet):
+# Example (commented out, with a rename):
 #
 # [[migration]]
 # id = "2027-01-15-apps-into-one-folder"
@@ -27,3 +27,52 @@
 # why = "This way a project with several apps groups them without touching settings.gradle.kts."
 # renames = [["apps/app-android", "apps/entry/android"], ["apps/app-desktop", "apps/entry/desktop"]]
 # manual = "If you added your own modules under apps/, check that settings.gradle.kts still finds them."
+
+[[migration]]
+id = "2026-12-25-publish-rules-and-functions"
+version = "v0.2.0"
+title = "New rules (60-sections, 91-project-notices) and a new function (account_deletion_requested)"
+why = "Sections can be turned off from Firestore and whoever operates the app can delete an account: without publishing, the server refuses both."
+manual = "Publish the rules and the functions of backend/firebase again. If your project already had its own `sections`, `viewerLists` or `viewers` collections, keep a single `match` for each: with two, whichever allows more wins."
+
+[[migration]]
+id = "2026-12-25-section-kind-without"
+version = "v0.2.0"
+title = "SectionKind asks for without(section, hidden)"
+why = "What is hidden is removed piece by piece from the complete screen, and only your section knows what is left of it."
+manual = "Add `without` to each SectionKind of yours: the section without what opens something hidden, or null if nothing is left (docs/recipes.md). It does not compile until you do."
+
+[[migration]]
+id = "2026-12-25-section-action-of"
+version = "v0.2.0"
+title = "Every route of a feature goes in sectionActionOf"
+why = "A route that is not there shows the lock and opens anyway."
+manual = "In sectionActionOf (KeelApp.kt), check that each of your features' routes is there."
+
+[[migration]]
+id = "2026-12-25-sheet-routes"
+version = "v0.2.0"
+title = "A screen that is a sheet is registered with NavScreens.sheet<Route>"
+why = "A KeelSheet inside a dialog is one window in another: on iOS, closing it left the app without touch."
+manual = "Where you registered a KeelSheet with DialogSceneStrategy.dialog(...), use NavScreens.sheet<Route>. tools/architecture.py finds them."
+
+[[migration]]
+id = "2026-12-25-changed-signatures"
+version = "v0.2.0"
+title = "AudioFiles, ScreenLayoutParser.parse and fallbackScreen take something else"
+why = "Audio can ask for a session, what is hidden is removed at the end, and a screen's name survives R8."
+manual = "AudioFiles.download takes the session before the progress (null if anyone can download it), and your own AudioFiles needs names(). ScreenLayoutParser.parse no longer takes `hidden`: filter afterwards. fallbackScreen takes the route's name (routeName<T>()) and not the route."
+
+[[migration]]
+id = "2026-12-25-new-enum-values"
+version = "v0.2.0"
+title = "PayResult.Pending and TextFieldType.Number"
+why = "A purchase the store is still waiting for is not a failed one, and there is a numeric keyboard."
+manual = "If you have a `when` over PayResult or TextFieldType without `else`, add the new value."
+
+[[migration]]
+id = "2026-12-25-architecture-debt"
+version = "v0.2.0"
+title = "tools/verify.sh also runs tools/architecture.py"
+why = "It checks the architecture rules detekt does not see, also in your code."
+manual = "If it finds files of yours that break a rule, fix them or save them once as your debt: python3 -I tools/architecture.py --start."

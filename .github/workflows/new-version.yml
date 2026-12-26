@@ -1,6 +1,7 @@
 # The first step of a version, from a button (Actions › New version › Run workflow): writes the version in
 # identity.properties, commits, tags `vX.Y.Z` and pushes. Then Release makes the GitHub release and attaches the test
-# build. In the base, CHANGELOG.md must already have that version's section.
+# build. In the base, CHANGELOG.md must already have that version's section and `app.version` is not touched: it is each
+# project's, and on updating it would change theirs.
 #
 # If `main` is protected, this workflow needs permission to push to it (or do these three steps by hand: Release
 # starts on its own when the tag arrives).
@@ -36,7 +37,7 @@ jobs:
           fi
       - name: Write it, commit and tag
         run: |
-          sed -i "s/^app\.version=.*/app.version=$VERSION/" identity.properties
+          if [ -f project.toml ]; then sed -i "s/^app\.version=.*/app.version=$VERSION/" identity.properties; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --allow-empty -am "Version $VERSION"

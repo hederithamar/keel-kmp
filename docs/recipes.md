@@ -197,13 +197,14 @@ The version is the same for every app ([decision 012](decisions/012-several-apps
 ## Cut a version
 
 1. In the base only: give `CHANGELOG.md` a `## X.Y.Z` section (rename "Unreleased"). A project skips this.
-2. On GitHub: Actions › New version › Run workflow, with `X.Y.Z`. It writes `app.version` in `identity.properties`,
-   commits, tags `vX.Y.Z` and pushes.
+2. On GitHub: Actions › New version › Run workflow, with `X.Y.Z`. It writes `app.version` in `identity.properties`
+   (not in the base: that number is each project's, and on updating it would change theirs), commits, tags `vX.Y.Z` and
+   pushes.
 3. Release starts on its own: it makes the GitHub release with its notes and attaches the test build (the Android
    debug app).
 
-By hand it is the same three steps: change `app.version`, commit, `git tag vX.Y.Z` and push the tag; Release starts
-when the tag arrives. Publishing to the stores is not part of this: it is always done by hand.
+By hand it is the same three steps: change `app.version` (not in the base), commit, `git tag vX.Y.Z` and push the tag;
+Release starts when the tag arrives. Publishing to the stores is not part of this: it is always done by hand.
 
 If `main` is protected, New version needs permission to push to it.
 

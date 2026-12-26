@@ -104,7 +104,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 
 **What you have to do**
 
-- `AudioFiles.download` takes the session before the progress: pass `null` if anyone can download the audio.
+- `AudioFiles.download` takes the session before the progress: pass `null` if anyone can download the audio. If you wrote your own
+  `AudioFiles`, add `names()`.
 - A `KeelSheet` in a screen registered with `DialogSceneStrategy.dialog(...)`: change it to `NavScreens.sheet<Route>`. On iOS,
   closing it left the app without touch. `tools/architecture.py` finds them.
 - Without a content gate, nothing else.
@@ -113,9 +114,11 @@ you have to do** (if anything). A version that asks for nothing says so.
 - If you have section types of your own, add `without(section, hidden)` to each `SectionKind`: what is left of it without what
   opens something hidden ([recipe](docs/recipes.md)). It does not compile until you do.
 - `ScreenLayoutParser.parse` no longer takes `hidden`: if you called it with it, filter afterwards.
-- If you have a `when` over `PayResult`, add `Pending`.
-- Publish the rules again (`60-sections.rules`). If your project already had its own `sections`, `viewerLists` or `viewers`
-  collections, keep a single `match` for each: with two, whichever allows more wins.
+- `fallbackScreen` takes the route's name (`routeName<T>()`) and not the route.
+- If you have a `when` over `PayResult`, add `Pending`; over `TextFieldType`, `Number`.
+- Publish the rules (`60-sections.rules`, `91-project-notices.rules`) and the functions (`account_deletion_requested`)
+  again. If your project already had its own `sections`, `viewerLists` or `viewers` collections, keep a single `match` for
+  each: with two, whichever allows more wins.
 - In `sectionActionOf` (`KeelApp.kt`), check that each of your features' routes is there: without it, its shortcut shows the
   lock and opens anyway.
 

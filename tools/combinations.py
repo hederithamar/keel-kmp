@@ -92,8 +92,9 @@ def test(only: list) -> None:
         deep = combo.get("thorough", False)
         print(f"   {combo['name']}: {', '.join(extras) or 'no optional modules'}" + (" (thorough)" if deep else ""), flush=True)
         if deep:
-            # Connected to the app: Metro builds the graph with what each one contributes, and their tests run.
-            gradle(*flags, ":apps:app-shared:compileKotlinJvm", *[f":extras:{name}:jvmTest" for name in extras])
+            # Connected to the app: Metro builds the graph with what each one contributes, the desktop tests see it whole, and
+            # their tests run.
+            gradle(*flags, ":apps:app-shared:compileKotlinJvm", ":apps:app-desktop:compileTestKotlin", *[f":extras:{name}:jvmTest" for name in extras])
         else:
             # Cheap: have Gradle configure every module with that set (dependencies that do not exist fail here).
             gradle(*flags, "help")
