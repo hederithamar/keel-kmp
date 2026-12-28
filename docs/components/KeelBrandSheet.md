@@ -24,7 +24,7 @@ screen), the hero grows instead of being cut and everything slides with [scroll]
 
 The background of a [KeelBrandSheet] hero: a grid of dots that starts in the top right corner and fades out toward
 the text ([progress] from 0 to 1: it keeps spreading; at 1 it is complete). It is neutral on purpose: a project
-puts its illustration here. It shrinks with the hero's height ([heroHeight]); if the hero reaches the top, whoever
+puts its illustration in its `AppLook.backdrop`, and it is drawn here instead of the dots. It shrinks with the hero's height ([heroHeight]); if the hero reaches the top, whoever
 uses it passes the status bar margin in [modifier].
 
 | Parameter | Type | Default |

@@ -170,7 +170,7 @@ is a shell; the design is defined by whoever uses it, in three places:
 | --- | --- | --- |
 | The two brand colors | `brand.color` and `brand.accent` in [`identity.properties`](identity.properties) | `python3 -I tools/brand.py` (for the desktop icon) |
 | The logo | [`config/brand.toml`](config/brand.toml): its shapes, in SVG `path` syntax, and optionally a loading comet | `python3 -I tools/brand.py` |
-| Greys, status colors, typeface and the sign-in artwork | `foundation/designsystem` (`KeelPalette`, `Typography.kt`, `KeelBackdrop`) | nothing |
+| Every color by role, the shapes, the typefaces and the sign-in artwork | an `AppLook` in a feature of yours ([how](docs/recipes.md#the-look-of-your-app)) | nothing |
 
 `tools/brand.py` spreads the logo to the app (startup, sign-in and sidebar), to the five Android icons, to the iOS
 icon and launch screen and to the desktop icon (the iOS and desktop images, on macOS only). The tests in

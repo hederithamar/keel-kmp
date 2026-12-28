@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import kotlin.math.hypot
 import dev.keel.foundation.designsystem.motion.appearIn
 import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.designsystem.theme.LocalAppBackdrop
 import dev.keel.foundation.designsystem.theme.Spacing
 import dev.keel.foundation.designsystem.theme.color
 
@@ -85,11 +86,15 @@ fun KeelBrandSheet(
 /**
  * The background of a [KeelBrandSheet] hero: a grid of dots that starts in the top right corner and fades out toward
  * the text ([progress] from 0 to 1: it keeps spreading; at 1 it is complete). It is neutral on purpose: a project
- * puts its illustration here. It shrinks with the hero's height ([heroHeight]); if the hero reaches the top, whoever
+ * puts its illustration in its `AppLook.backdrop`, and it is drawn here instead of the dots. It shrinks with the hero's height ([heroHeight]); if the hero reaches the top, whoever
  * uses it passes the status bar margin in [modifier].
  */
 @Composable
 fun BoxScope.KeelBackdrop(progress: Float, heroHeight: Dp, modifier: Modifier = Modifier) {
+    LocalAppBackdrop.current?.let { own ->
+        with(own) { Draw(progress, heroHeight, modifier) }
+        return
+    }
     val dots = KeelTheme.colors.brandAccent.color
     Canvas(modifier.align(Alignment.TopEnd).size(width = 260.dp, height = min(190.dp, heroHeight * 0.46f))) {
         drawDotField(dots, reach = size.width * (0.35f + 0.65f * progress))

@@ -78,7 +78,8 @@ import kotlinx.coroutines.flow.map
  * Each app only says:
  * - [homeRoute]: where to go after signing in (the hub, or a vertical).
  * - [content]: which screens of its own it registers (`NavScreens`), with the [Navigator] for their exits.
- * - [themeSpec]: the theme as data. By default the brand palette; it can come from the server.
+ * - [themeSpec]: the theme as data, e.g. one that comes from the server. By default the one of the project's `AppLook`, or the
+ *   brand palette if it contributes none.
  * - [onOpenRoles]: if the app has "My roles", how to open it from the profile.
  * - [closedBeta]: closed beta (the default). No guest mode: you must sign in, accept the privacy
  *   notice and have access (a code from an admin) before home ([AccessRoute]). On sign-out it goes back to login.
@@ -88,7 +89,7 @@ fun AppShell(
     graph: ShellGraph,
     homeRoute: NavKey,
     modifier: Modifier = Modifier,
-    themeSpec: KeelThemeSpec = KeelThemeSpec.Default,
+    themeSpec: KeelThemeSpec? = null,
     onOpenRoles: ((Navigator) -> Unit)? = null,
     onOpenSavedItems: ((Navigator) -> Unit)? = null,
     /** Profile › What's new in Keel (the app registers the screen with `whatsNewScreen`). */
@@ -142,7 +143,7 @@ fun AppShell(
         val dark = curtain.dark
         val openScreens = remember { OpenScreens(StartupRoute) }
         RepaintOnLanguageChange(language) {
-        KeelTheme(spec = themeSpec, darkTheme = dark, motion = motion) {
+        AppLookTheme(graph.appLooks, themeSpec, dark, motion) {
             dev.keel.foundation.designsystem.component.AppAppearance(dark = dark, forced = theme.dark != null)
             // In view or in the background (e.g. unread notices are reminded when leaving the app).
             val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle

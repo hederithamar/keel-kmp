@@ -25,8 +25,7 @@ import org.jetbrains.compose.resources.Font
  * Keel's own styles that Material does not have. They are read with `KeelTheme.text.reading`, etc.
  *
  * Inter is the app's typeface (titles, buttons, labels, lists); Literata only for what is read at leisure
- * (articles and quotes). A project that wants another typeface changes the fonts in `composeResources/font` and these two
- * functions.
+ * (articles and quotes). A project that wants others says so in its [AppLook].
  */
 @Immutable
 data class KeelTextStyles(
@@ -61,37 +60,56 @@ internal fun rememberInter(): FontFamily {
     return remember(regular, medium, semibold) { FontFamily(regular, medium, semibold) }
 }
 
-/** The Material scale, all in Inter: the neutral choice for a base. Literata is kept for what is read ([keelTextStyles]). */
-internal fun keelTypography(sans: FontFamily): Typography {
-    fun sans(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
-        fontFamily = sans, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = tracking.sp,
+/** The text of the whole app: Material's scale ([scale]) and Keel's own styles ([styles]). */
+@Immutable
+data class KeelType(val scale: Typography, val styles: KeelTextStyles)
+
+/**
+ * The base's scale with other families: [titles] for the large titles and the sections', [text] for what is touched or read in a
+ * glance and [reading] for articles and quotes. Whoever wants other sizes copies what comes out.
+ */
+fun keelType(titles: FontFamily, text: FontFamily, reading: FontFamily) = KeelType(keelTypography(titles, text), keelTextStyles(titles, text, reading))
+
+/** The base's: Inter, the neutral choice, and Literata for what is read. */
+@Composable
+internal fun rememberKeelType(): KeelType {
+    val serif = rememberLiterata()
+    val sans = rememberInter()
+    return remember(serif, sans) { keelType(titles = sans, text = sans, reading = serif) }
+}
+
+private fun keelTypography(titles: FontFamily, text: FontFamily): Typography {
+    fun style(family: FontFamily, size: Int, line: Int, weight: FontWeight, tracking: Double) = TextStyle(
+        fontFamily = family, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = tracking.sp,
     )
+    fun title(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = style(titles, size, line, weight, tracking)
+    fun plain(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = style(text, size, line, weight, tracking)
     return Typography(
-        displayLarge = sans(52, 56, FontWeight.SemiBold, -0.5),
-        displayMedium = sans(44, 50, FontWeight.SemiBold, -0.25),
-        displaySmall = sans(36, 42, FontWeight.SemiBold),
-        headlineLarge = sans(30, 36, FontWeight.SemiBold, -0.25),
-        headlineMedium = sans(26, 32, FontWeight.SemiBold),
-        headlineSmall = sans(22, 28, FontWeight.SemiBold),
-        titleLarge = sans(19, 26, FontWeight.SemiBold),
-        titleMedium = sans(16, 22, FontWeight.SemiBold),
-        titleSmall = sans(14, 20, FontWeight.SemiBold),
-        bodyLarge = sans(16, 24, FontWeight.Normal),
-        bodyMedium = sans(14, 20, FontWeight.Normal),
-        bodySmall = sans(12, 16, FontWeight.Normal),
-        labelLarge = sans(14, 20, FontWeight.SemiBold, 0.1),
-        labelMedium = sans(12, 16, FontWeight.Medium, 0.2),
-        labelSmall = sans(11, 16, FontWeight.Medium, 0.3),
+        displayLarge = title(52, 56, FontWeight.SemiBold, -0.5),
+        displayMedium = title(44, 50, FontWeight.SemiBold, -0.25),
+        displaySmall = title(36, 42, FontWeight.SemiBold),
+        headlineLarge = title(30, 36, FontWeight.SemiBold, -0.25),
+        headlineMedium = title(26, 32, FontWeight.SemiBold),
+        headlineSmall = title(22, 28, FontWeight.SemiBold),
+        titleLarge = title(19, 26, FontWeight.SemiBold),
+        titleMedium = plain(16, 22, FontWeight.SemiBold),
+        titleSmall = plain(14, 20, FontWeight.SemiBold),
+        bodyLarge = plain(16, 24, FontWeight.Normal),
+        bodyMedium = plain(14, 20, FontWeight.Normal),
+        bodySmall = plain(12, 16, FontWeight.Normal),
+        labelLarge = plain(14, 20, FontWeight.SemiBold, 0.1),
+        labelMedium = plain(12, 16, FontWeight.Medium, 0.2),
+        labelSmall = plain(11, 16, FontWeight.Medium, 0.3),
     )
 }
 
-internal fun keelTextStyles(serif: FontFamily, sans: FontFamily) = KeelTextStyles(
+private fun keelTextStyles(titles: FontFamily, text: FontFamily, reading: FontFamily) = KeelTextStyles(
     eyebrow = TextStyle(
-        fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.1.em,
+        fontFamily = text, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.1.em,
     ),
-    sectionTitle = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
-    reading = TextStyle(fontFamily = serif, fontWeight = FontWeight.Normal, fontSize = 17.sp, lineHeight = 27.sp),
+    sectionTitle = TextStyle(fontFamily = titles, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
+    reading = TextStyle(fontFamily = reading, fontWeight = FontWeight.Normal, fontSize = 17.sp, lineHeight = 27.sp),
     quote = TextStyle(
-        fontFamily = serif, fontWeight = FontWeight.Normal, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 26.sp,
+        fontFamily = reading, fontWeight = FontWeight.Normal, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 26.sp,
     ),
 )

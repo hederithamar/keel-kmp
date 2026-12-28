@@ -14,10 +14,15 @@ you have to do** (if anything). A version that asks for nothing says so.
 
 - `tools/verify.sh` passes in a project again: it stopped at `tools/test_setup.py`, which tried to set up a project from
   yours. That test only runs in the base now.
+- `AppLook`: a project contributes with `@Provides @IntoSet` how the whole app looks (colors by role, shapes, typefaces and
+  the drawing behind sign-in), and the base's screens follow it too. Until now it meant editing `Typography.kt`,
+  `KeelBackdrop` or `KeelApp.kt` ([how](docs/recipes.md#the-look-of-your-app)).
+- "Retry" on the startup screen follows the app's theme: it always had the base's colors.
 
 **What you have to do**
 
-- Nothing. If you were running it with `KEEL_INSIDE_SETUP=1`, you no longer need it.
+- Nothing: without an `AppLook` the app looks the same. If you edited those files, you can move it to yours.
+- If you were running `tools/verify.sh` with `KEEL_INSIDE_SETUP=1`, you no longer need it.
 
 ## 0.2.0 · December 25, 2026
 

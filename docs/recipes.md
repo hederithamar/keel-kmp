@@ -86,6 +86,38 @@ To draw one of the **base's** types your own way (the same JSON, your pieces), w
 `SectionStyle<ArticleCarouselSection>` instead and contribute it with `binding<SectionStyle<*>>()`: its `Content`
 gets `base`, the base's drawing, for whatever you don't change (`if (section.layout != "mine") return base(modifier)`).
 
+## The look of your app
+
+Contribute an `AppLook` from a feature of yours (one per app) and every screen follows it, the base's too: startup, sign-in,
+sign-up, onboarding and profile. What it doesn't say stays as the base has it.
+
+```kotlin
+@Provides @IntoSet
+fun look(): AppLook = ShopLook
+
+internal object ShopLook : AppLook {
+    override val theme = KeelThemeSpec(
+        light = KeelColors.Light.copy(actionPrimary = ColorValue(0xFF1E6B43)),
+        dark = KeelColors.Dark.copy(actionPrimary = ColorValue(0xFF8FD0A8)),
+        shapes = ShapeTokens(medium = 20),
+    )
+
+    @Composable
+    override fun type(): KeelType {
+        val titles = rememberShopSerif() // your fonts, in your feature's composeResources/font
+        val text = rememberShopSans()
+        return remember(titles, text) { keelType(titles, text, reading = titles) }
+    }
+
+    override val backdrop = ShopBackdrop // an AppBackdrop: your drawing behind the sign-in message
+}
+```
+
+1. Leave `brand` as `brand.color` of `identity.properties`: the system paints that color before the app opens, and the startup
+   screen goes on from it.
+2. For other sizes, copy what `keelType` returns: `type.copy(scale = type.scale.copy(bodyLarge = …))`.
+3. Check the contrast of your colors in light and in dark (4.5:1 for text), as `ThemeTokensTest` does with the base's.
+
 ## Color families of your own
 
 The base's rows, tiles, buttons and covers take a `ColorFamily` (its colors, its tile, its cover band). To give your

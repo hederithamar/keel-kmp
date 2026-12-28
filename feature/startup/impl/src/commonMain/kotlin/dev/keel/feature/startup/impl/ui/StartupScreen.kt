@@ -17,6 +17,7 @@ import dev.keel.foundation.designsystem.component.KeelBrandSplash
 import dev.keel.foundation.designsystem.component.KeelButton
 import dev.keel.foundation.designsystem.theme.color
 import dev.keel.foundation.designsystem.model.ButtonModel
+import dev.keel.foundation.designsystem.theme.KeelDarkTheme
 import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.designsystem.theme.Spacing
 import dev.keel.foundation.startup.InitPhase
@@ -68,7 +69,7 @@ internal fun StartupContent(state: StartupUiState, onRetry: () -> Unit) {
                     )
                     Spacer(Modifier.height(Spacing.m))
                     // On top of the brand: button in brand-accent (the brand's accent).
-                    KeelTheme(darkTheme = true) {
+                    KeelDarkTheme {
                         KeelButton(model = ButtonModel(text = Texts.Common.retry, fullWidth = false), onClick = onRetry)
                     }
                 }
