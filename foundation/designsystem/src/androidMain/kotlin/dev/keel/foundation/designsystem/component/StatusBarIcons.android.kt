@@ -54,6 +54,20 @@ private class IconRequests(var before: Boolean, val open: MutableList<IconReques
 
 private val iconRequests = WeakHashMap<Window, IconRequests>()
 
+/** Whether the app is painted dark in each window ([AppAppearance]). */
+private val paintedDark = WeakHashMap<Window, Boolean>()
+
+/**
+ * Gives the bars back the icons the app had asked for. The activity calls it after something from outside Compose repainted them:
+ * when the system's startup screen leaves, Android applies the bars of the theme, and if the first screen had already asked for light
+ * icons they stayed dark over its color. Before the app paints anything, it does nothing.
+ */
+fun Window.restoreBarIcons() {
+    val dark = paintedDark[this] ?: return
+    setDarkStatusIcons(iconRequests[this]?.open?.lastOrNull()?.dark ?: !dark)
+    setDarkNavigationIcons(!dark)
+}
+
 /** Dark icons (for light backgrounds) in the status bar. */
 private fun Window.darkStatusIcons(): Boolean {
     // Either of the two flags: on Android 11 `enableEdgeToEdge` sets only the old one.
@@ -92,6 +106,7 @@ actual fun AppAppearance(dark: Boolean, forced: Boolean) {
     DisposableEffect(view, dark, background) {
         val window = view.context.findActivity()?.window
         if (window != null) {
+            paintedDark[window] = dark
             val requests = iconRequests[window]
             if (requests != null) requests.before = !dark else window.setDarkStatusIcons(!dark)
             window.setDarkNavigationIcons(!dark)

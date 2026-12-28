@@ -107,6 +107,11 @@ RULES = {
         "A KeelSheet is already a window: register its screen with NavScreens.sheet<Route>. Inside a dialog, on iOS closing it "
         "leaves the app without touch.",
     ),
+    "bars-after-startup": (
+        kotlin, re.compile(r"\A(?=.*setOnExitAnimationListener)(?=.*\benableEdgeToEdge\()(?!.*\brestoreBarIcons\()", re.S),
+        "When the system's startup screen leaves, Android repaints the bars: after enableEdgeToEdge, window.restoreBarIcons() gives "
+        "them back the icons the first screen asked for.",
+    ),
     "exposed-sdk": (
         # They exist to hand the SDK over: the HTTP client, the test doubles and the database driver.
         lambda f: gradle(f) and not f.startswith(("foundation/network/", "foundation/testing/", "extras/database/")),
