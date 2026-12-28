@@ -13,6 +13,7 @@ spec.loader.exec_module(architecture)
 UI = "feature/notes/impl/src/commonMain/kotlin/app/notes/impl/ui/NotesScreen.kt"
 STATE = "feature/notes/impl/src/commonMain/kotlin/app/notes/impl/presentation/NotesViewModel.kt"
 STORE = "core/notes/src/commonMain/kotlin/app/core/notes/data/NotesStore.kt"
+ACTIVITY = "apps/shop-android/src/main/kotlin/app/shop/MainActivity.kt"
 
 # rule: [(path, text that breaks it)], [(path, text that does not)]
 CASES = {
@@ -49,6 +50,10 @@ CASES = {
     "sheet-in-a-dialog": (
         [(UI, "screen<Note>(metadata = DialogSceneStrategy.dialog()) { KeelSheet(onDismiss, title = null) {} }")],
         [(UI, "sheet<Note> { KeelSheet(onDismiss, title = null) {} }"), (UI, "screen<Note>(metadata = DialogSceneStrategy.dialog()) { Text(a) }")]),
+    "bars-after-startup": (
+        [(ACTIVITY, "setOnExitAnimationListener { it.remove(); edgeToEdge() }\nfun edgeToEdge() = enableEdgeToEdge()")],
+        [(ACTIVITY, "setOnExitAnimationListener { it.remove(); edgeToEdge(); window.restoreBarIcons() }\nfun edgeToEdge() = enableEdgeToEdge()"),
+         (ACTIVITY, "enableEdgeToEdge()")]),
     "exposed-sdk": (
         [("core/notes/build.gradle.kts", "api(libs.ktor.client.core)")],
         [("core/notes/build.gradle.kts", "implementation(libs.ktor.client.core)"), ("foundation/network/build.gradle.kts", "api(libs.ktor.client.core)")]),

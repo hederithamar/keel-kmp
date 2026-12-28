@@ -1,5 +1,6 @@
 package dev.keel.app.android
 
+import dev.keel.foundation.designsystem.component.restoreBarIcons
 import dev.keel.foundation.notifications.AndroidNotifications
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
@@ -38,8 +39,9 @@ class MainActivity : ComponentActivity() {
             setOnExitAnimationListener { provider ->
                 provider.remove()
                 // On Android 12+ the splash library applies the theme's bars again when removed (gray status bar
-                // and the app under it): it is drawn edge to edge again.
+                // and the app under it): it is drawn edge to edge again, with the icons the first screen asked for.
                 edgeToEdge()
+                window.restoreBarIcons()
             }
         }
         edgeToEdge()

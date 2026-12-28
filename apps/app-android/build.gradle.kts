@@ -93,6 +93,8 @@ android {
 
 dependencies {
     implementation(projects.apps.appShared)
+    // The icons of the bars after the system's startup screen (MainActivity).
+    implementation(projects.foundation.designsystem)
     implementation(libs.androidx.activity.compose)
     // Box and semantics in MainActivity: the testTags as ids for end-to-end tests.
     implementation(libs.compose.foundation)
