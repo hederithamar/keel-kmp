@@ -107,7 +107,8 @@ class AppLocksTest {
         suspend fun open(): SectionLocks {
             val locks = SectionLocks()
             sync(locks, settings).start()
-            withContext(Dispatchers.Default) { withTimeout(5_000) { locks.fromApp.first { it.isNotEmpty() } } }
+            // `locks` and not `fromApp`, which changes a moment before: what is hidden is read from it.
+            withContext(Dispatchers.Default) { withTimeout(5_000) { locks.locks.first { it.isNotEmpty() } } }
             return locks
         }
         gifts("team")
