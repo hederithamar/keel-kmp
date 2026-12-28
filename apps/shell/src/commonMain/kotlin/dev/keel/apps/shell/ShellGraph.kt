@@ -17,6 +17,9 @@ interface ShellGraph : ViewModelGraph {
     /** What turns into a link inside a text (a project's citations, folios…); the first one goes into `LocalReferenceLinker`. */
     val referenceLinkers: Set<dev.keel.foundation.designsystem.component.ReferenceLinker>
 
+    /** How the project wants the app to look: none (the base's look) or one. */
+    val appLooks: Set<dev.keel.foundation.designsystem.theme.AppLook>
+
     val sessionRepository: SessionRepository
 
     /** Turned-off sections: the frame passes them to the design system (lock) and to navigation (SectionGate). */

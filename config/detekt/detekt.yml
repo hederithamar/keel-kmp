@@ -101,7 +101,7 @@ Compose:
   # LocalCitationOpener and LocalReferenceLinker: references go inside any text (server screens, cards); passing a callback through every piece that draws text would touch dozens of signatures. The app frame (AppShell) sets it with its openAction.
   CompositionLocalAllowlist:
     active: true
-    allowedCompositionLocals: LocalTipAnchors,LocalWindowWidth,LocalKeelMotion,LocalSharedTransition,LocalNavScene,LocalKeelColors,LocalKeelShapes,LocalKeelGlass,LocalKeelSpec,LocalKeelTextStyles,LocalStepFullScreen,LocalStepBack,LocalStepTop,LocalCitationOpener,LocalReferenceLinker,LocalSectionLocks,LocalSideNav
+    allowedCompositionLocals: LocalTipAnchors,LocalWindowWidth,LocalKeelMotion,LocalSharedTransition,LocalNavScene,LocalKeelColors,LocalKeelShapes,LocalKeelGlass,LocalKeelSpec,LocalKeelTextStyles,LocalAppBackdrop,LocalStepFullScreen,LocalStepBack,LocalStepTop,LocalCitationOpener,LocalReferenceLinker,LocalSectionLocks,LocalSideNav
   # Parameter shape: `modifier: Modifier = Modifier` after the required ones; required events go
   # first (they are passed by name, not as a trailing lambda); in the present tense (`onFinish`, not `onFinished`).
   ModifierWithoutDefault:

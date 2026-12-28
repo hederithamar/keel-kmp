@@ -43,6 +43,8 @@ fun KeelTheme(
     spec: KeelThemeSpec = KeelThemeSpec.Default,
     darkTheme: Boolean = isSystemInDarkTheme(),
     motion: MotionPreference = MotionPreference.Auto,
+    /** The project's typefaces ([AppLook.type]); null = the base's. */
+    type: KeelType? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) spec.dark else spec.light
@@ -55,13 +57,10 @@ fun KeelTheme(
             extraLarge = RoundedCornerShape(spec.shapes.extraLarge.dp),
         )
     }
-    val serif = rememberLiterata()
-    val sans = rememberInter()
-    val typography = remember(sans) { keelTypography(sans) }
-    val textStyles = remember(serif, sans) { keelTextStyles(serif, sans) }
+    val typeInUse = type ?: rememberKeelType()
     CompositionLocalProvider(
         LocalKeelColors provides colors,
-        LocalKeelTextStyles provides textStyles,
+        LocalKeelTextStyles provides typeInUse.styles,
         LocalKeelShapes provides spec.shapes,
         LocalKeelGlass provides if (darkTheme) spec.darkGlass else spec.lightGlass,
         LocalKeelSpec provides spec,
@@ -71,7 +70,7 @@ fun KeelTheme(
             ResourceTheme(darkTheme) {
                 MaterialTheme(
                     colorScheme = colorScheme,
-                    typography = typography,
+                    typography = typeInUse.scale,
                     shapes = shapes,
                     content = content,
                 )

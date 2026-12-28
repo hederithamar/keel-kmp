@@ -14,7 +14,8 @@ Base path: `src/commonMain/kotlin/dev/keel/foundation/designsystem/`.
 | `token/GlassTokens.kt` | `GlassStyle` per surface, light and dark |
 | `token/KeelThemeSpec.kt` | The whole theme as data (`KeelThemeSpec`, with `ShapeTokens`) and `KeelThemeSpecParser` (tolerant remote theme) |
 | `theme/Theme.kt` | `KeelTheme(spec, darkTheme, motion)`, the `KeelTheme.colors` / `typography` / `text` / `motion` accessors, `KeelDarkTheme` and the `ColorValue.color` bridge |
-| `theme/Typography.kt`, `Spacing.kt` | Material's scale with Literata and Inter, `KeelTextStyles` and `Spacing` |
+| `theme/Typography.kt`, `Spacing.kt` | Material's scale with Literata and Inter (`KeelType`, `keelType`), `KeelTextStyles` and `Spacing` |
+| `theme/AppLook.kt` | `AppLook`: the look a project gives the whole app; `AppBackdrop`, its drawing for sign-in |
 | `model/` | The components' models, serializable and without logic: `ComponentModels.kt` (button, bar, chip, hero…), `FeedModels.kt` (home, banners, covers), `CardModels.kt` and `CardArtModel.kt` (cards and their art), `TopicModels.kt` (long reading, accordions, tiles) |
 | `component/Keel*.kt` | The components, by family: `KeelFeed`, `KeelEditorial`, `KeelNotices`, `KeelTopics`, `KeelDirectory`, `KeelSheet`, `KeelDialog`, `KeelTextField`, `KeelSkeleton`… |
 | `component/Glass.kt` | The only file that imports Haze: `GlassState`, `glassSource`, `KeelGlassSurface`, `progressiveBlur`, `KeelBottomBlur` |
@@ -65,10 +66,10 @@ flowchart LR
   you want others.
 - **Logo:** it is drawn in `config/brand.toml` and `python3 -I tools/brand.py` distributes it to the app
   (`BrandMarkShapes`), the Android icons and the desktop one. `KeelMark` isn't touched.
-- **Sign-in art:** `KeelBackdrop` is a neutral dot grid; put your illustration there.
-- **Typeface:** everything is in Inter; Literata only for reading and quotes (`Typography.kt`).
-- **Theme:** `AppShell` receives `themeSpec: KeelThemeSpec` and passes it to `KeelTheme` (for a theme that comes from
-  the server).
+- **Colors by role, shapes, typefaces and sign-in art:** contribute an `AppLook` (`theme/AppLook.kt`,
+  [how](../../docs/recipes.md#the-look-of-your-app)). Without one: the brand palette, Inter (Literata only for reading and
+  quotes) and a neutral dot grid (`KeelBackdrop`).
+- **A theme from the server:** `AppShell` receives `themeSpec: KeelThemeSpec`, which wins over the `AppLook`'s.
 - **Color families:** `ColorFamilies` ships some examples (`Slate`, `Teal`, `Amber`, `Green`, `Violet`, `Plum`); define
   yours with the same `ColorFamily` type.
 - **Turned-off sections:** the app's frame sets `LocalSectionLocks` (`AppShell` does it with `SectionLocks` from
