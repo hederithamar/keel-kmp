@@ -118,6 +118,39 @@ internal object ShopLook : AppLook {
 2. For other sizes, copy what `keelType` returns: `type.copy(scale = type.scale.copy(bodyLarge = …))`.
 3. Check the contrast of your colors in light and in dark (4.5:1 for text), as `ThemeTokensTest` does with the base's.
 
+## A sign-in screen of your own
+
+When colors and typefaces are not enough, draw the whole screen. Contribute a `LoginDesign` from a feature of yours (one per
+app, with `implementation(projects.feature.login.api)`) and it takes the place of the base's. What sign-in does stays in the
+base: you get what there is to show (`LoginState`) and what the person can do (`LoginActions`).
+
+```kotlin
+@Provides @IntoSet
+fun login(): LoginDesign = LoginDesign { state, actions -> ShopLogin(state, actions) }
+
+@Composable
+internal fun ShopLogin(state: LoginState, actions: LoginActions) {
+    ShopPage {
+        ShopField(state.email, actions.onEmail, Modifier.testTag(LoginTags.EMAIL), wrong = state.emailInvalid)
+        ShopField(state.password, actions.onPassword, Modifier.testTag(LoginTags.PASSWORD), wrong = state.passwordEmpty, hidden = true)
+        ShopButton(Texts.Login.submit, actions.onSubmit, Modifier.testTag(LoginTags.ENTER), busy = state.signingInWith != null)
+        actions.onGoogle?.let { GoogleSignInButton(onClick = it) }
+        actions.onApple?.let { AppleSignInButton(onClick = it) }
+        state.message?.let { ShopNotice(it, onClose = actions.onMessageShown) }
+    }
+}
+```
+
+1. An action that is null is not offered: don't draw its button.
+2. Keep the three `LoginTags`: the base's tests sign in through them, in your project too.
+3. Google and Apple have rules for their buttons: use the ones in `foundation:auth` (`GoogleSignInButton`,
+   `AppleSignInButton`). Keep the link to the privacy notice in view too (`PrivacyLink`, or yours to `PrivacyPolicy.URL`).
+4. The screen takes the whole window, behind the system bars and the keyboard: leave them room (`safeDrawingPadding()`), and
+   `LightStatusBarIcons` if the top is dark.
+5. The sign-in campaigns (`config/auth.json`) are drawn by the base's screen: yours does not get them.
+
+Only sign-in can be replaced this way for now; the other screens of the base follow your `AppLook`.
+
 ## Color families of your own
 
 The base's rows, tiles, buttons and covers take a `ColorFamily` (its colors, its tile, its cover band). To give your
