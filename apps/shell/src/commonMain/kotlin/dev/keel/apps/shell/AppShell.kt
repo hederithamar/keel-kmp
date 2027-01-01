@@ -35,7 +35,9 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import dev.keel.foundation.designsystem.motion.LocalSegmentArrivals
+import dev.keel.foundation.navigation.LocalScreenDesigns
 import dev.keel.foundation.navigation.NavScreens
+import dev.keel.foundation.navigation.ScreenDesigns
 import dev.keel.foundation.navigation.Navigator
 import dev.keel.foundation.navigation.route
 import androidx.compose.ui.Modifier
@@ -124,6 +126,7 @@ fun AppShell(
         LocalMetroViewModelFactory provides graph.metroViewModelFactory,
         dev.keel.foundation.designsystem.component.LocalTipAnchors provides tipAnchors,
         dev.keel.foundation.designsystem.component.LocalSectionLocks provides graph.sectionLocks.locks,
+        LocalScreenDesigns provides remember(graph) { ScreenDesigns(graph.screenDesigns) },
     ) {
         // Before any navigation (like `routeAction` in the app): a turned-off section does not open from anywhere.
         dev.keel.foundation.navigation.SectionGate.intercept = graph.sectionLocks::intercept
@@ -161,7 +164,6 @@ fun AppShell(
             val sessionRepository = graph.sessionRepository
             val guestMode = graph.guestModeRepository
             val navigator = remember { Navigator() }
-            val loginDesign = remember(graph) { onlyLoginDesign(graph.loginDesigns) }
             val enterAsGuest = {
                 guestMode.markExplored()
                 navigator.replaceAll(homeRoute)
@@ -202,7 +204,6 @@ fun AppShell(
                     onLoggedIn = { navigator.replaceAll(StartupRoute) },
                     onNavigateToRegister = { navigator.go(RegisterRoute) },
                     onExplore = if (closedBeta) null else enterAsGuest,
-                    design = loginDesign,
                 )
                 registerScreen(
                     onRegisterSuccess = { navigator.replaceAll(StartupRoute) },

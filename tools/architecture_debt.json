@@ -3,8 +3,5 @@
     "feature/access/impl/src/commonMain/kotlin/dev/keel/feature/access/impl/AccessSteps.kt",
     "feature/access/impl/src/commonMain/kotlin/dev/keel/feature/access/impl/VerifyEmailStep.kt",
     "feature/access/impl/src/commonMain/kotlin/dev/keel/feature/access/impl/VerifyToPublish.kt"
-  ],
-  "animation-by-hand": [
-    "feature/access/impl/src/commonMain/kotlin/dev/keel/feature/access/impl/AccessSteps.kt"
   ]
 }

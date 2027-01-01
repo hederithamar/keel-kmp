@@ -1,6 +1,7 @@
 package dev.keel.foundation.onboarding
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
@@ -61,6 +62,22 @@ interface OnboardingStep {
  * and with `false` when leaving. Onboarding removes its bar and its margins.
  */
 val LocalStepFullScreen = staticCompositionLocalOf<(Boolean) -> Unit> { {} }
+
+/**
+ * Where the person is among the steps ([index] of [total], from 0) and how they get out of this one. What is null is not
+ * offered: there is no [onBack] on the first step nor [onSkip] on a required one; [onClose] is for a step opened from Profile.
+ */
+@Immutable
+class StepControls(
+    val index: Int = 0,
+    val total: Int = 0,
+    val onBack: (() -> Unit)? = null,
+    val onSkip: (() -> Unit)? = null,
+    val onClose: (() -> Unit)? = null,
+)
+
+/** The [StepControls] of the step in view, for a full-screen one that draws them itself. */
+val LocalStepControls = staticCompositionLocalOf { StepControls() }
 
 /** A full-screen step's back ([LocalStepFullScreen]): the previous step or, from Profile, close. */
 val LocalStepBack = staticCompositionLocalOf<() -> Unit> { {} }

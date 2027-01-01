@@ -3,6 +3,7 @@ package dev.keel.feature.login.impl
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
@@ -33,6 +34,8 @@ import dev.keel.foundation.common.AppConfig
 import dev.keel.foundation.common.AppError
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.designsystem.theme.KeelTheme
+import dev.keel.foundation.navigation.LocalScreenDesigns
+import dev.keel.foundation.navigation.ScreenDesigns
 import dev.keel.foundation.testing.FakeAuth
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -65,7 +68,9 @@ class LoginDesignTest {
         }
         val viewModel = LoginViewModel(LoginUseCase(auth), AppConfig(firebaseApiKey = "k", googleWebClientId = null), appearance)
         setContent {
-            KeelTheme { LoginScreen(onLoggedIn = { entered++ }, onNavigateToRegister = {}, onExplore = onExplore, design = design, viewModel = viewModel) }
+            CompositionLocalProvider(LocalScreenDesigns provides ScreenDesigns(setOfNotNull(design))) {
+                KeelTheme { LoginScreen(onLoggedIn = { entered++ }, onNavigateToRegister = {}, onExplore = onExplore, viewModel = viewModel) }
+            }
         }
     }
 

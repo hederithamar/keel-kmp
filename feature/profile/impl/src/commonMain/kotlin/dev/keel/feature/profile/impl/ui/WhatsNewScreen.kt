@@ -47,6 +47,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.border
 import androidx.compose.ui.text.style.TextOverflow
+import dev.keel.foundation.navigation.screenDesign
+import dev.keel.feature.profile.api.WhatsNewActions
+import dev.keel.feature.profile.api.WhatsNewDesign
+import dev.keel.feature.profile.api.WhatsNewState
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 private enum class Filter {
@@ -71,6 +75,15 @@ internal fun WhatsNewScreen(onBack: () -> Unit, onAction: (String) -> Unit, view
     val groups by viewModel.groups.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
     DisposableEffect(Unit) { onDispose { viewModel.seen() } }
+    val state = WhatsNewState(groups)
+    val actions = WhatsNewActions(onBack = onBack, onOpen = onAction)
+    screenDesign<WhatsNewDesign>()?.Content(state, actions) ?: WhatsNewContent(state, actions)
+}
+
+/** The base's What's new. A project can bring its own (`WhatsNewDesign`). */
+@Composable
+private fun WhatsNewContent(state: WhatsNewState, actions: WhatsNewActions) {
+    val groups = state.groups
     val colors = KeelTheme.colors
     var filter by remember { mutableStateOf(Filter.All) }
     val all = groups.orEmpty()
@@ -82,7 +95,7 @@ internal fun WhatsNewScreen(onBack: () -> Unit, onAction: (String) -> Unit, view
         )
     }.filter { it.features.isNotEmpty() || it.content.isNotEmpty() }
     Scaffold(
-        topBar = { KeelTopBar(TopBarModel(title = Texts.Common.whatsNew, showBack = true), onBack = onBack) },
+        topBar = { KeelTopBar(TopBarModel(title = Texts.Common.whatsNew, showBack = true), onBack = actions.onBack) },
         containerColor = colors.background.color,
     ) { padding ->
         LazyColumn(
@@ -95,7 +108,7 @@ internal fun WhatsNewScreen(onBack: () -> Unit, onAction: (String) -> Unit, view
             ),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            if (groups?.isEmpty() == true) item(key = "empty") { Empty(onOpenHome = { onAction(dev.keel.foundation.model.ActionUri.HOME) }) }
+            if (groups?.isEmpty() == true) item(key = "empty") { Empty(onOpenHome = { actions.onOpen(dev.keel.foundation.model.ActionUri.HOME) }) }
             if (both) item(key = "filters") {
                 Row(Modifier.padding(bottom = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     Filter.entries.forEach { f -> FilterChip(f.label, selected = f == filter) { filter = f } }
@@ -114,13 +127,13 @@ internal fun WhatsNewScreen(onBack: () -> Unit, onAction: (String) -> Unit, view
                 group.features.forEach { item ->
                     val i = index++
                     item(key = item.news.id) {
-                        val open = item.news.action?.let { a -> { onAction(a) } }
+                        val open = item.news.action?.let { a -> { actions.onOpen(a) } }
                         if (item.unseen) FeatureCard(item, open, Modifier.appearIn(i)) else SeenRow(item, open, Modifier.appearIn(i))
                     }
                 }
                 if (group.content.isNotEmpty()) {
                     val i = index++
-                    item(key = "c:${group.label}") { ContentPanel(group.content, onAction, Modifier.appearIn(i)) }
+                    item(key = "c:${group.label}") { ContentPanel(group.content, actions.onOpen, Modifier.appearIn(i)) }
                 }
             }
             if (shown.isNotEmpty()) item(key = "note") {

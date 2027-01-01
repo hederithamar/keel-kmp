@@ -30,15 +30,28 @@ import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.designsystem.theme.Spacing
 import dev.keel.foundation.designsystem.theme.color
 import dev.keel.foundation.model.SavedItem
+import dev.keel.foundation.navigation.screenDesign
+import dev.keel.feature.profile.api.SavedActions
+import dev.keel.feature.profile.api.SavedDesign
+import dev.keel.feature.profile.api.SavedState
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 /** Profile › Saved: saved articles, screens and courses, most recent first. Tapping one opens it. */
 @Composable
 internal fun SavedScreen(onBack: () -> Unit, onOpen: (SavedItem) -> Unit, viewModel: SavedViewModel = metroViewModel()) {
     val items by viewModel.items.collectAsStateWithLifecycle()
+    val state = SavedState(items)
+    val actions = SavedActions(onBack = onBack, onOpen = onOpen, onRemove = viewModel::remove)
+    screenDesign<SavedDesign>()?.Content(state, actions) ?: SavedContent(state, actions)
+}
+
+/** The base's Saved. A project can bring its own (`SavedDesign`). */
+@Composable
+private fun SavedContent(state: SavedState, actions: SavedActions) {
+    val items = state.items
     val colors = KeelTheme.colors
     Scaffold(
-        topBar = { KeelTopBar(TopBarModel(title = Texts.Common.saved, showBack = true), onBack = onBack) },
+        topBar = { KeelTopBar(TopBarModel(title = Texts.Common.saved, showBack = true), onBack = actions.onBack) },
         containerColor = colors.background.color,
     ) { padding ->
         LazyColumn(
@@ -69,10 +82,10 @@ internal fun SavedScreen(onBack: () -> Unit, onOpen: (SavedItem) -> Unit, viewMo
                         showChevron = true,
                     ),
                     modifier = Modifier.lockedBy(item.action),
-                    onClick = { onOpen(item) },
+                    onClick = { actions.onOpen(item) },
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { viewModel.remove(item) }) { Text(Texts.Profile.Saved.remove) }
+                    TextButton(onClick = { actions.onRemove(item) }) { Text(Texts.Profile.Saved.remove) }
                 }
                 }
             }

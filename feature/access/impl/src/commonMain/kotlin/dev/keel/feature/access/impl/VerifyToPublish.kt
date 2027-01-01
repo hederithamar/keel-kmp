@@ -17,6 +17,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import dev.keel.feature.access.api.VerifyEmailActions
+import dev.keel.feature.access.api.VerifyToPublishDesign
+import dev.keel.feature.access.api.VerifyEmailState
+import dev.keel.foundation.navigation.screenDesign
 import dev.keel.foundation.common.AppError
 import dev.keel.foundation.common.Outcome
 import dev.keel.foundation.designsystem.component.KeelButton
@@ -129,15 +133,17 @@ class VerifyToPublishViewModel(private val auth: AuthRepository, private val ses
  */
 @Composable
 fun VerifyToPublishHost(viewModel: VerifyToPublishViewModel = metroViewModel()) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    if (!state.asking) return
-    VerifyToPublishSheet(state, onResend = viewModel::resend, onCheck = viewModel::check, onDismiss = viewModel::dismiss)
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
+    if (!uiState.asking) return
+    val state = VerifyEmailState(uiState.email, uiState.working, uiState.message, uiState.isError)
+    val actions = VerifyEmailActions(onCheck = viewModel::check, onResend = viewModel::resend, onLeave = viewModel::dismiss)
+    screenDesign<VerifyToPublishDesign>()?.Content(state, actions) ?: VerifyToPublishSheet(state, actions)
 }
 
 @Composable
-private fun VerifyToPublishSheet(state: VerifyToPublishUiState, onResend: () -> Unit, onCheck: () -> Unit, onDismiss: () -> Unit) {
+private fun VerifyToPublishSheet(state: VerifyEmailState, actions: VerifyEmailActions) {
     val colors = KeelTheme.colors
-    KeelSheet(onDismiss = onDismiss, title = Texts.Access.Verify.publishTitle) {
+    KeelSheet(onDismiss = actions.onLeave, title = Texts.Access.Verify.publishTitle) {
         Column(
             Modifier.fillMaxWidth().padding(top = Spacing.s).testTag("email.publish"),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -154,10 +160,10 @@ private fun VerifyToPublishSheet(state: VerifyToPublishUiState, onResend: () -> 
                 Text(it, style = KeelTheme.typography.bodySmall, color = if (state.isError) colors.error.color else colors.textSecondary.color, textAlign = TextAlign.Center)
             }
             KeelButtonStack {
-                KeelButton(ButtonModel(Texts.Access.Verify.confirmed, loading = state.working), onClick = onCheck, modifier = Modifier.testTag("email.publish.done"))
+                KeelButton(ButtonModel(Texts.Access.Verify.confirmed, loading = state.working), onClick = actions.onCheck, modifier = Modifier.testTag("email.publish.done"))
                 KeelButton(
                     ButtonModel(Texts.Access.Verify.resend, style = ButtonStyle.Secondary, enabled = !state.working),
-                    onClick = onResend,
+                    onClick = actions.onResend,
                     modifier = Modifier.testTag("email.publish.resend"),
                 )
             }

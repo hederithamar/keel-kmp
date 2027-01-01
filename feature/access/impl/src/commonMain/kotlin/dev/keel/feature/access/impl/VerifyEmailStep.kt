@@ -15,6 +15,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import dev.keel.feature.access.api.VerifyEmailActions
+import dev.keel.feature.access.api.VerifyEmailDesign
+import dev.keel.feature.access.api.VerifyEmailState
+import dev.keel.foundation.navigation.screenDesign
 import dev.keel.foundation.common.AppError
 import dev.keel.foundation.common.Outcome
 import dev.keel.foundation.designsystem.component.KeelPanel
@@ -56,37 +60,45 @@ class VerifyEmailStep(private val auth: AuthRepository) : OnboardingStep {
     @Composable
     override fun Content(onDone: () -> Unit) {
         val viewModel: VerifyEmailViewModel = metroViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val colors = KeelTheme.colors
+        val uiState by viewModel.state.collectAsStateWithLifecycle()
         // When coming back from the email app, it checks itself.
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.check(onDone, quiet = true) }
-        StepPage(
-            title = Texts.Access.Verify.title,
-            subtitle = if (state.email.isBlank()) Texts.Access.Verify.sentToYours else Texts.Access.Verify.sentTo(email = state.email),
-            primary = Texts.Access.Verify.confirmed,
-            working = state.working,
-            onPrimary = { viewModel.check(onDone, quiet = false) },
-            secondary = Texts.Access.Verify.otherAccount,
-            onSecondary = viewModel::signOut,
-        ) {
-            KeelPanel {
-                Text(
-                    Texts.Access.Verify.checkSpam,
-                    style = KeelTheme.typography.bodyMedium,
-                    color = colors.textPrimary.color,
-                )
-            }
+        val state = VerifyEmailState(uiState.email, uiState.working, uiState.message, uiState.isError, uiState.waitSeconds)
+        val actions = VerifyEmailActions(onCheck = { viewModel.check(onDone, quiet = false) }, onResend = viewModel::resend, onLeave = viewModel::signOut)
+        screenDesign<VerifyEmailDesign>()?.Content(state, actions) ?: VerifyEmailPage(state, actions)
+    }
+}
+
+/** The base's "Confirm your email". A project can bring its own (`VerifyEmailDesign`). */
+@Composable
+private fun VerifyEmailPage(state: VerifyEmailState, actions: VerifyEmailActions) {
+    val colors = KeelTheme.colors
+    StepPage(
+        title = Texts.Access.Verify.title,
+        subtitle = if (state.email.isBlank()) Texts.Access.Verify.sentToYours else Texts.Access.Verify.sentTo(email = state.email),
+        primary = Texts.Access.Verify.confirmed,
+        working = state.working,
+        onPrimary = actions.onCheck,
+        secondary = Texts.Access.Verify.otherAccount,
+        onSecondary = actions.onLeave,
+    ) {
+        KeelPanel {
             Text(
-                if (state.waitSeconds > 0) Texts.Access.Verify.resendWait(seconds = state.waitSeconds) else Texts.Access.Verify.resend,
-                style = KeelTheme.typography.labelLarge,
-                color = if (state.waitSeconds > 0) colors.textSecondary.color else colors.actionPrimary.color,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                    .clickable(enabled = state.waitSeconds == 0 && !state.working) { viewModel.resend() }
-                    .padding(vertical = Spacing.s),
+                Texts.Access.Verify.checkSpam,
+                style = KeelTheme.typography.bodyMedium,
+                color = colors.textPrimary.color,
             )
-            state.message?.let {
-                Text(it, style = KeelTheme.typography.bodySmall, color = if (state.isError) colors.error.color else colors.textSecondary.color)
-            }
+        }
+        Text(
+            if (state.waitSeconds > 0) Texts.Access.Verify.resendWait(seconds = state.waitSeconds) else Texts.Access.Verify.resend,
+            style = KeelTheme.typography.labelLarge,
+            color = if (state.waitSeconds > 0) colors.textSecondary.color else colors.actionPrimary.color,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                .clickable(enabled = state.waitSeconds == 0 && !state.working) { actions.onResend() }
+                .padding(vertical = Spacing.s),
+        )
+        state.message?.let {
+            Text(it, style = KeelTheme.typography.bodySmall, color = if (state.isError) colors.error.color else colors.textSecondary.color)
         }
     }
 }

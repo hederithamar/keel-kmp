@@ -21,20 +21,20 @@ import dev.keel.foundation.auth.GoogleSignInResult
 import dev.keel.foundation.auth.rememberAppleSignInLauncher
 import dev.keel.foundation.auth.rememberGoogleSignInLauncher
 import dev.keel.foundation.designsystem.component.defaultMessage
+import dev.keel.foundation.navigation.screenDesign
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
  * What sign-in does, without drawing it: connects the ViewModel, the pickers of Google and Apple and the exits, and hands
- * it all to [design] (the project's) or, without one, to the base's screen.
+ * it all to the project's [LoginDesign] or, without one, to the base's screen.
  */
 @Composable
 internal fun LoginScreen(
     onLoggedIn: () -> Unit,
     onNavigateToRegister: () -> Unit,
     onExplore: (() -> Unit)? = null,
-    design: LoginDesign? = null,
     viewModel: LoginViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
@@ -62,6 +62,7 @@ internal fun LoginScreen(
         onExplore = onExplore,
         onMessageShown = { viewModel.onIntent(LoginIntent.ErrorShown) },
     )
+    val design = screenDesign<LoginDesign>()
     if (design != null) {
         design.Content(state, actions)
     } else {

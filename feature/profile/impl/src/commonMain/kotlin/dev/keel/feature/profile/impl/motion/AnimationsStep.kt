@@ -1,30 +1,14 @@
 package dev.keel.feature.profile.impl.motion
 
 import dev.keel.foundation.common.Texts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import dev.keel.foundation.common.MotionPreference
-import dev.keel.foundation.designsystem.component.KeelButton
-import dev.keel.foundation.designsystem.component.KeelDivider
-import dev.keel.foundation.designsystem.component.KeelListRow
-import dev.keel.foundation.designsystem.component.KeelPanel
-import dev.keel.foundation.designsystem.model.ButtonModel
-import dev.keel.foundation.designsystem.theme.KeelTheme
-import dev.keel.foundation.designsystem.theme.Spacing
-import dev.keel.foundation.designsystem.theme.color
+import dev.keel.feature.profile.api.ChoiceActions
+import dev.keel.feature.profile.api.ChoiceOption
+import dev.keel.feature.profile.api.ChoiceState
+import dev.keel.feature.profile.impl.ui.ChoiceScreen
 import dev.keel.foundation.domain.MotionSettings
 import dev.keel.foundation.onboarding.OnboardingStep
 import dev.keel.foundation.onboarding.ProfileShortcut
@@ -49,47 +33,16 @@ class AnimationsStep(private val settings: MotionSettings) : OnboardingStep {
 
     @Composable
     override fun Content(onDone: () -> Unit) {
-        val colors = KeelTheme.colors
         val current by settings.preference.collectAsState()
-        Column(Modifier.fillMaxSize()) {
-            Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.m, vertical = Spacing.s),
-                verticalArrangement = Arrangement.spacedBy(Spacing.l),
-            ) {
-                Column(Modifier.padding(horizontal = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    Text(Texts.Profile.Animations.title, style = KeelTheme.typography.headlineMedium, color = colors.textPrimary.color)
-                    Text(
-                        Texts.Profile.Animations.text,
-                        style = KeelTheme.typography.bodyLarge,
-                        color = colors.textSecondary.color,
-                    )
-                }
-                KeelPanel(modifier = Modifier.fillMaxWidth()) {
-                    MotionPreference.entries.forEachIndexed { i, option ->
-                        if (i > 0) KeelDivider()
-                        KeelListRow(
-                            title = option.label,
-                            subtitle = option.detail,
-                            onClick = { settings.set(option) },
-                            contentPadding = PaddingValues(vertical = Spacing.s),
-                            trailing = {
-                                RadioButton(
-                                    selected = current == option,
-                                    onClick = { settings.set(option) },
-                                    colors = RadioButtonDefaults.colors(selectedColor = colors.actionPrimary.color, unselectedColor = colors.border.color),
-                                )
-                            },
-                        )
-                    }
-                }
-                Text(
-                    Texts.Profile.Animations.systemNote,
-                    style = KeelTheme.typography.bodySmall,
-                    color = colors.textSecondary.color,
-                    modifier = Modifier.padding(horizontal = Spacing.s),
-                )
-            }
-            KeelButton(ButtonModel(Texts.Common.done), onClick = onDone, modifier = Modifier.padding(Spacing.m))
-        }
+        ChoiceScreen(
+            ChoiceState(
+                id = id,
+                title = Texts.Profile.Animations.title,
+                text = Texts.Profile.Animations.text,
+                options = MotionPreference.entries.map { ChoiceOption(it.name.lowercase(), it.label, it.detail, selected = it == current) },
+                note = Texts.Profile.Animations.systemNote,
+            ),
+            ChoiceActions(onChoose = { option -> settings.set(MotionPreference.entries.first { it.name.lowercase() == option.id }) }, onDone = onDone),
+        )
     }
 }

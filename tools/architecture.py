@@ -123,6 +123,13 @@ RULES = {
         re.compile(r"projects\.extras\.|[\"']:extras:"),
         "foundation/, apps/shell and the base's features depend on no optional module (extras/README.md).",
     ),
+    "design-nobody-sees": (
+        kotlin,
+        re.compile(r"@IntoSet\b(?:\s+@\w+(?:\([^)]*\))?)*\s+(?:internal |private )?fun \w+\([^)]*\):\s*(?!ScreenDesign\b)\w+Design\b"
+                   r"|binding<(?!ScreenDesign>)\w+Design>"),
+        "A screen of your own is contributed as what the shell collects: `: ScreenDesign = LoginDesign { … }`. With its own type it "
+        "compiles and the base's screen is still the one that shows.",
+    ),
     "missing-document": (
         kotlin, missing_document,
         "A comment points to a .md that is not in the repo: write it or fix the path.",

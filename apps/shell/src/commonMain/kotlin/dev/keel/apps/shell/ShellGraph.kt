@@ -20,8 +20,8 @@ interface ShellGraph : ViewModelGraph {
     /** How the project wants the app to look: none (the base's look) or one. */
     val appLooks: Set<dev.keel.foundation.designsystem.theme.AppLook>
 
-    /** The project's own sign-in screen: none (the base's) or one. */
-    val loginDesigns: Set<dev.keel.feature.login.api.LoginDesign>
+    /** The base's screens the project draws its own way: one per screen at most. */
+    val screenDesigns: Set<dev.keel.foundation.navigation.ScreenDesign>
 
     val sessionRepository: SessionRepository
 

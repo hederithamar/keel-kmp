@@ -118,15 +118,15 @@ internal object ShopLook : AppLook {
 2. For other sizes, copy what `keelType` returns: `type.copy(scale = type.scale.copy(bodyLarge = …))`.
 3. Check the contrast of your colors in light and in dark (4.5:1 for text), as `ThemeTokensTest` does with the base's.
 
-## A sign-in screen of your own
+## A screen of your own
 
-When colors and typefaces are not enough, draw the whole screen. Contribute a `LoginDesign` from a feature of yours (one per
-app, with `implementation(projects.feature.login.api)`) and it takes the place of the base's. What sign-in does stays in the
-base: you get what there is to show (`LoginState`) and what the person can do (`LoginActions`).
+When colors and typefaces are not enough, draw the whole screen. What a base screen does (the session, the checks, the server,
+Google and Apple) stays in the base; you get what there is to show (`…State`) and what the person can do (`…Actions`), and draw it
+with your own pieces. Contribute its design from a feature of yours and it takes the place of the base's:
 
 ```kotlin
 @Provides @IntoSet
-fun login(): LoginDesign = LoginDesign { state, actions -> ShopLogin(state, actions) }
+fun login(): ScreenDesign = LoginDesign { state, actions -> ShopLogin(state, actions) }
 
 @Composable
 internal fun ShopLogin(state: LoginState, actions: LoginActions) {
@@ -141,15 +141,38 @@ internal fun ShopLogin(state: LoginState, actions: LoginActions) {
 }
 ```
 
+The function returns **`ScreenDesign`**, not `LoginDesign`: that is what the shell collects (`tools/architecture.py` says so if
+you forget). One per screen, and each is separate: replace only the ones you want.
+
+| Design | What it draws | Module |
+| --- | --- | --- |
+| `StartupDesign` | Startup, and the waits with the brand (preparing onboarding, deleting the account) | `feature.startup.api` |
+| `LoginDesign`, `RegisterDesign` | Sign-in and sign-up | `feature.login.api`, `feature.register.api` |
+| `OnboardingDesign` | What goes around every onboarding step: progress, back, skip | `feature.access.api` |
+| `WelcomeDesign`, `PrivacyDesign`, `VerifyEmailDesign`, `OnboardingSummaryDesign` | The base's steps and "All set" | `feature.access.api` |
+| `AccessCodeDesign`, `VerifyToPublishDesign` | The code of a closed app, and "Confirm your email to publish" | `feature.access.api` |
+| `ProfileDesign`, `GuestProfileDesign`, `ProfilePromptDesign` | Profile with a session, without one, and what it asks on top (name, deleting the account) | `feature.profile.api` |
+| `ChoiceDesign` | Choosing appearance, animations or language | `feature.profile.api` |
+| `SavedDesign`, `WhatsNewDesign`, `HiddenContentDesign` | Those Profile screens | `feature.profile.api` |
+| `RolesDesign` | My roles | `feature.roles.api` |
+| `NoticesDesign` | Choosing which notices to receive | `foundation.notifications` |
+
 1. An action that is null is not offered: don't draw its button.
-2. Keep the three `LoginTags`: the base's tests sign in through them, in your project too.
+2. Keep the ids (`LoginTags`, `RegisterTags`, `RolesTags`, `ProfileOption.id`): the tests find things through them, in your project
+   too.
 3. Google and Apple have rules for their buttons: use the ones in `foundation:auth` (`GoogleSignInButton`,
    `AppleSignInButton`). Keep the link to the privacy notice in view too (`PrivacyLink`, or yours to `PrivacyPolicy.URL`).
-4. The screen takes the whole window, behind the system bars and the keyboard: leave them room (`safeDrawingPadding()`), and
-   `LightStatusBarIcons` if the top is dark.
-5. The sign-in campaigns (`config/auth.json`) are drawn by the base's screen: yours does not get them.
+4. A screen takes the whole window, behind the system bars and the keyboard: leave them room (`safeDrawingPadding()`), and
+   `LightStatusBarIcons` if the top is dark. A step goes inside what `OnboardingDesign` draws: call `step(modifier)` once.
+5. What cannot be undone happens when you call its action: in My roles, leaving, removing and cancelling ask first in the base's
+   screen, and yours has to do it too.
+6. With a `ProfileDesign`, Profile is no longer assembled by the server (`screens/perfil.json`): the order is yours, and the options
+   are the same ones. The sign-in campaigns (`config/auth.json`) are drawn by the base's sign-in only.
+7. A step of yours that wants the progress and "skip" inside its own page reads them from `LocalStepControls`.
 
-Only sign-in can be replaced this way for now; the other screens of the base follow your `AppLook`.
+`OwnScreensTest` (`apps/app-desktop/src/test`) goes through the whole app with other screens: it is a complete example. Home and the
+server's screens are not replaced like this: home is already yours, and the sections have their `SectionStyle`
+([decision 014](decisions/014-screens-can-be-replaced.md)).
 
 ## Color families of your own
 

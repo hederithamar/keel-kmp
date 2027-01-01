@@ -21,3 +21,4 @@ deleted: it is marked **Replaced by NNN** and the new one says why.
 | [011](011-the-base-lives-in-foundation.md) | The base's modules live in `foundation/`; `core/` is the project's | In force |
 | [012](012-several-apps-from-the-same-code.md) | Several apps from the same code, each with its identity | In force |
 | [013](013-the-server-decides-who-gets-content.md) | The server decides who gets private content | In force |
+| [014](014-screens-can-be-replaced.md) | A screen can be replaced; what it does stays in the base | In force |

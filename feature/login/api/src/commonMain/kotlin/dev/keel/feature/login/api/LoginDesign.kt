@@ -3,16 +3,19 @@ package dev.keel.feature.login.api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import dev.keel.foundation.common.AppError
+import dev.keel.foundation.navigation.ScreenDesign
 
 /**
  * How sign-in is drawn, when a project does not want the base's screen. It contributes a single one from its feature with
- * `@Provides @IntoSet`. What sign-in does stays in the base: checking the fields, the session, Google and Apple, the
+ * `@Provides @IntoSet`, as a [ScreenDesign]. What sign-in does stays in the base: checking the fields, the session, Google and Apple, the
  * analytics and where to go next. The base's own screen is drawn from this same [LoginState] and [LoginActions].
  *
  * It takes the whole window, behind the system bars. Giving [LoginTags] to its fields and its button lets the base's tests
  * sign in through it.
  */
-fun interface LoginDesign {
+fun interface LoginDesign : ScreenDesign {
+    override val screen get() = LoginDesign::class
+
     @Composable
     fun Content(state: LoginState, actions: LoginActions)
 }

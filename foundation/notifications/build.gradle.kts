@@ -15,6 +15,8 @@ kotlin {
             implementation(libs.ktor.client.core)
             // "Notices" in Profile › Your experience: which topics to receive.
             implementation(projects.foundation.onboarding)
+            // NoticesDesign: a project can draw it its own way.
+            api(projects.foundation.navigation)
             implementation(projects.foundation.designsystem)
             implementation(libs.multiplatform.settings.noarg)
         }
@@ -31,6 +33,11 @@ kotlin {
             implementation(projects.foundation.testing)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.multiplatform.settings.test)
+        }
+        // The screens drawn for real (runComposeUiTest), with this computer's graphics engine.
+        jvmTest.dependencies {
+            implementation(libs.compose.ui.test)
+            implementation(compose.desktop.currentOs)
         }
     }
 }
