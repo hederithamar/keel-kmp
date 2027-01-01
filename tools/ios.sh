@@ -21,10 +21,15 @@ target=$(printf '%s' "$app" | awk -F'[-_]' '{ for (i = 1; i <= NF; i++) printf "
 config=iosApp/Identity.xcconfig
 [ "$app" = app ] || config="iosApp/Identity-$target.xcconfig"
 out=iosApp/build
+# Signed for this Mac only ("-": no certificate and no Apple account). Without a signature the app has no entitlements, and iOS
+# denies it the Keychain (-34018): signing in works, but the session is not kept and nothing is saved after it.
 xcodebuild -project iosApp/iosApp.xcodeproj -scheme "$target" -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath "$out" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
-  CODE_SIGNING_ALLOWED=NO -quiet build
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= -quiet build
 bundle="$out/Build/Products/Debug-iphonesimulator/$target.app"
+# On the simulator the entitlements travel inside the executable: the Keychain needs the app's id there.
+otool -X -s __TEXT __entitlements "$bundle/$target" | grep -q . ||
+  { echo "$bundle has no entitlements: it could not keep the session in the Keychain"; exit 1; }
 echo "App compiled: $bundle"
 [ "$1" = "run" ] || exit 0
 id=$(sed -n 's/^APP_BUNDLE_ID = //p' "$config")
