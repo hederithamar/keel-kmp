@@ -11,7 +11,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.foundation.common)
-            implementation(projects.foundation.model)
+            // BranchDesign: a project can draw the step its own way, with its branches and organizations.
+            api(projects.foundation.navigation)
+            api(projects.foundation.model)
             implementation(projects.foundation.domain)
             implementation(projects.foundation.data)
             implementation(projects.foundation.designsystem)

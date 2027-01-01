@@ -20,7 +20,7 @@ you have to do** (if anything). A version that asks for nothing says so.
   the drawing behind sign-in), and the base's screens follow it too. Until now it meant editing `Typography.kt`,
   `KeelBackdrop` or `KeelApp.kt` ([how](docs/recipes.md#the-look-of-your-app)).
 - `ScreenDesign`: a project draws the base's screens its own way, without editing the base: startup, sign-in, sign-up, onboarding and its
-  steps, Profile and what hangs from it, notices and My roles. Each design gets what there is to show and what the person can do;
+  steps, Profile and what hangs from it, notices, My roles and the branch step of `extras/branches`. Each design gets what there is to show and what the person can do;
   everything else stays in the base. The ones you don't bring stay the same
   ([how](docs/recipes.md#a-screen-of-your-own), [why](docs/decisions/014-screens-can-be-replaced.md)).
 - "Retry" on the startup screen follows the app's theme: it always had the base's colors.
