@@ -13,12 +13,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
@@ -112,6 +115,17 @@ class KeelSearchScaffoldUiTest {
                 assertTrue(image[image.width / 2, image.height / 5] != brand, "dark=$dark")
             }
         }
+    }
+
+    /** For a screen reader the field is called like its hint, empty and with text. */
+    @Test
+    fun theFieldHasANameForTheScreenReader() = runComposeUiTest {
+        val query = mutableStateOf("")
+        setContent { KeelTheme { KeelSearchField(query.value, { query.value = it }, "Name or place") } }
+        val field = onNode(hasSetTextAction())
+        field.assertContentDescriptionEquals("Name or place")
+        field.performTextInput("nor")
+        field.assertContentDescriptionEquals("Name or place")
     }
 
     @Test

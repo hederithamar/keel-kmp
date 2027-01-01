@@ -15,6 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toAwtImage
@@ -93,6 +96,29 @@ class SharedAndArrivalTest {
         assertEquals(bg, pixel(200, 480), "the place spills out of the card when returning")
         assertTrue(pixel(295, 620) != bg, "nothing is visible in the card when returning")
         mainClock.advanceTimeBy(MotionDurations.LONG + 300L)
+    }
+
+    /** At rest the piece is not clipped: what it draws around itself (its shadow) is seen whole. */
+    @Test
+    fun atRestThePiecesShadowIsNotCut() = runComposeUiTest {
+        setContent {
+            KeelTheme {
+                Box(Modifier.size(200.dp).background(Color.White).testTag("root")) {
+                    KeelSharedTransitions {
+                        AnimatedContent(Unit, label = "nav") { _ ->
+                            ProvideNavScene(this) {
+                                Box(
+                                    Modifier.padding(50.dp).size(100.dp).keelSharedBounds("bar")
+                                        .drawBehind { drawRect(Color.Blue, topLeft = Offset(0f, size.height), size = Size(size.width, 10f)) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        assertEquals(Color.Blue.toArgb(), pixel(100, 155))
     }
 
     @Test
