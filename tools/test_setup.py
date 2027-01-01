@@ -24,6 +24,9 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ENV = {"GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.com", "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.com"}
+# After a commit git tidies the repository in the background, and a clone made meanwhile fails: it looks for objects that were just
+# moved. Everything the test runs inherits this, also `new_project.py` and `update_base.sh`; the person's git is not touched.
+ENV |= {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "maintenance.auto", "GIT_CONFIG_VALUE_0": "false"}
 MOVED = ("extras/README.md", "extras/GUIDE.md")
 checks = 0
 

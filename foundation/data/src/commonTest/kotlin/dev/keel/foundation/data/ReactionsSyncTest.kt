@@ -24,8 +24,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -47,6 +49,8 @@ class ReactionsSyncTest {
     private var commitsFail = false
     private var committed = 0
     private var serverCount: Int? = 7
+    /** What was committed, by name: the server gives it back when asked for the account's data. */
+    private val documents = MutableStateFlow<Map<String, JsonObject>>(emptyMap())
     private val key = ReactionKeys.of("article", "bienvenida")
 
     private val client = HttpClient(
@@ -57,12 +61,15 @@ class ReactionsSyncTest {
             val json = headersOf(HttpHeaders.ContentType, "application/json")
             when {
                 path.endsWith(":commit") && commitsFail -> respond("{}", HttpStatusCode.ServiceUnavailable, json)
-                path.endsWith(":runQuery") -> respond("""[{"readTime":"2026-11-30T15:00:00Z"}]""", HttpStatusCode.OK, json)
+                path.endsWith(":runQuery") -> respond(reactionsOf(path), HttpStatusCode.OK, json)
                 request.method == HttpMethod.Get && "/reactions/" in path -> serverCount
                     ?.let { respond("""{"fields":{"count":{"integerValue":"$it"}}}""", HttpStatusCode.OK, json) }
                     ?: respond("""{"error":{"code":404}}""", HttpStatusCode.NotFound, json)
                 else -> {
-                    if (path.endsWith(":commit")) committed++
+                    if (path.endsWith(":commit")) {
+                        remember((request.body as TextContent).text)
+                        committed++
+                    }
                     respond("{}", HttpStatusCode.OK, json)
                 }
             }
@@ -70,6 +77,17 @@ class ReactionsSyncTest {
     ) { install(ContentNegotiation) { json() } }
 
     private fun repo() = DefaultReactionsRepository(FirestoreRest(client, config, tokens), tokens, session, settings)
+
+    private fun remember(commit: String) {
+        val person = Json.parseToJsonElement(commit).jsonObject.getValue("writes").jsonArray.first().jsonObject.getValue("update").jsonObject
+        documents.update { it + (person.getValue("name").jsonPrimitive.content to person) }
+    }
+
+    private fun reactionsOf(path: String): String {
+        val account = path.substringAfter("/documents/").removeSuffix(":runQuery")
+        val rows = documents.value.filterKeys { "/documents/$account/" in it }.values.map { """{"document":$it,"readTime":"$READ"}""" }
+        return rows.ifEmpty { listOf("""{"readTime":"$READ"}""") }.joinToString(",", "[", "]")
+    }
 
     private fun commits() = requests.value.filter { it.second.endsWith(":commit") }.map { it.third }
 
@@ -109,6 +127,8 @@ class ReactionsSyncTest {
         assertEquals(setOf(key), next.mine.value, "it was stored on the phone")
         waitUntil { commits().size == 1 }
         assertTrue("\"integerValue\":\"1\"" in commits().single())
+        // The phone notes that it went up a moment after the server receives it; until then the count adds the person's own.
+        waitUntil { settings.getStringOrNull("reactions.pending.ana") == null }
         runBlocking { next.refreshCount(key) }
         assertEquals(3, next.count(key).value, "it already went up: the server count includes it")
     }
@@ -199,5 +219,9 @@ class ReactionsSyncTest {
         assertTrue(repo.mine.value.isEmpty())
         runBlocking { delay(100) }
         assertTrue(commits().isEmpty())
+    }
+
+    private companion object {
+        const val READ = "2026-11-30T15:00:00Z"
     }
 }

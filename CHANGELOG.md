@@ -22,6 +22,8 @@ you have to do** (if anything). A version that asks for nothing says so.
   screen leaves, `MainActivity` gives the bars back the icons the first screen asked for (`Window.restoreBarIcons()`).
 - iOS: with `tools/ios.sh run` a real account can be used on the simulator. The app was built without a signature, so the Keychain
   refused it: sign-in went through, but the session was not kept and the privacy notice said "Couldn't save".
+- `tools/test_setup.py` no longer fails in the base on a Mac with a recent git, which tidied the test's repository in the background
+  while it was being cloned.
 
 **What you have to do**
 
