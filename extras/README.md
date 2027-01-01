@@ -5,6 +5,7 @@ with one line, but they **do not enter the build** (or the app) if nobody asks f
 
 | Module | What it brings |
 | --- | --- |
+| [`branches`](branches/README.md) | The person picks their branch: the directory read from Firestore, the onboarding step and its row in Profile |
 | [`database`](database/README.md) | Local database (SQLDelight) on Android, iOS, desktop and web, with migrations the build verifies and a saved-list example |
 | [`drawing`](drawing/README.md) | The drawing engine: canvas with zoom, tools, colors, paint bucket and the drawing saved as strokes |
 | [`purchases`](purchases/README.md) | Payments and subscriptions: plans (`config/plans.toml`), statuses, "does it have access?", real purchases against the server and a fake version. The provider plugs in |
@@ -26,7 +27,7 @@ with one line, but they **do not enter the build** (or the app) if nobody asks f
    implementation(projects.extras.drawing)
    ```
 
-   If it contributes something to the app graph (like `revenuecat`), it also goes in `app.modules` of the same file:
+   If it contributes something to the app graph (like `branches` or `revenuecat`), it also goes in `app.modules` of the same file:
    `app.modules=:extras:purchases, :extras:revenuecat`.
 
 3. Check that your set works together: `python3 -I tools/combinations.py --check`.

@@ -35,7 +35,7 @@ Before starting:
 6. **Who can do what.** `config/roles.toml`: roles, levels (organization → branch → group) and permissions. Propose a
    model based on what the app does and confirm it before writing it: it's the person's decision. Then
    `python3 -I tools/roles.py && python3 -I tools/rules.py`.
-7. **The optional modules.** `extras/README.md` says what there is (local database, drawing, payments). They are turned
+7. **The optional modules.** `extras/README.md` says what there is (branches, local database, drawing, payments). They are turned
    on in `project.properties` and checked with `python3 -I tools/combinations.py --check`. Don't turn on what they
    won't use.
 8. **Its first feature.** `python3 -I tools/new_feature.py <name> --title "…" --title-es "…"` and wire it in with the

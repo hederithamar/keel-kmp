@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import dev.keel.app.KeelApp
 import dev.keel.app.createAppGraph
+import dev.keel.foundation.common.AppIdentity
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.data.local.InMemorySecureStore
 import kotlin.test.Test
@@ -73,6 +74,20 @@ class DesktopSmokeTest {
         waitFor(after)
     }
 
+    /** The steps an optional module or the project adds, if any: "Not now" on each one, and out of the final summary. */
+    private fun ComposeUiTest.skipOptionalSteps() {
+        val home = "Hello, Demo"
+        val summary = Texts.Access.Summary.changeLater
+        repeat(10) {
+            waitUntil("home, a step or the summary", 30_000L) { has(home) || has(summary) || has(Texts.Access.notNow) }
+            when {
+                has(home) -> return
+                has(summary) -> tap(Texts.Access.Summary.enter(app = AppIdentity.NAME))
+                else -> tap(Texts.Access.notNow)
+            }
+        }
+    }
+
     /** The field with this id, on itself or on its frame. */
     private fun field(id: String) = hasSetTextAction() and (hasTestTag(id) or hasAnyAncestor(hasTestTag(id)))
 
@@ -88,6 +103,7 @@ class DesktopSmokeTest {
         waitFor("I have read and accept")
         tap("I have read and accept")
         tap("Accept and continue")
+        skipOptionalSteps()
 
         // The home the server assembles (the packaged one, with the fake backend), already with the account's name.
         waitFor("Hello, Demo")

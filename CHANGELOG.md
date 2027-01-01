@@ -12,6 +12,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 
 **What's new**
 
+- New optional module, `extras/branches`: the person picks their branch in onboarding and changes it in Profile, from the
+  branches in Firestore. It also implements `BranchDirectory` ([how to turn it on](extras/branches/README.md)).
 - `tools/verify.sh` passes in a project again: it stopped at `tools/test_setup.py`, which tried to set up a project from
   yours. That test only runs in the base now.
 - `AppLook`: a project contributes with `@Provides @IntoSet` how the whole app looks (colors by role, shapes, typefaces and
@@ -31,7 +33,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 
 **What you have to do**
 
-- Nothing: without an `AppLook` the app looks the same. If you edited those files, you can move it to yours.
+- If your project has its own "branch" step or `BranchDirectory`, leave `extras/branches` off: it is off unless you name it.
+- Nothing else: without an `AppLook` the app looks the same. If you edited those files, you can move it to yours.
 - If you have another Android app (`tools/new_app.py`) or your own `MainActivity`: call `window.restoreBarIcons()` after the
   `edgeToEdge()` of the startup screen's listener (it asks for `implementation(projects.foundation.designsystem)` in that app's
   `build.gradle.kts`). `tools/architecture.py` says which file is missing it.
