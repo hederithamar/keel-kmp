@@ -20,6 +20,8 @@ you have to do** (if anything). A version that asks for nothing says so.
 - "Retry" on the startup screen follows the app's theme: it always had the base's colors.
 - Android: the clock and the battery no longer end up dark over the sign-in color in some cold starts. When the system's startup
   screen leaves, `MainActivity` gives the bars back the icons the first screen asked for (`Window.restoreBarIcons()`).
+- iOS: with `tools/ios.sh run` a real account can be used on the simulator. The app was built without a signature, so the Keychain
+  refused it: sign-in went through, but the session was not kept and the privacy notice said "Couldn't save".
 
 **What you have to do**
 
