@@ -10,6 +10,9 @@
 # requires  the other optional modules it does not compile without
 # note      what you have to do after turning it on (a project setup shows it to you)
 
+[optional.branches]
+note = "Create your branches in Firestore (branches/{id}: name, organization, place) and people pick theirs on entering (extras/branches/README.md)."
+
 [optional.database]
 note = "Your tables go in a .sq next to CachedItem.sq; every schema change comes with its migration (extras/database/README.md)."
 
@@ -38,6 +41,11 @@ name = "none"
 extras = []
 
 [[combination]]
+name = "branches"
+extras = ["branches"]
+thorough = true
+
+[[combination]]
 name = "drawing"
 extras = ["drawing"]
 
@@ -56,5 +64,5 @@ thorough = true
 
 [[combination]]
 name = "all"
-extras = ["database", "drawing", "purchases", "revenuecat"]
+extras = ["branches", "database", "drawing", "purchases", "revenuecat"]
 thorough = true

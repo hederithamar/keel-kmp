@@ -84,7 +84,7 @@ fill in the keys.
 | --- | --- | --- |
 | 🔐 **Full access flow**<br/>Startup, sign-in, sign-up, onboarding, privacy notice and account deletion. | 👤 **Profile**<br/>Appearance, animations, language and a debug panel in test builds. | 🧩 **Server-driven home**<br/>Screens that change often arrive as data, without shipping a new app. |
 | 🏢 **Layered roles**<br/>Organization → branch → group. Granted with a code; the server rules decide. | 🌎 **Several languages**<br/>English and Spanish out of the box. No user-facing text lives in the code. | 🎨 **Your brand in one file**<br/>Two colors and a logo: the icons for all three platforms come from there. |
-| ☁️ **Backend included**<br/>Firestore rules and Cloud Functions, with their tests on the emulator. | 🔌 **Runs without a backend**<br/>Every provider has a do-nothing version: the app opens with no credentials. | 📦 **Optional modules, off**<br/>Payments, local database and drawing: turned on only if you use them. |
+| ☁️ **Backend included**<br/>Firestore rules and Cloud Functions, with their tests on the emulator. | 🔌 **Runs without a backend**<br/>Every provider has a do-nothing version: the app opens with no credentials. | 📦 **Optional modules, off**<br/>Branches, payments, local database and drawing: turned on only if you use them. |
 | 🚦 **Feature flags**<br/>Turn features on or off from the code, the server or the debug panel. | ✅ **One command checks it all**<br/>`tools/verify.sh`: generators, backend, tests and all three builds. | 🔄 **It keeps up**<br/>Your project pulls each version of the base and migrations move what is yours. |
 
 <details>
@@ -98,7 +98,7 @@ fill in the keys.
 | `feature/*` | The features of the base: startup, sign-in, sign-up, access and onboarding, home, profile and **My roles** (`roles`). Each one split in `api` (its route and contracts) and `impl`. |
 | `foundation/*` | Design system, network, data, authentication, server-driven screens (`sdui`, `dashboard`), notifications, analytics, moderation, audio, scanner and sharing. Roles and permissions live in `foundation/domain`. |
 | `core/*` | Empty in the base: your project's shared modules go here ([decision 011](docs/decisions/011-the-base-lives-in-foundation.md)). |
-| `extras/*` | Optional modules, off by default: drawing, payments (`purchases` and `revenuecat`) and a local database (`database`) ([how to turn them on](extras/README.md)). |
+| `extras/*` | Optional modules, off by default: branches (`branches`), drawing, payments (`purchases` and `revenuecat`) and a local database (`database`) ([how to turn them on](extras/README.md)). |
 | `backend/firebase` | The backend: Firestore rules in parts, Cloud Functions and their tests ([its README](backend/firebase/README.md)). |
 | `config/` | What is declared once and spread everywhere: roles (`roles.toml`), texts, plans, brand, project setup and migrations. |
 | `identity.properties` | The identity of the project: name, id, version, brand colors, website (and, optionally, where the privacy policy lives in it and the site the content comes from), contact, data controller and time zone. |
@@ -116,7 +116,7 @@ flowchart TD
     DESK["apps/app-desktop"] --> SH
     SH["apps/app-shared<br/>your app: plug your features in here"] --> SHELL["apps/shell<br/>AppShell: navigation and session"]
     SH --> IMPL
-    SH -. "if you turn them on" .-> EXT["extras/*<br/>payments · database · drawing"]
+    SH -. "if you turn them on" .-> EXT["extras/*<br/>branches · payments · database · drawing"]
     SHELL --> IMPL["feature/*/impl<br/>screens and ViewModels"]
     IMPL --> API["feature/*/api<br/>routes and contracts"]
     IMPL --> CORE["foundation/*<br/>design · network · data · auth · roles"]
@@ -383,10 +383,9 @@ also `python3 -I tools/test_setup.py --thorough` and the end-to-end flows (`tool
 ## What's missing
 
 - **Roles, next**: in the app, **requesting** a role and **approving** requests (the rules already enforce it, but
-  requesting one requires having chosen a branch, which is the onboarding step still missing), opening
+  requesting one requires having chosen a branch, which the optional module `branches` brings), opening
   organizations, branches and groups (today they are created in the Firebase console) and renewing roles that
   expire.
-- **The branch step of onboarding** and the branch directory (today only their contracts exist).
 - **Backend, next**: testing the rules and functions exactly as Keel ships them against a real Firebase project (ID7
   deploys its own version of them; these, emulator only), what Hosting publishes (screens, configuration, branch
   directory) and a guard for deploying per environment.

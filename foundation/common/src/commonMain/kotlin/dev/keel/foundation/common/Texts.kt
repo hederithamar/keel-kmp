@@ -179,6 +179,25 @@ object Texts {
         }
     }
 
+    object Branches {
+        /** Your branch */
+        val yours: String get() = when (l) { 1 -> "Tu sucursal"; else -> "Your branch" }
+        /** Which branch do you go to? */
+        val title: String get() = when (l) { 1 -> "¿A qué sucursal vas?"; else -> "Which branch do you go to?" }
+        /** You'll see its information and get its notices. Change it anytime in your profile. */
+        val detail: String get() = when (l) { 1 -> "Verás su información y recibirás sus avisos. La cambias cuando quieras en tu perfil."; else -> "You'll see its information and get its notices. Change it anytime in your profile." }
+        /** Not chosen */
+        val notChosen: String get() = when (l) { 1 -> "Sin elegir"; else -> "Not chosen" }
+        /** Yours now: {branch} */
+        fun current(branch: Any): String = when (l) { 1 -> "La tuya ahora: ${branch}"; else -> "Yours now: ${branch}" }
+        /** There are more. Search by name or place. */
+        val more: String get() = when (l) { 1 -> "Hay más. Busca por nombre o lugar."; else -> "There are more. Search by name or place." }
+        /** There are no branches yet. */
+        val none: String get() = when (l) { 1 -> "Todavía no hay sucursales."; else -> "There are no branches yet." }
+        /** Couldn't save your branch. Check your connection and try again. */
+        val saveFailed: String get() = when (l) { 1 -> "No se pudo guardar tu sucursal. Revisa tu conexión e intenta de nuevo."; else -> "Couldn't save your branch. Check your connection and try again." }
+    }
+
     object Brand {
         /** Everything for your project, in one place. */
         val tagline: String get() = when (l) { 1 -> "Todo lo de tu proyecto, en un solo lugar."; else -> "Everything for your project, in one place." }

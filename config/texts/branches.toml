@@ -1,0 +1,9 @@
+# "Your branch" (extras/branches): the onboarding step and its row in Profile. The search's own texts are in design.toml.
+yours = { en = "Your branch", es = "Tu sucursal" }
+title = { en = "Which branch do you go to?", es = "¿A qué sucursal vas?" }
+detail = { en = "You'll see its information and get its notices. Change it anytime in your profile.", es = "Verás su información y recibirás sus avisos. La cambias cuando quieras en tu perfil." }
+notChosen = { en = "Not chosen", es = "Sin elegir" }
+current = { en = "Yours now: {branch}", es = "La tuya ahora: {branch}" }
+more = { en = "There are more. Search by name or place.", es = "Hay más. Busca por nombre o lugar." }
+none = { en = "There are no branches yet.", es = "Todavía no hay sucursales." }
+saveFailed = { en = "Couldn't save your branch. Check your connection and try again.", es = "No se pudo guardar tu sucursal. Revisa tu conexión e intenta de nuevo." }
