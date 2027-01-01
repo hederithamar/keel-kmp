@@ -89,6 +89,8 @@ denied("opening a branch without a role", commit(eva_t, write("branches/centro",
 denied("the owner does not open branches in another organization", commit(olga_t, write("branches/ajena", {"name": s("Ajena"), "organization": s("otra")}, exists=False)))
 denied("nor a branch without an organization", commit(olga_t, write("branches/suelta", {"name": s("Suelta")}, exists=False)))
 allowed("the owner opens a branch", commit(olga_t, write("branches/centro", {"name": s("Centro"), "organization": s("acme")}, exists=False)))
+allowed("anyone with access lists the branches to pick theirs", read(eva_t, "branches?pageSize=300"))
+check("signed out they are not listed", read(None, "branches?pageSize=300"), DENIED)
 allowed("and another", commit(olga_t, write("branches/norte", {"name": s("Norte"), "organization": s("acme")}, exists=False)))
 allowed("the admin opens one in the other organization", commit(admin_t, write("branches/lejos", {"name": s("Lejos"), "organization": s("otra")}, exists=False)))
 allowed("the owner changes her branch's data", rename_branch(olga_t, "centro", "Centro Histórico", "acme"))
