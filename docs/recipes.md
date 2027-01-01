@@ -156,6 +156,7 @@ you forget). One per screen, and each is separate: replace only the ones you wan
 | `SavedDesign`, `WhatsNewDesign`, `HiddenContentDesign` | Those Profile screens | `feature.profile.api` |
 | `RolesDesign` | My roles | `feature.roles.api` |
 | `NoticesDesign` | Choosing which notices to receive | `foundation.notifications` |
+| `BranchDesign` | Picking their branch, if you turned that module on | `extras.branches` |
 
 1. An action that is null is not offered: don't draw its button.
 2. Keep the ids (`LoginTags`, `RegisterTags`, `RolesTags`, `ProfileOption.id`): the tests find things through them, in your project

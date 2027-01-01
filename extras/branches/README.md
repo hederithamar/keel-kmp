@@ -5,6 +5,7 @@ The person picks their branch. Optional: for an app whose organizations have bra
 | Piece | What it is |
 | --- | --- |
 | "Your branch" step | In onboarding, after the privacy notice: search and pick. It can be skipped; it is changed in Profile › Your branch |
+| `BranchDesign` | To draw the step your own way: you get the branches, the search and what failed, and draw them with your pieces ([how](../../docs/recipes.md#a-screen-of-your-own)) |
 | `BranchDirectory` | The contract of `foundation/domain`, now with an implementation: any feature can ask for it and search the branches |
 
 ## Turning it on

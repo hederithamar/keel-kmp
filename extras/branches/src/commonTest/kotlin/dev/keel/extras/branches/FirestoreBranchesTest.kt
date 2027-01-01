@@ -44,7 +44,7 @@ class FirestoreBranchesTest {
         val directory = app().load()!!
         assertEquals(listOf("Alone", "Centro", "Peñón"), directory.branches.map { it.name })
         assertEquals(listOf("acme"), directory.organizations.map { it.id }, "one with no active branches does not filter anything")
-        assertEquals("Acme", directory.organizationName("acme"))
+        assertEquals("Acme", directory.organizations.first { it.id == "acme" }.name)
         assertEquals(BranchRef("b3", "Alone", null), directory.branches.first().ref, "an empty organization is none: the profile rules do not take it")
     }
 

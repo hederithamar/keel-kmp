@@ -10,9 +10,6 @@ internal data class Directory(
     val branches: List<Branch> = emptyList(),
     val organizations: List<Organization> = emptyList(),
 ) {
-    /** An organization's name; its id if it is not known. */
-    fun organizationName(id: String): String = organizations.firstOrNull { it.id == id }?.name ?: id
-
     /**
      * The branches of [organization] (null = all, also those without one) whose name, place or organization has every word
      * of [query], whatever its case or accents.
