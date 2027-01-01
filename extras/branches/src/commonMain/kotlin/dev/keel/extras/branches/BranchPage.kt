@@ -60,6 +60,8 @@ private fun Choices(state: BranchState, actions: BranchActions) {
             onQuery = actions.onQuery,
             onPick = { option -> state.results.firstOrNull { it.id == option.id }?.let(actions.onPick) },
             organizationName = state::organizationName,
+            // The step sits on the gray sheet, not on a white card.
+            onSurface = false,
         )
         if (state.more) Note(Texts.Branches.more)
     }
