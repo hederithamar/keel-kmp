@@ -1,5 +1,7 @@
 package dev.keel.feature.profile.impl.dashboard
 
+import dev.keel.feature.profile.api.ProfileGroup
+import dev.keel.feature.profile.api.ProfileOption
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.common.AppContact
 import dev.keel.foundation.common.AppIdentity
@@ -30,6 +32,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -76,7 +80,7 @@ internal class ProfileOptionsSlot(
     private val tips: Tips,
     private val content: HostedContent,
     private val capabilities: ProfileCapabilities,
-) : ScreenSlot {
+) : ScreenSlot, ProfileGroups {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** What is computed off the thread (steps and news are suspend): it is saved and requested again. */
@@ -109,6 +113,23 @@ internal class ProfileOptionsSlot(
         fun chosen(id: String) = snapshot.value.shortcuts.firstOrNull { it.first == id }?.second?.takeIf { it.chosen }?.value?.takeIf { it.isNotBlank() }
         listOfNotNull(chosen(BRANCH_STEP), chosen(GROUPS_STEP)).joinToString(" · ").takeIf { it.isNotBlank() }
             ?.let { put("profile.lead", it) }
+    }
+
+    override val lead: String get() = variables()["profile.lead"].orEmpty()
+
+    override val version: String get() = versionLine(content.release)
+
+    /** The same groups as the packaged layout, in its order, as data: for a project that draws its own Profile. */
+    override fun groups(): List<ProfileGroup> = listOf(
+        GROUP_YOURS to Texts.Profile.yours,
+        GROUP_BRANCH to Texts.Profile.Layout.branch,
+        GROUP_SERVICE to Texts.Profile.Layout.role,
+        GROUP_NOTICES to Texts.Profile.Layout.notices,
+        GROUP_APP to Texts.Profile.Layout.app,
+        GROUP_ACCOUNT to null,
+    ).mapNotNull { (group, title) ->
+        val options = sections(group, mapOf(PARAM_GROUP to group)).filterIsInstance<OptionGroupSection>().flatMap { it.items }.map { it.toOption() }
+        if (options.isEmpty()) null else ProfileGroup(group, title, options)
     }
 
     override fun sections(sectionId: String): List<HomeSection> = sections(sectionId, emptyMap())
@@ -205,11 +226,25 @@ internal class ProfileOptionsSlot(
             }
             if (items.isEmpty()) return emptyList()
             val footer = if (params[PARAM_GROUP] == GROUP_ACCOUNT) {
-                release?.let { Texts.Profile.Options.versionWithContent(AppIdentity.NAME, AppVersion.label, it) } ?: "${AppIdentity.NAME} ${AppVersion.label}"
+                versionLine(release)
             } else null
             val layout = if (params[PARAM_GROUP] == GROUP_YOURS) LAYOUT_TILES else null
             return listOf(OptionGroupSection(id = sectionId, title = title, items = items, layout = layout, footer = footer))
         }
+
+        private fun versionLine(release: String?): String =
+            release?.let { Texts.Profile.Options.versionWithContent(AppIdentity.NAME, AppVersion.label, it) } ?: "${AppIdentity.NAME} ${AppVersion.label}"
+
+        private fun OptionModel.toOption() = ProfileOption(
+            id = tag.orEmpty(),
+            title = title,
+            detail = subtitle,
+            value = value,
+            count = count,
+            icon = icon,
+            destructive = style == OptionModel.STYLE_DANGER,
+            action = action.orEmpty(),
+        )
 
         /** A step shortcut: a short value ("No", "All") goes in a pill; a long one ("Downtown, North"), as data. */
         private fun ProfileShortcut.option(stepId: String, tone: String): OptionModel {
@@ -262,6 +297,30 @@ internal class ProfileOptionsSlot(
     }
 }
 
+/** What Profile offers, as data: what a project's `ProfileDesign` draws. */
+interface ProfileGroups {
+    val changes: Flow<Unit>
+
+    /** What they chose, for under their name. */
+    val lead: String
+    val version: String
+    fun groups(): List<ProfileGroup>
+
+    fun snapshot(): Snapshot = Snapshot(lead, groups(), version)
+
+    /** All of it now, and again each time something in it changes. */
+    fun read(): Flow<Snapshot> = changes.map { snapshot() }
+
+    class Snapshot(val lead: String, val groups: List<ProfileGroup>, val version: String)
+}
+
+internal object NoProfileGroups : ProfileGroups {
+    override val changes: Flow<Unit> = emptyFlow()
+    override val lead = ""
+    override val version = ""
+    override fun groups(): List<ProfileGroup> = emptyList()
+}
+
 internal class ProfileVariables(private val slot: ProfileOptionsSlot) : ScreenVariables {
     override val changes: Flow<Unit> = slot.changes
     override fun current(): Map<String, String> = slot.variables()
@@ -285,6 +344,9 @@ object ProfileDashboardBindings {
         content: HostedContent,
         capabilities: ProfileCapabilities,
     ): ProfileOptionsSlot = ProfileOptionsSlot(steps, saved, profiles, tips, content, capabilities)
+
+    @Provides
+    internal fun provideProfileGroups(slot: ProfileOptionsSlot): ProfileGroups = slot
 
     @Provides
     @IntoSet

@@ -99,9 +99,10 @@ Compose:
   # CompositionLocals are dependencies you cannot see: only the design system's and those of the onboarding steps (full screen, back and their top row over the hero); LocalSectionLocks carries what the server turned off to every entry point drawn with a lock.
   # LocalSideNav: with the side bar in view (landscape tablet and desktop) the hub bars drop the segments and the avatar; AppShell sets it, since it is the one that knows whether the bar shows on the current route.
   # LocalCitationOpener and LocalReferenceLinker: references go inside any text (server screens, cards); passing a callback through every piece that draws text would touch dozens of signatures. The app frame (AppShell) sets it with its openAction.
+  # LocalScreenDesigns: the project's screens (ScreenDesign), which AppShell gives to every feature. LocalStepControls: how to get out of a step, for a step that draws it inside its page.
   CompositionLocalAllowlist:
     active: true
-    allowedCompositionLocals: LocalTipAnchors,LocalWindowWidth,LocalKeelMotion,LocalSharedTransition,LocalNavScene,LocalKeelColors,LocalKeelShapes,LocalKeelGlass,LocalKeelSpec,LocalKeelTextStyles,LocalAppBackdrop,LocalStepFullScreen,LocalStepBack,LocalStepTop,LocalCitationOpener,LocalReferenceLinker,LocalSectionLocks,LocalSideNav
+    allowedCompositionLocals: LocalTipAnchors,LocalWindowWidth,LocalKeelMotion,LocalSharedTransition,LocalNavScene,LocalKeelColors,LocalKeelShapes,LocalKeelGlass,LocalKeelSpec,LocalKeelTextStyles,LocalAppBackdrop,LocalStepFullScreen,LocalStepBack,LocalStepTop,LocalStepControls,LocalScreenDesigns,LocalCitationOpener,LocalReferenceLinker,LocalSectionLocks,LocalSideNav
   # Parameter shape: `modifier: Modifier = Modifier` after the required ones; required events go
   # first (they are passed by name, not as a trailing lambda); in the present tense (`onFinish`, not `onFinished`).
   ModifierWithoutDefault:

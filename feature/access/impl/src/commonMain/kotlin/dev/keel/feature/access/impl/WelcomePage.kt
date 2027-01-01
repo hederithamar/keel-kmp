@@ -2,7 +2,6 @@ package dev.keel.feature.access.impl
 
 import dev.keel.foundation.common.Texts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,19 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import dev.keel.feature.access.api.WelcomeActions
+import dev.keel.feature.access.api.WelcomeState
 import dev.keel.foundation.common.AppIdentity
 import dev.keel.foundation.designsystem.component.KeelHeroGoldButton
 import dev.keel.foundation.designsystem.component.LightStatusBarIcons
@@ -41,21 +38,15 @@ import dev.keel.foundation.designsystem.motion.rememberEntrance
 import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.designsystem.theme.Spacing
 import dev.keel.foundation.designsystem.theme.color
-import dev.keel.foundation.onboarding.LocalStepFullScreen
 import dev.keel.foundation.onboarding.LocalStepTop
 
 /**
  * The welcome (see [WelcomeStep]): it fills the whole screen, over the brand color, greets by name and says
- * in one line what comes next. A single button: [onStart] continues with the missing steps.
+ * in one line what comes next. A single button, which continues with the missing steps. A project can bring its own (`WelcomeDesign`).
  */
 @Composable
-internal fun WelcomePage(name: String, onStart: () -> Unit) {
+internal fun WelcomePage(state: WelcomeState, actions: WelcomeActions) {
     val colors = KeelTheme.colors
-    val fullScreen by rememberUpdatedState(LocalStepFullScreen.current)
-    DisposableEffect(Unit) {
-        fullScreen(true)
-        onDispose { fullScreen(false) }
-    }
     val top = LocalStepTop.current
     val reveal = rememberEntrance(delayMs = 250L, durationMs = 1_000)
     LightStatusBarIcons(enabled = true)
@@ -68,11 +59,11 @@ internal fun WelcomePage(name: String, onStart: () -> Unit) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).contentWidth().padding(horizontal = Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), content = top)
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, content = top)
             Spacer(Modifier.height(Spacing.l))
             Text(Texts.Access.Welcome.eyebrow, style = KeelTheme.text.eyebrow, color = colors.brandAccent.color, modifier = Modifier.appearIn(0))
             Text(
-                if (name.isNotBlank()) Texts.Access.Welcome.hello(name = name, app = AppIdentity.NAME) else Texts.Access.Welcome.helloNoName(app = AppIdentity.NAME),
+                if (state.firstName.isNotBlank()) Texts.Access.Welcome.hello(name = state.firstName, app = AppIdentity.NAME) else Texts.Access.Welcome.helloNoName(app = AppIdentity.NAME),
                 style = KeelTheme.typography.headlineMedium,
                 color = colors.onBrand.color,
                 modifier = Modifier.appearIn(1),
@@ -85,7 +76,7 @@ internal fun WelcomePage(name: String, onStart: () -> Unit) {
             )
         }
         Column(Modifier.contentWidth().padding(Spacing.l)) {
-            KeelHeroGoldButton(Texts.Access.Welcome.start, onStart, Modifier.fillMaxWidth().appearIn(3).testTag("welcome.start"))
+            KeelHeroGoldButton(Texts.Access.Welcome.start, actions.onStart, Modifier.fillMaxWidth().appearIn(3).testTag("welcome.start"))
         }
     }
 }

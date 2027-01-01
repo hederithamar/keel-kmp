@@ -1,21 +1,27 @@
 package dev.keel.feature.access.impl
 
 import dev.keel.foundation.common.Texts
-import dev.keel.foundation.common.AppIdentity
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import dev.keel.feature.access.api.PrivacyActions
+import dev.keel.feature.access.api.PrivacyDesign
+import dev.keel.feature.access.api.PrivacyState
+import dev.keel.feature.access.api.WelcomeActions
+import dev.keel.feature.access.api.WelcomeDesign
+import dev.keel.feature.access.api.WelcomeState
+import dev.keel.foundation.navigation.screenDesign
+import dev.keel.foundation.onboarding.LocalStepControls
+import dev.keel.foundation.onboarding.LocalStepFullScreen
 import androidx.compose.runtime.setValue
-import dev.keel.foundation.designsystem.component.KeelPanel
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,12 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,13 +40,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dev.keel.foundation.common.Outcome
 import dev.keel.foundation.designsystem.component.KeelButton
-import dev.keel.foundation.designsystem.component.KeelMarkIcon
-import dev.keel.foundation.designsystem.component.KeelBrandSheet
-import dev.keel.foundation.designsystem.component.KeelDivider
-import dev.keel.foundation.designsystem.component.KeelIcons
-import dev.keel.foundation.designsystem.component.KeelBackdrop
-import dev.keel.foundation.designsystem.motion.appearIn
-import dev.keel.foundation.designsystem.motion.rememberEntrance
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.keel.foundation.designsystem.model.ButtonModel
@@ -55,12 +50,6 @@ import dev.keel.foundation.designsystem.theme.color
 import dev.keel.foundation.domain.AuthRepository
 import dev.keel.foundation.domain.UserProfileRepository
 import dev.keel.foundation.onboarding.OnboardingStep
-import androidx.compose.runtime.rememberCoroutineScope
-import dev.keel.foundation.onboarding.OnboardingPage
-import dev.keel.foundation.designsystem.component.KeelTypeRowCard
-import dev.keel.foundation.designsystem.component.KeelTileRowDivider
-import dev.keel.foundation.designsystem.component.KeelSheetLabel
-import dev.keel.foundation.designsystem.component.MOTIF_DOTS
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.ContributesIntoSet
@@ -85,7 +74,15 @@ class WelcomeStep(private val profiles: UserProfileRepository) : OnboardingStep 
 
     @Composable
     override fun Content(onDone: () -> Unit) {
-        WelcomePage(name = profiles.current()?.firstName.orEmpty(), onStart = onDone)
+        // The welcome takes the whole window, whoever draws it.
+        val fullScreen by rememberUpdatedState(LocalStepFullScreen.current)
+        DisposableEffect(Unit) {
+            fullScreen(true)
+            onDispose { fullScreen(false) }
+        }
+        val state = WelcomeState(firstName = profiles.current()?.firstName.orEmpty())
+        val actions = WelcomeActions(onStart = onDone, onSkip = LocalStepControls.current.onSkip)
+        screenDesign<WelcomeDesign>()?.Content(state, actions) ?: WelcomePage(state, actions)
     }
 
     companion object {
@@ -106,49 +103,17 @@ class PrivacyStep(private val profiles: UserProfileRepository) : OnboardingStep 
     @Composable
     override fun Content(onDone: () -> Unit) {
         val viewModel: PrivacyViewModel = metroViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val colors = KeelTheme.colors
-        var full by rememberSaveable { mutableStateOf(false) }
-        // What we do with your data in a card (the summary), the project's own part, and the checkbox.
-        OnboardingPage(
-            eyebrow = Texts.Access.Privacy.eyebrow,
-            title = Texts.Access.Privacy.title,
-            detail = Texts.Access.Privacy.detail,
-            motif = MOTIF_DOTS,
-            bottom = {
-                KeelButton(ButtonModel(Texts.Access.Privacy.accept, enabled = state.accepted, loading = state.working), onClick = { viewModel.accept(onDone) })
-                KeelButton(ButtonModel(Texts.Access.Privacy.decline, style = ButtonStyle.Text), onClick = viewModel::signOut)
-            },
-        ) {
-            KeelTypeRowCard {
-                PrivacyNotice.summary.forEachIndexed { i, line ->
-                    if (i > 0) KeelTileRowDivider(withTile = false)
-                    Text(line, style = KeelTheme.typography.bodyMedium, color = colors.textPrimary.color, modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s + Spacing.xs))
-                }
-            }
-            if (PrivacyNotice.notes.isNotEmpty()) KeelSheetLabel(Texts.Access.Privacy.also)
-            PrivacyNotice.notes.forEach { line -> Text(line, style = KeelTheme.typography.bodySmall, color = colors.textSecondary.color) }
-            Text(
-                if (full) Texts.Access.Privacy.hideFull else Texts.Access.Privacy.readFull,
-                style = KeelTheme.typography.labelLarge,
-                color = colors.actionPrimary.color,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { full = !full }.padding(vertical = Spacing.s),
-            )
-            AnimatedVisibility(full) { Text(PrivacyNotice.full, style = KeelTheme.typography.bodySmall, color = colors.textSecondary.color) }
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { viewModel.toggle() },
-                verticalAlignment = Alignment.Top,
-            ) {
-                Checkbox(state.accepted, onCheckedChange = { viewModel.toggle() }, colors = CheckboxDefaults.colors(checkedColor = colors.actionPrimary.color))
-                Text(
-                    Texts.Access.Privacy.agree,
-                    style = KeelTheme.typography.bodyMedium,
-                    color = colors.textPrimary.color,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-            state.error?.let { Text(it, style = KeelTheme.typography.bodySmall, color = colors.error.color) }
-        }
+        val uiState by viewModel.state.collectAsStateWithLifecycle()
+        val state = PrivacyState(
+            summary = PrivacyNotice.summary,
+            notes = PrivacyNotice.notes,
+            full = PrivacyNotice.full,
+            accepted = uiState.accepted,
+            working = uiState.working,
+            error = uiState.error,
+        )
+        val actions = PrivacyActions(onToggle = viewModel::toggle, onAccept = { viewModel.accept(onDone) }, onDecline = viewModel::signOut)
+        screenDesign<PrivacyDesign>()?.Content(state, actions) ?: PrivacyPage(state, actions)
     }
 }
 

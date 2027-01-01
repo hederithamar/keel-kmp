@@ -26,7 +26,10 @@ import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.designsystem.theme.Spacing
 import dev.keel.foundation.designsystem.theme.color
 import dev.keel.foundation.model.ContentKind
-import dev.keel.foundation.model.Hidden
+import dev.keel.foundation.navigation.screenDesign
+import dev.keel.feature.profile.api.HiddenContentActions
+import dev.keel.feature.profile.api.HiddenContentDesign
+import dev.keel.feature.profile.api.HiddenContentState
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 /**
@@ -36,14 +39,18 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 @Composable
 internal fun HiddenContentScreen(onBack: () -> Unit, viewModel: HiddenContentViewModel = metroViewModel()) {
     val hidden by viewModel.hidden.collectAsStateWithLifecycle()
-    HiddenContentList(hidden, onBack, viewModel::showAuthor, viewModel::showItem)
+    val state = HiddenContentState(hidden)
+    val actions = HiddenContentActions(onBack = onBack, onShowAuthor = viewModel::showAuthor, onShowItem = viewModel::showItem)
+    screenDesign<HiddenContentDesign>()?.Content(state, actions) ?: HiddenContentList(state, actions)
 }
 
+/** The base's Hidden content. A project can bring its own (`HiddenContentDesign`). */
 @Composable
-internal fun HiddenContentList(hidden: Hidden, onBack: () -> Unit, onShowAuthor: (String) -> Unit, onShowItem: (String) -> Unit) {
+internal fun HiddenContentList(state: HiddenContentState, actions: HiddenContentActions) {
+    val hidden = state.hidden
     val colors = KeelTheme.colors
     Scaffold(
-        topBar = { KeelTopBar(TopBarModel(title = Texts.Profile.Hidden.title, showBack = true), onBack = onBack) },
+        topBar = { KeelTopBar(TopBarModel(title = Texts.Profile.Hidden.title, showBack = true), onBack = actions.onBack) },
         containerColor = colors.background.color,
     ) { padding ->
         LazyColumn(
@@ -73,7 +80,7 @@ internal fun HiddenContentList(hidden: Hidden, onBack: () -> Unit, onShowAuthor:
                     KeelPanel(Modifier.appearIn(0)) {
                         hidden.authors.forEachIndexed { i, a ->
                             if (i > 0) KeelDivider()
-                            ShowAgainRow(a.label.ifBlank { Texts.Common.noName }, a.from.ifBlank { null }?.let { Texts.Profile.Hidden.postedBy(it) }, tag = "hidden.restore-person") { onShowAuthor(a.uid) }
+                            ShowAgainRow(a.label.ifBlank { Texts.Common.noName }, a.from.ifBlank { null }?.let { Texts.Profile.Hidden.postedBy(it) }, tag = "hidden.restore-person") { actions.onShowAuthor(a.uid) }
                         }
                     }
                 }
@@ -84,7 +91,7 @@ internal fun HiddenContentList(hidden: Hidden, onBack: () -> Unit, onShowAuthor:
                     KeelPanel(Modifier.appearIn(1)) {
                         hidden.items.forEachIndexed { i, it ->
                             if (i > 0) KeelDivider()
-                            ShowAgainRow(it.title, contentKindLabel(it.kind), tag = "hidden.restore-content") { onShowItem(it.path) }
+                            ShowAgainRow(it.title, contentKindLabel(it.kind), tag = "hidden.restore-content") { actions.onShowItem(it.path) }
                         }
                     }
                 }

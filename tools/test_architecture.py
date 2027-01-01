@@ -57,6 +57,13 @@ CASES = {
     "exposed-sdk": (
         [("core/notes/build.gradle.kts", "api(libs.ktor.client.core)")],
         [("core/notes/build.gradle.kts", "implementation(libs.ktor.client.core)"), ("foundation/network/build.gradle.kts", "api(libs.ktor.client.core)")]),
+    "design-nobody-sees": (
+        [(UI, "@Provides\n@IntoSet\nfun login(): LoginDesign = LoginDesign { state, actions -> }"),
+         (UI, "@Provides @IntoSet @SingleIn(AppScope::class)\ninternal fun login(look: Look): LoginDesign = Login(look)"),
+         (UI, "@ContributesIntoSet(AppScope::class, binding = binding<LoginDesign>())\nclass Login : LoginDesign")],
+        [(UI, "@Provides\n@IntoSet\nfun login(): ScreenDesign = LoginDesign { state, actions -> }"),
+         (UI, "@Provides @IntoSet\nfun look(): AppLook = ShopLook()\n\nfun login(): LoginDesign = LoginDesign { state, actions -> }"),
+         (UI, "@ContributesIntoSet(AppScope::class, binding = binding<ScreenDesign>())\nclass Login : LoginDesign")]),
     "base-with-extras": (
         [("foundation/data/build.gradle.kts", "api(projects.extras.purchases)"), ("feature/profile/impl/build.gradle.kts", 'implementation(project(":extras:drawing"))')],
         [("feature/plans/impl/build.gradle.kts", "implementation(projects.extras.purchases)"),

@@ -1,6 +1,7 @@
 package dev.keel.feature.roles.impl
 
 import kotlin.time.Duration.Companion.hours
+import dev.keel.feature.roles.api.MyRole
 import dev.keel.foundation.domain.MemoryActiveRole
 import dev.keel.foundation.common.AppLanguage
 import dev.keel.foundation.common.AppError
@@ -255,10 +256,10 @@ class RolesViewModelTest {
 
     @Test
     fun theRoleYouAreInSaysSoBeforeWhatItAllows() {
-        val role = HeldRole(owner, "Dueño de acme", listOf("Abrir sucursales"))
-        assertEquals("Estás aquí · Abrir sucursales", heldSubtitle(role, here = true))
-        assertEquals("Abrir sucursales", heldSubtitle(role, here = false))
-        assertEquals(null, heldSubtitle(role.copy(abilities = emptyList()), here = false))
+        val role = MyRole(owner, "Dueño de acme", listOf("Abrir sucursales"))
+        assertEquals("Estás aquí · Abrir sucursales", heldSubtitle(role.copy(here = true)))
+        assertEquals("Abrir sucursales", heldSubtitle(role))
+        assertEquals(null, heldSubtitle(role.copy(abilities = emptyList())))
     }
 
     @Test

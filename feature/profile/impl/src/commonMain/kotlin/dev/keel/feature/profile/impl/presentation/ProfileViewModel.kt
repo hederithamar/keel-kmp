@@ -1,6 +1,8 @@
 package dev.keel.feature.profile.impl.presentation
 
 import dev.keel.foundation.common.Texts
+import dev.keel.feature.profile.impl.dashboard.NoProfileGroups
+import dev.keel.feature.profile.impl.dashboard.ProfileGroups
 import dev.keel.foundation.onboarding.tips.Tips
 import dev.keel.foundation.domain.NoAnalytics
 import dev.keel.foundation.domain.AnalyticsTracker
@@ -82,6 +84,8 @@ class ProfileViewModel(
     private val tips: Tips,
     private val capabilities: dev.keel.feature.profile.impl.dashboard.ProfileCapabilities,
     private val analytics: AnalyticsTracker = NoAnalytics,
+    /** The options as data, for a project that draws its own Profile. */
+    internal val options: ProfileGroups = NoProfileGroups,
 ) : ViewModel() {
 
     /**

@@ -17,9 +17,10 @@ you have to do** (if anything). A version that asks for nothing says so.
 - `AppLook`: a project contributes with `@Provides @IntoSet` how the whole app looks (colors by role, shapes, typefaces and
   the drawing behind sign-in), and the base's screens follow it too. Until now it meant editing `Typography.kt`,
   `KeelBackdrop` or `KeelApp.kt` ([how](docs/recipes.md#the-look-of-your-app)).
-- `LoginDesign`: a project draws the whole sign-in screen its own way, without editing the base. It gets what there is to show and what
-  the person can do; the session, Google, Apple and the checks stay in the base
-  ([how](docs/recipes.md#a-sign-in-screen-of-your-own)). It is the first screen that can be replaced.
+- `ScreenDesign`: a project draws the base's screens its own way, without editing the base: startup, sign-in, sign-up, onboarding and its
+  steps, Profile and what hangs from it, notices and My roles. Each design gets what there is to show and what the person can do;
+  everything else stays in the base. The ones you don't bring stay the same
+  ([how](docs/recipes.md#a-screen-of-your-own), [why](docs/decisions/014-screens-can-be-replaced.md)).
 - "Retry" on the startup screen follows the app's theme: it always had the base's colors.
 - Android: the clock and the battery no longer end up dark over the sign-in color in some cold starts. When the system's startup
   screen leaves, `MainActivity` gives the bars back the icons the first screen asked for (`Window.restoreBarIcons()`).

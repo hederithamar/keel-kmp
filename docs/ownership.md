@@ -51,7 +51,7 @@ update that touches that file will ask you to resolve the conflict.
 | File | What it is |
 | --- | --- |
 | `foundation/`, `apps/shell`, `extras/`, `build-logic/`, `tools/` | The base's code and tools |
-| `feature/startup`, `login`, `register`, `access`, `profile`, `roles` | The base's features. To draw sign-in your own way, a `LoginDesign` in a feature of yours ([how](recipes.md#a-sign-in-screen-of-your-own)) |
+| `feature/startup`, `login`, `register`, `access`, `profile`, `roles` | The base's features. To draw one of its screens your own way, its `…Design` in a feature of yours ([how](recipes.md#a-screen-of-your-own)) |
 | `apps/app-shared/.../KeelApp.kt`, `AppScreens.kt`, `AppGraph.kt`, `Actions.kt`, `SideNav.kt` | How the app is put together. Yours comes in through `ProjectScreens.kt` and `project.properties` |
 | `apps/app-shared/build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml` | The build. Your modules come in on their own by folder; your libraries, through your catalog |
 | `config/texts/*.toml` | The base's texts. To change one, repeat it in `config/texts/project/` |

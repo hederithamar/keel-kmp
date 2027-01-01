@@ -15,7 +15,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import dev.keel.app.KeelApp
 import dev.keel.app.createAppGraph
-import dev.keel.foundation.common.AppLanguage
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.data.local.InMemorySecureStore
 import kotlin.test.Test
@@ -50,9 +49,9 @@ class DesktopSmokeTest {
     @Test
     fun startsSignsInWithTheDemoAccountAndReachesHome() = runComposeUiTest {
         // The walkthrough looks for and taps English texts across the whole app: the language is fixed so it does not depend on this
-        // computer's.
-        AppLanguage.chosen = "en"
+        // computer's. Through the setting, which is what the app reads on starting: another test may have left one stored.
         val graph = createAppGraph(secureStore = InMemorySecureStore())
+        graph.languageSettings.set("en")
         setContent { KeelApp(graph) }
         runCatching {
             walkthrough()
@@ -60,9 +59,7 @@ class DesktopSmokeTest {
         }.onFailure {
             println("SMOKE FAILED: ${it::class.simpleName}: ${it.message?.take(300)}")
             println("SMOKE SCREEN: " + texts().take(40).joinToString(" | ") { t -> t.take(50) })
-            throw it
-        }
-        AppLanguage.chosen = null
+        }.also { graph.languageSettings.set(null) }.getOrThrow()
     }
 
     /** Changing the language repaints the app, and the person stays on the screen they were on (My roles). */
@@ -94,7 +91,8 @@ class DesktopSmokeTest {
 
         // The home the server assembles (the packaged one, with the fake backend), already with the account's name.
         waitFor("Hello, Demo")
-        check(has("Shortcuts")) { "Home did not paint its sections" }
+        // Its sections arrive after the greeting.
+        waitFor("Shortcuts")
 
         // Profile: its options, which a layout also assembles.
         tap("Your profile")

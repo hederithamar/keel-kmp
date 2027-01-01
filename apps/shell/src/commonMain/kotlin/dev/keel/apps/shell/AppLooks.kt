@@ -8,6 +8,7 @@ import dev.keel.foundation.designsystem.theme.AppLook
 import dev.keel.foundation.designsystem.theme.KeelTheme
 import dev.keel.foundation.designsystem.theme.LocalAppBackdrop
 import dev.keel.foundation.designsystem.token.KeelThemeSpec
+import dev.keel.foundation.navigation.ScreenDesign
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Multibinds
@@ -17,6 +18,13 @@ import dev.zacsweers.metro.Multibinds
 interface AppLookBindings {
     @Multibinds(allowEmpty = true)
     val appLooks: Set<AppLook>
+}
+
+/** Without designs contributed, the set stays empty and the base draws its screens. */
+@ContributesTo(AppScope::class)
+interface ScreenDesignBindings {
+    @Multibinds(allowEmpty = true)
+    val screenDesigns: Set<ScreenDesign>
 }
 
 /** The project's look, or null. Two would take turns depending on the order of the set: it says so instead of choosing. */

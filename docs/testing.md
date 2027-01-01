@@ -81,6 +81,7 @@ this table (and saying why) in the same commit.
 | Put a text on screen | `config/texts/*.toml` → `Texts` |
 | Store something on the device | `Settings` behind an interface in `foundation/domain` (like `ThemeSettings`) |
 | Talk to the server | A repository in `foundation/data` behind an interface in `foundation/domain`, with its fake version |
+| Draw a base screen your own way | Its `…Design`, contributed as a `ScreenDesign` ([recipe](recipes.md#a-screen-of-your-own)); a new base screen with something to draw comes with its own ([decision 014](decisions/014-screens-can-be-replaced.md)) |
 | A visual component | `Keel*` from `foundation/designsystem`; Material directly only where detekt allows it |
 | Turn a part on or off | A `FeatureFlag` contributed to the graph |
 | Show that something is loading | `KeelSpinner` with `rememberSpinner(loading)` (completes its turn when it finishes); in a button, `ButtonModel(loading = …)` |
