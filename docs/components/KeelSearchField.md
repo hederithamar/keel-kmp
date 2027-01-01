@@ -14,7 +14,8 @@ The app's search field: everything that searches or filters uses this piece (Sea
 choosing a branch). To type a piece of data (a title, a name) use
 [KeelTextField].
 
-- 44-high pill with a magnifier and a hint ([placeholder]) that goes away when typing; there is no floating label.
+- 44-high pill with a magnifier and a hint ([placeholder]) that goes away when typing; there is no floating label. For a screen
+  reader the hint is the field's name, also with text.
 - With text an × appears (comes in with `popIn`) and clears without losing focus. The "Search" key closes the keyboard and calls
   [onSearch].
 - At rest it has a gray border that stands out from the background; when touched it changes to the brand color with a short fade

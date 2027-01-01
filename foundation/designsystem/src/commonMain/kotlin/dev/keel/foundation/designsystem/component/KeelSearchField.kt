@@ -40,6 +40,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,7 +70,8 @@ private const val RestBorderAlpha = 0.72f
  * choosing a branch). To type a piece of data (a title, a name) use
  * [KeelTextField].
  *
- * - 44-high pill with a magnifier and a hint ([placeholder]) that goes away when typing; there is no floating label.
+ * - 44-high pill with a magnifier and a hint ([placeholder]) that goes away when typing; there is no floating label. For a screen
+ *   reader the hint is the field's name, also with text.
  * - With text an × appears (comes in with `popIn`) and clears without losing focus. The "Search" key closes the keyboard and calls
  *   [onSearch].
  * - At rest it has a gray border that stands out from the background; when touched it changes to the brand color with a short fade
@@ -122,7 +126,7 @@ fun KeelSearchField(
         Icon(Icons.Filled.Search, contentDescription = null, tint = if (onBrand) colors.actionPrimary.color else colors.textSecondary.color, modifier = Modifier.size(if (onBrand) 24.dp else 20.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) {
-                Text(placeholder, style = KeelTheme.typography.bodyLarge, color = colors.textSecondary.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(placeholder, style = KeelTheme.typography.bodyLarge, color = colors.textSecondary.color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { hideFromAccessibility() })
             }
             BasicTextField(
                 // With its cursor: on iOS, a text that came back late from the ViewModel made typing go backwards (SyncedText).
@@ -134,7 +138,7 @@ fun KeelSearchField(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus(); onSearch() }),
                 interactionSource = interaction,
-                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = placeholder },
             )
         }
         if (value.isNotEmpty()) {

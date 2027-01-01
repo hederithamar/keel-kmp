@@ -2,7 +2,8 @@ package dev.keel.foundation.designsystem.motion
 
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -100,7 +101,9 @@ fun Modifier.keelSharedBounds(key: String?, destination: Boolean = false): Modif
     with(shared) {
         // Clipped to the growing rectangle (the miniature screen is taller than the card and must not peek out
         // below). That is why it is drawn in place and not in the transition's separate layer, where this clipping does not apply.
-        this@composed.then(touch).clipToBounds().sharedBounds(
+        // At rest it is not clipped: it would cut the piece's own shadow into a rectangle.
+        val clip = Modifier.drawWithContent { if (isTransitionActive) clipRect { this@drawWithContent.drawContent() } else drawContent() }
+        this@composed.then(touch).then(clip).sharedBounds(
             sharedContentState = rememberSharedContentState(key = "keel:$key"),
             animatedVisibilityScope = scene,
             boundsTransform = { _, _ -> tween(MotionDurations.LONG, easing = MotionEasing.Standard) },

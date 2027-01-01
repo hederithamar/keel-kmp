@@ -157,8 +157,8 @@ object Texts {
             fun enter(app: Any): String = when (l) { 1 -> "Entrar a ${app}"; else -> "Go to ${app}" }
             /** Here's your setup */
             val title: String get() = when (l) { 1 -> "Así quedó"; else -> "Here's your setup" }
-            /** You can change all of this in Profile › Your experience. */
-            val changeLater: String get() = when (l) { 1 -> "Todo esto lo cambias en Perfil › Tu experiencia."; else -> "You can change all of this in Profile › Your experience." }
+            /** You can change all of this in your profile. */
+            val changeLater: String get() = when (l) { 1 -> "Todo esto lo cambias en tu perfil."; else -> "You can change all of this in your profile." }
         }
     }
 

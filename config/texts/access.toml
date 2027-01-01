@@ -105,4 +105,4 @@ welcome = { en = "Welcome, {name}", es = "Te damos la bienvenida, {name}" }
 welcomeNoName = { en = "Welcome", es = "Te damos la bienvenida" }
 enter = { en = "Go to {app}", es = "Entrar a {app}" }
 title = { en = "Here's your setup", es = "Así quedó" }
-changeLater = { en = "You can change all of this in Profile › Your experience.", es = "Todo esto lo cambias en Perfil › Tu experiencia." }
+changeLater = { en = "You can change all of this in your profile.", es = "Todo esto lo cambias en tu perfil." }

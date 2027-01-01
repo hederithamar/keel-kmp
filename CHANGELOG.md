@@ -24,6 +24,9 @@ you have to do** (if anything). A version that asks for nothing says so.
   everything else stays in the base. The ones you don't bring stay the same
   ([how](docs/recipes.md#a-screen-of-your-own), [why](docs/decisions/014-screens-can-be-replaced.md)).
 - "Retry" on the startup screen follows the app's theme: it always had the base's colors.
+- A screen reader says what each search field is for: `KeelSearchField` had no name.
+- The floating search bar's shadow is no longer cut into a rectangle, and the end of onboarding no longer sends people to a
+  "Your experience" section that Profile does not have.
 - Android: the clock and the battery no longer end up dark over the sign-in color in some cold starts. When the system's startup
   screen leaves, `MainActivity` gives the bars back the icons the first screen asked for (`Window.restoreBarIcons()`).
 - iOS: with `tools/ios.sh run` a real account can be used on the simulator. The app was built without a signature, so the Keychain
