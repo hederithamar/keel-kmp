@@ -1,8 +1,13 @@
 package dev.keel.feature.login.impl
 
 import app.cash.turbine.test
+import dev.keel.feature.login.impl.ui.signInWith
+import dev.keel.foundation.auth.AppleSignInLauncher
+import dev.keel.foundation.auth.AppleSignInResult
 import dev.keel.foundation.auth.AuthAppearance
 import dev.keel.foundation.auth.AuthAppearanceProvider
+import dev.keel.foundation.auth.GoogleSignInLauncher
+import dev.keel.foundation.auth.GoogleSignInResult
 import dev.keel.foundation.common.AppConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import dev.keel.foundation.common.AppError
@@ -11,10 +16,12 @@ import dev.keel.feature.login.impl.domain.LoginUseCase
 import dev.keel.feature.login.impl.presentation.LoginEffect
 import dev.keel.feature.login.impl.presentation.LoginIntent
 import dev.keel.feature.login.impl.presentation.LoginViewModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -111,5 +118,28 @@ class LoginViewModelTest {
         viewModel.onIntent(LoginIntent.GoogleNoAccount)
         assertFalse(viewModel.state.value.isGoogleLoading)
         assertTrue(viewModel.state.value.notice != null)
+    }
+
+    @Test
+    fun googlesPickerOpensOnceAndItsResultEnters() = runTest {
+        val picker = CompletableDeferred<GoogleSignInResult>()
+        var opened = 0
+        val launcher = GoogleSignInLauncher { opened++; picker.await() }
+        viewModel.effects.test {
+            viewModel.signInWith(launcher, backgroundScope)
+            viewModel.signInWith(launcher, backgroundScope)
+            runCurrent()
+            assertEquals(1, opened, "a second tap does not open it again")
+            picker.complete(GoogleSignInResult.Success(FakeAuth.GOOGLE_TOKEN))
+            assertEquals(LoginEffect.LoggedIn, awaitItem())
+        }
+    }
+
+    @Test
+    fun closingApplesSheetLeavesTheFormReady() = runTest {
+        viewModel.signInWith(AppleSignInLauncher { AppleSignInResult.Cancelled }, backgroundScope)
+        runCurrent()
+        assertFalse(viewModel.state.value.isBusy)
+        assertEquals(null, viewModel.state.value.error)
     }
 }

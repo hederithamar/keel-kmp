@@ -161,6 +161,11 @@ fun AppShell(
             val sessionRepository = graph.sessionRepository
             val guestMode = graph.guestModeRepository
             val navigator = remember { Navigator() }
+            val loginDesign = remember(graph) { onlyLoginDesign(graph.loginDesigns) }
+            val enterAsGuest = {
+                guestMode.markExplored()
+                navigator.replaceAll(homeRoute)
+            }
 
             // If the session ends (logout or expired token) it continues as a guest on home.
             LaunchedEffect(sessionRepository) {
@@ -173,8 +178,7 @@ fun AppShell(
                             if (closedBeta) {
                                 navigator.replaceAll(LoginRoute)
                             } else {
-                                guestMode.markExplored()
-                                navigator.replaceAll(homeRoute)
+                                enterAsGuest()
                             }
                         }
                     }
@@ -197,14 +201,8 @@ fun AppShell(
                 loginScreen(
                     onLoggedIn = { navigator.replaceAll(StartupRoute) },
                     onNavigateToRegister = { navigator.go(RegisterRoute) },
-                    onExplore = if (closedBeta) {
-                        null
-                    } else {
-                        {
-                            guestMode.markExplored()
-                            navigator.replaceAll(homeRoute)
-                        }
-                    },
+                    onExplore = if (closedBeta) null else enterAsGuest,
+                    design = loginDesign,
                 )
                 registerScreen(
                     onRegisterSuccess = { navigator.replaceAll(StartupRoute) },

@@ -3,7 +3,9 @@ package dev.keel.app.desktop
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -89,12 +91,14 @@ class DesktopSmokeTest {
         }
     }
 
+    /** The field with this id, on itself or on its frame. */
+    private fun field(id: String) = hasSetTextAction() and (hasTestTag(id) or hasAnyAncestor(hasTestTag(id)))
+
     private fun ComposeUiTest.walkthrough() {
-        waitFor("demo@keel.dev")
-        val fields = onAllNodes(hasSetTextAction())
-        ui { fields[0].performTextInput("demo@keel.dev") }
-        ui { fields[1].performTextInput("123456") }
-        // By its id: the text is also part of the screen's subtitle.
+        // By their ids: a project can bring its own sign-in screen (LoginDesign).
+        waitUntil("sign-in in view", 30_000L) { onAllNodes(field("login.email")).fetchSemanticsNodes().isNotEmpty() }
+        ui { onNode(field("login.email")).performTextInput("demo@keel.dev") }
+        ui { onNode(field("login.password")).performTextInput("123456") }
         ui { onNodeWithTag("login.enter").performClick() }
         waitForIdle()
         waitFor("Get started")

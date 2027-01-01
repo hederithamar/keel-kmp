@@ -73,13 +73,14 @@ A campaign is published like this, without releasing a version:
 
 ```mermaid
 flowchart LR
-    Screen[LoginScreen / RegisterScreen] --> Section[ProviderSignInSection / GoogleSignInSection]
+    Screen[RegisterScreen] --> Section[ProviderSignInSection / GoogleSignInSection]
     Section --> L{rememberGoogleSignInLauncher}
+    Login[LoginScreen] --> L
     L -->|Android| CM[Credential Manager]
     L -->|iOS| AS[ASWebAuthenticationSession + PKCE]
     L -->|Desktop| BR[Browser + local port + PKCE]
     CM & AS & BR --> R[GoogleSignInResult]
-    R --> Screen
+    R --> Screen & Login
 ```
 
 **Apple:**
@@ -90,7 +91,7 @@ What the app expects from it is in `AppleRelay`:
 
 ```mermaid
 flowchart LR
-    S[ProviderSignInSection] --> L{rememberAppleSignInLauncher}
+    S[ProviderSignInSection / LoginScreen] --> L{rememberAppleSignInLauncher}
     L -->|iPhone| H[System sheet] --> T[Apple ID token + nonce]
     L -->|Android| B1[Browser] --> P[the site's auth/apple/]
     L -->|Desktop| B2[Browser] --> P
