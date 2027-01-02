@@ -1,5 +1,6 @@
 package dev.keel.extras.branches
 
+import dev.keel.foundation.testing.FakeMyBranch
 import dev.keel.foundation.common.Texts
 import dev.keel.foundation.model.Branch
 import dev.keel.foundation.model.BranchRef

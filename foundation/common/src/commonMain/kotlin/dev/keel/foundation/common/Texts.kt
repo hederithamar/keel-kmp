@@ -71,8 +71,10 @@ object Texts {
             val summaryAnnouncements: String get() = when (l) { 1 -> "Si tienes sucursal o grupo, tu teléfono se suscribe a sus avisos para que te lleguen. Los apagas en los ajustes de notificaciones del teléfono."; else -> "If you have a branch or group, your phone subscribes to its notices so you receive them. You can turn them off in your phone's notification settings." }
             /** We measure which screens are used and whether the app crashes, without your name or email, to improve it. */
             val summaryAnalytics: String get() = when (l) { 1 -> "Medimos qué pantallas se usan y si la app falla, sin tu nombre ni correo, para mejorarla."; else -> "We measure which screens are used and whether the app crashes, without your name or email, to improve it." }
-            /** We don't sell or share your data with anyone. */
-            val summaryNoSale: String get() = when (l) { 1 -> "No vendemos ni compartimos tus datos con nadie."; else -> "We don't sell or share your data with anyone." }
+            /** If you request a role, whoever can give it and whoever operates the app see your name and your note. */
+            val summaryRequests: String get() = when (l) { 1 -> "Si solicitas una función, quien puede darla y quien opera la app ven tu nombre y tu nota."; else -> "If you request a role, whoever can give it and whoever operates the app see your name and your note." }
+            /** We don't sell your data or share it with other companies, except what's needed to run the app. */
+            val summaryNoSale: String get() = when (l) { 1 -> "No vendemos tus datos ni los compartimos con otras empresas, salvo lo necesario para que la app funcione."; else -> "We don't sell your data or share it with other companies, except what's needed to run the app." }
             /** You can delete your account and all your data from your profile at any time. */
             val summaryDelete: String get() = when (l) { 1 -> "Puedes borrar tu cuenta y todos tus datos desde tu perfil cuando quieras."; else -> "You can delete your account and all your data from your profile at any time." }
         }
@@ -80,8 +82,8 @@ object Texts {
         object Notice {
             /** Data controller. {owner}, located at {address}, is responsible for processing your personal data. */
             fun responsible(owner: Any, address: Any): String = when (l) { 1 -> "Responsable. ${owner}, con domicilio en ${address}, es responsable del tratamiento de tus datos personales."; else -> "Data controller. ${owner}, located at ${address}, is responsible for processing your personal data." }
-            /** Data we process. Identification: name and email address (from your account, or from your Google or Apple account if you sign in with them; with Apple you can hide your email). App usage: the branch and groups you choose, what you save, your activity diary (what you opened, how many times and for how long, per day), which only you can see, and the roles you are assigned; if you report content, what you reported, the reason and your note, which only whoever operates the app can see; if your account is suspended, the reason, who did it and when; usage statistics and crash reports without your name or email. */
-            val data: String get() = when (l) { 1 -> "Datos que tratamos. Identificación: nombre y correo electrónico (de tu cuenta, o de tu cuenta de Google o de Apple si entras con ellas; con Apple puedes ocultar tu correo). De uso de la app: la sucursal y los grupos que eliges, lo que guardas, tu diario de actividad (qué abriste, cuántas veces y cuánto tiempo, por día), que solo tú ves, y las funciones que te asignen; si reportas un contenido, qué reportaste, el motivo y tu nota, que solo ve quien opera la app; si suspenden tu cuenta, el motivo, quién y cuándo; estadísticas de uso y reportes de fallas sin tu nombre ni correo."; else -> "Data we process. Identification: name and email address (from your account, or from your Google or Apple account if you sign in with them; with Apple you can hide your email). App usage: the branch and groups you choose, what you save, your activity diary (what you opened, how many times and for how long, per day), which only you can see, and the roles you are assigned; if you report content, what you reported, the reason and your note, which only whoever operates the app can see; if your account is suspended, the reason, who did it and when; usage statistics and crash reports without your name or email." }
+            /** Data we process. Identification: name and email address (from your account, or from your Google or Apple account if you sign in with them; with Apple you can hide your email). App usage: the branch and groups you choose, what you save, your activity diary (what you opened, how many times and for how long, per day), which only you can see, and the roles you are assigned; if you request a role, which one, where and your note, which, along with your name, whoever can give it and whoever operates the app can see; if you report content, what you reported, the reason and your note, which only whoever operates the app can see; if your account is suspended, the reason, who did it and when; usage statistics and crash reports without your name or email. */
+            val data: String get() = when (l) { 1 -> "Datos que tratamos. Identificación: nombre y correo electrónico (de tu cuenta, o de tu cuenta de Google o de Apple si entras con ellas; con Apple puedes ocultar tu correo). De uso de la app: la sucursal y los grupos que eliges, lo que guardas, tu diario de actividad (qué abriste, cuántas veces y cuánto tiempo, por día), que solo tú ves, y las funciones que te asignen; si solicitas una función, cuál, dónde y tu nota, que junto con tu nombre ven quien puede darla y quien opera la app; si reportas un contenido, qué reportaste, el motivo y tu nota, que solo ve quien opera la app; si suspenden tu cuenta, el motivo, quién y cuándo; estadísticas de uso y reportes de fallas sin tu nombre ni correo."; else -> "Data we process. Identification: name and email address (from your account, or from your Google or Apple account if you sign in with them; with Apple you can hide your email). App usage: the branch and groups you choose, what you save, your activity diary (what you opened, how many times and for how long, per day), which only you can see, and the roles you are assigned; if you request a role, which one, where and your note, which, along with your name, whoever can give it and whoever operates the app can see; if you report content, what you reported, the reason and your note, which only whoever operates the app can see; if your account is suspended, the reason, who did it and when; usage statistics and crash reports without your name or email." }
             /** Purposes. To give you access to the app; to show you your branch's information; to send you notices from your branch, from your groups and general ones; to improve the app with usage statistics; so that whoever operates the app can look after it and handle what you report. We don't use your data for advertising and we don't sell it. */
             val purposes: String get() = when (l) { 1 -> "Finalidades. Darte acceso a la app; mostrarte la información de tu sucursal; enviarte los avisos de tu sucursal, de tus grupos y generales; mejorar la app con las estadísticas de uso; que quien opera la app pueda cuidarla y atender lo que reportes. No usamos tus datos para publicidad ni los vendemos."; else -> "Purposes. To give you access to the app; to show you your branch's information; to send you notices from your branch, from your groups and general ones; to improve the app with usage statistics; so that whoever operates the app can look after it and handle what you report. We don't use your data for advertising and we don't sell it." }
             /** Where it is stored. In Google Firebase services (authentication, database, messaging for notices, analytics and crash reports), which may be located outside your country, with rules that only let you see and change your own data. A copy is kept encrypted on your phone. */
@@ -330,6 +332,10 @@ object Texts {
         val person: String get() = when (l) { 1 -> "Persona de ejemplo"; else -> "Sample person" }
         /** Another person */
         val otherPerson: String get() = when (l) { 1 -> "Otra persona"; else -> "Another person" }
+        /** Someone new */
+        val applicant: String get() = when (l) { 1 -> "Alguien nuevo"; else -> "Someone new" }
+        /** I start on Monday */
+        val requestNote: String get() = when (l) { 1 -> "Empiezo el lunes"; else -> "I start on Monday" }
         /** Sample customer */
         val customer: String get() = when (l) { 1 -> "Cliente de ejemplo"; else -> "Sample customer" }
     }
@@ -1243,6 +1249,62 @@ object Texts {
         val aBranch: String get() = when (l) { 1 -> "una sucursal"; else -> "a branch" }
         /** a group */
         val aGroup: String get() = when (l) { 1 -> "un grupo"; else -> "a group" }
+        object Request {
+            /** Request a role */
+            val title: String get() = when (l) { 1 -> "Solicitar una función"; else -> "Request a role" }
+            /** Whoever can give it will see your name and your note, and will answer. */
+            val help: String get() = when (l) { 1 -> "Quien puede darla verá tu nombre y tu nota, y te responderá."; else -> "Whoever can give it will see your name and your note, and will answer." }
+            /** Request */
+            val action: String get() = when (l) { 1 -> "Solicitar"; else -> "Request" }
+            /** Request {role} at {place}? */
+            fun askTitle(role: Any, place: Any): String = when (l) { 1 -> "¿Solicitar ${role} en ${place}?"; else -> "Request ${role} at ${place}?" }
+            /** Note (optional) */
+            val note: String get() = when (l) { 1 -> "Nota (opcional)"; else -> "Note (optional)" }
+            /** {used} of {max} */
+            fun noteLeft(used: Any, max: Any): String = when (l) { 1 -> "${used} de ${max}"; else -> "${used} of ${max}" }
+            /** Send request */
+            val send: String get() = when (l) { 1 -> "Enviar solicitud"; else -> "Send request" }
+            /** Request sent. */
+            val sent: String get() = when (l) { 1 -> "Solicitud enviada."; else -> "Request sent." }
+            /** waiting for an answer */
+            val waiting: String get() = when (l) { 1 -> "esperando respuesta"; else -> "waiting for an answer" }
+            /** not approved for now */
+            val rejected: String get() = when (l) { 1 -> "por ahora no se aprobó"; else -> "not approved for now" }
+            /** you withdrew it */
+            val withdrawn: String get() = when (l) { 1 -> "la retiraste"; else -> "you withdrew it" }
+            /** you can request it again from {date}, {time} */
+            fun again(date: Any, time: Any): String = when (l) { 1 -> "puedes volver a solicitarla desde el ${date}, ${time}"; else -> "you can request it again from ${date}, ${time}" }
+            /** Withdraw */
+            val withdraw: String get() = when (l) { 1 -> "Retirar"; else -> "Withdraw" }
+            /** Withdraw your request? */
+            val withdrawTitle: String get() = when (l) { 1 -> "¿Retirar tu solicitud?"; else -> "Withdraw your request?" }
+            /** Nobody will answer it, and you won't be able to request it again right away. */
+            val withdrawText: String get() = when (l) { 1 -> "Ya nadie la responderá, y no podrás volver a solicitarla enseguida."; else -> "Nobody will answer it, and you won't be able to request it again right away." }
+            /** You withdrew your request. */
+            val withdrawDone: String get() = when (l) { 1 -> "Retiraste tu solicitud."; else -> "You withdrew your request." }
+            /** To request a role, first choose your branch. */
+            val branchFirst: String get() = when (l) { 1 -> "Para solicitar una función, primero elige tu sucursal."; else -> "To request a role, first choose your branch." }
+            /** Choose my branch */
+            val chooseBranch: String get() = when (l) { 1 -> "Elegir mi sucursal"; else -> "Choose my branch" }
+        }
+
+        object Review {
+            /** Requests to answer */
+            val title: String get() = when (l) { 1 -> "Solicitudes por responder"; else -> "Requests to answer" }
+            /** Approve */
+            val approve: String get() = when (l) { 1 -> "Aprobar"; else -> "Approve" }
+            /** Reject */
+            val reject: String get() = when (l) { 1 -> "Rechazar"; else -> "Reject" }
+            /** “{note}” */
+            fun quoted(note: Any): String = when (l) { 1 -> "“${note}”"; else -> "“${note}”" }
+            /** Reject {name}'s request? */
+            fun rejectTitle(name: Any): String = when (l) { 1 -> "¿Rechazar la solicitud de ${name}?"; else -> "Reject ${name}'s request?" }
+            /** They won't be {role} at {place}, and will have to wait before requesting it again. */
+            fun rejectText(role: Any, place: Any): String = when (l) { 1 -> "No será ${role} en ${place} y tendrá que esperar para volver a solicitarla."; else -> "They won't be ${role} at ${place}, and will have to wait before requesting it again." }
+            /** You rejected {name}'s request. */
+            fun rejectDone(name: Any): String = when (l) { 1 -> "Rechazaste la solicitud de ${name}."; else -> "You rejected ${name}'s request." }
+        }
+
         object Leave {
             /** Leave this role? */
             val title: String get() = when (l) { 1 -> "¿Dejar esta función?"; else -> "Leave this role?" }
@@ -1328,6 +1390,18 @@ object Texts {
             fun becauseStatus(problem: Any, status: Any): String = when (l) { 1 -> "${problem} (${status})."; else -> "${problem} (${status})." }
             /** We couldn't find that code. In the demo, only the codes you create here work. */
             val demoCodeNotFound: String get() = when (l) { 1 -> "No encontramos ese código. En la demostración solo sirven los que creas aquí mismo."; else -> "We couldn't find that code. In the demo, only the codes you create here work." }
+            /** We couldn't send your request */
+            val requestFailed: String get() = when (l) { 1 -> "No se pudo enviar tu solicitud"; else -> "We couldn't send your request" }
+            /** We couldn't send your request. You may have to wait before requesting it again, or your account doesn't have access yet. */
+            val requestForbidden: String get() = when (l) { 1 -> "No se pudo enviar tu solicitud. Puede que tengas que esperar para volver a pedirla o que tu cuenta todavía no tenga acceso."; else -> "We couldn't send your request. You may have to wait before requesting it again, or your account doesn't have access yet." }
+            /** We couldn't withdraw your request */
+            val withdrawFailed: String get() = when (l) { 1 -> "No se pudo retirar tu solicitud"; else -> "We couldn't withdraw your request" }
+            /** We couldn't approve the request */
+            val approveFailed: String get() = when (l) { 1 -> "No se pudo aprobar la solicitud"; else -> "We couldn't approve the request" }
+            /** We couldn't reject the request */
+            val rejectFailed: String get() = when (l) { 1 -> "No se pudo rechazar la solicitud"; else -> "We couldn't reject the request" }
+            /** {problem}: it was already answered or withdrawn, or you don't have permission. */
+            fun requestGone(problem: Any): String = when (l) { 1 -> "${problem}: ya la respondieron o la retiraron, o no tienes permiso."; else -> "${problem}: it was already answered or withdrawn, or you don't have permission." }
         }
     }
 

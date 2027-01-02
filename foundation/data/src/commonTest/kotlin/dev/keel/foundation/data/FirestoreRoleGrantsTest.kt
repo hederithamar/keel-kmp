@@ -21,6 +21,10 @@ import dev.keel.foundation.domain.RoleScope
 import dev.keel.foundation.domain.Roles
 import dev.keel.foundation.model.BranchRef
 import dev.keel.foundation.testing.FakeFirestore
+import dev.keel.foundation.testing.answerQueries
+import dev.keel.foundation.testing.FakeMyBranch
+import dev.keel.foundation.domain.RoleRequestState
+import dev.keel.foundation.domain.RoleRequest
 import dev.keel.foundation.testing.FakeRoles
 import dev.keel.foundation.testing.FakeSession
 import io.ktor.http.HttpStatusCode
@@ -303,5 +307,137 @@ class FirestoreRoleGrantsTest {
 
         store.denyWrites = io.ktor.http.HttpStatusCode.Forbidden
         assertEquals("No se pudo cambiar la función: no tienes permiso o ya no estaba vigente.", grants.change(cleo, RoleKinds.OWNER).message())
+    }
+
+    // ---------- Requesting a role and answering ----------
+
+    private val rita = FakeMyBranch(BranchRef("centro", "Centro viejo", "acme"), others = listOf(BranchRef("suelta", "Suelta")))
+    private val asking = FirestoreRoleGrants(store.rest, FakeSession(), roles, now = { store.now }, myBranch = rita)
+
+    private fun twoBranches() {
+        store.answerQueries()
+        store.put("branches/centro", fields("name" to str("Centro"), "organization" to str("acme")))
+        store.put("branches/suelta", fields("name" to str("Suelta")))
+    }
+
+    private fun requested(uid: String, branch: String = "centro", state: String = "pending", kind: String = RoleKinds.STAFF, organization: String = "acme") = store.put(
+        "branches/$branch/roleRequests/${uid}_$kind",
+        fields(
+            "uid" to str(uid), "kind" to str(kind), "name" to str(uid.replaceFirstChar { it.uppercase() }), "note" to str("Atiendo los sábados"),
+            "state" to str(state), "organization" to str(organization), "branch" to str(branch), "createdAt" to time(store.now),
+        ),
+    )
+
+    @Test
+    fun aRoleIsRequestedInTheBranchesTheyChoseAsTheServerHasThem() = runTest {
+        roles.roles = Roles()
+        twoBranches()
+        assertEquals(
+            listOf(GrantOption(RoleKinds.STAFF, centro), GrantOption(RoleKinds.STAFF, RolePlace(RoleScope.BRANCH, "suelta", "Suelta"))),
+            asking.requestable(),
+        )
+        // One that no longer exists is not offered, and without a branch there is nothing.
+        store.documents.remove("branches/suelta")
+        assertEquals(listOf("Centro"), asking.requestable().map { it.place.name })
+        rita.select(null)
+        assertTrue(asking.requestable().isEmpty())
+    }
+
+    @Test
+    fun aRequestCarriesExactlyWhatTheRulesAdmit() = runTest {
+        assertEquals(Outcome.Success(Unit), asking.request(GrantOption(RoleKinds.STAFF, centro), "  Empiezo el lunes  "))
+        val write = store.written("branches/centro/roleRequests/ana_staff")!!
+        assertNull(write.mask, "written whole: nothing remains of a previous one")
+        assertEquals(listOf("createdAt"), write.transforms)
+        // Without the branch's name: the rules do not admit it.
+        assertEquals(setOf("uid", "kind", "name", "note", "state", "organization", "branch"), write.fields.keys)
+        assertEquals("pending" to "Empiezo el lunes", write.fields.string("state") to write.fields.string("note"))
+
+        // Without a note it does not go, a long one is cut, and a branch of no organization names none.
+        asking.request(GrantOption(RoleKinds.STAFF, RolePlace(RoleScope.BRANCH, "suelta", "Suelta")), " ")
+        assertEquals(setOf("uid", "kind", "name", "state", "branch"), store.written("branches/suelta/roleRequests/ana_staff")!!.fields.keys)
+        asking.request(GrantOption(RoleKinds.STAFF, centro), "x".repeat(500))
+        assertEquals(RoleRequest.NOTE_MAX, store.fields("branches/centro/roleRequests/ana_staff")?.string("note")?.length)
+
+        store.denyWrites = HttpStatusCode.Forbidden
+        assertTrue("esperar" in asking.request(GrantOption(RoleKinds.STAFF, centro), "").message().orEmpty())
+    }
+
+    @Test
+    fun whatTheyRequestedIsReadWithItsPlaceAndCanBeWithdrawn() = runTest {
+        twoBranches()
+        requested("ana")
+        requested("rita")
+        val mine = asking.requests().single()
+        assertEquals(RoleRequest("ana", "Ana", RoleKinds.STAFF, centro, createdAt = store.now, note = "Atiendo los sábados"), mine)
+
+        assertEquals(Outcome.Success(Unit), asking.withdraw(mine))
+        assertEquals(listOf("state"), store.writes.last().mask)
+        assertEquals(RoleRequestState.WITHDRAWN, asking.requests().single().state)
+    }
+
+    @Test
+    fun anOwnerReviewsPlaceByPlaceAndWhoeverOperatesTheAppAllAtOnce() = runTest {
+        twoBranches()
+        requested("rita")
+        requested("leo", state = "rejected")
+        requested("ana")
+        requested("eva", branch = "suelta", organization = "")
+        val options = listOf(GrantOption(RoleKinds.STAFF, centro), GrantOption(RoleKinds.OWNER, RolePlace(RoleScope.ORGANIZATION, "acme", "Acme")))
+
+        // Their own is not for them to answer, and "owner" is not requested: it is not asked about.
+        assertEquals(listOf("rita"), grants.toReview(options).map { it.uid })
+        assertEquals(listOf("branches/centro:runQuery"), store.calls.filter { "runQuery" in it.path }.map { it.path })
+
+        roles.roles = Roles(admin = true)
+        store.calls.clear()
+        val all = grants.toReview(options)
+        assertEquals(setOf("rita" to "Centro", "eva" to "Suelta"), all.map { it.uid to it.place.name }.toSet())
+        assertEquals(1, store.calls.count { "runQuery" in it.path })
+        assertNull(all.single { it.uid == "eva" }.place.organization)
+
+        assertTrue(grants.toReview(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun approvingGivesTheRoleAndClosesTheRequestInOneCommit() = runTest {
+        twoBranches()
+        requested("rita")
+        val request = grants.toReview(listOf(GrantOption(RoleKinds.STAFF, centro))).single()
+
+        assertEquals(Outcome.Success(Unit), grants.approve(request))
+
+        val commit = store.commits.single()
+        assertEquals(listOf("branches/centro/roles/rita_staff", "branches/centro/roleRequests/rita_staff"), commit.map { it.path })
+        assertNull(commit[0].mask)
+        assertEquals(listOf("grantedAt"), commit[0].transforms)
+        assertEquals(
+            listOf("rita", "staff", "Rita", "active", "ana", "request", "acme", "centro", "Centro"),
+            listOf("uid", "kind", "name", "state", "grantedBy", "grantedVia", "organization", "branch", "branchName").map { commit[0].fields.string(it) },
+        )
+        assertEquals(listOf("state", "decidedBy", "decidedByName"), commit[1].mask)
+        assertEquals(listOf("decidedAt"), commit[1].transforms)
+        assertEquals("approved", store.fields("branches/centro/roleRequests/rita_staff")?.string("state"))
+    }
+
+    @Test
+    fun rejectingOnlyClosesTheRequestAndOneAlreadyAnsweredSaysSo() = runTest {
+        twoBranches()
+        requested("rita")
+        val request = grants.toReview(listOf(GrantOption(RoleKinds.STAFF, centro))).single()
+        assertEquals(Outcome.Success(Unit), grants.reject(request))
+        assertEquals("rejected" to "ana", store.fields("branches/centro/roleRequests/rita_staff").let { it?.string("state") to it?.string("decidedBy") })
+        assertNull(store.fields("branches/centro/roles/rita_staff"))
+
+        store.denyWrites = HttpStatusCode.Forbidden
+        assertEquals("No se pudo aprobar la solicitud: ya la respondieron o la retiraron, o no tienes permiso.", grants.approve(request).message())
+    }
+
+    @Test
+    fun withManyPlacesTheyAreAllOfferedNotOnlyTheFirstPage() = runTest {
+        roles.roles = Roles(admin = true)
+        store.answerQueries()
+        repeat(260) { store.put("branches/b${it.toString().padStart(3, '0')}", fields("name" to str("Sucursal $it"))) }
+        assertEquals(260, grants.options().count { it.kind == RoleKinds.STAFF })
     }
 }

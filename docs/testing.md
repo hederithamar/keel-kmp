@@ -131,6 +131,7 @@ Before writing an `object : SomethingRepository` inside a test, see whether it i
 | `FakeAuth` | `AuthRepository` | Signing in and signing up; `failWith` forces an error; `calls` says what was requested |
 | `FakeProfiles` | `UserProfileRepository` | A profile in memory |
 | `FakeRoles` | `RolesRepository` | The person's roles, set by hand; counts each `refresh` |
+| `FakeMyBranch` | `MyBranchRepository` | The branch the person chose and the others they visit; `fails` keeps it from being saved |
 | `FakeFeatureFlags` | `FeatureFlags` | Turning flags on and off |
 | `FakeFirestore` | The server | An in-memory Firestore that understands reads, writes and queries; `answerQueries()` answers queries from what is stored; `beforeAnswer` holds an answer halfway |
 | `MemoryDeviceStore` | `DeviceStore` | What is stored on the device |

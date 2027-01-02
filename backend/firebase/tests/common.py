@@ -102,11 +102,12 @@ def remove(token, path):
 
 
 def query(token, collection, where=None, parent="", all_descendants=False, order=None, select=None):
-    """(status, documents) of a `runQuery` over [collection]; [where] = (field, operator, value)."""
+    """(status, documents) of a `runQuery` over [collection]; [where] = (field, operator, value), or a
+    list of them that must all hold."""
     q = {"from": [{"collectionId": collection, **({"allDescendants": True} if all_descendants else {})}]}
     if where:
-        field, op, value = where
-        q["where"] = {"fieldFilter": {"field": {"fieldPath": field}, "op": op, "value": value}}
+        filters = [{"fieldFilter": {"field": {"fieldPath": field}, "op": op, "value": value}} for field, op, value in (where if isinstance(where, list) else [where])]
+        q["where"] = filters[0] if len(filters) == 1 else {"compositeFilter": {"op": "AND", "filters": filters}}
     if order:
         q["orderBy"] = [{"field": {"fieldPath": order}, "direction": "DESCENDING"}]
     if select:

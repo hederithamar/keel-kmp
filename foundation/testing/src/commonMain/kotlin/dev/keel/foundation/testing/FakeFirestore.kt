@@ -149,7 +149,7 @@ class FakeFirestore(projectId: String = "keel-test", token: String? = "token") {
                 apply(listOf(Write(path, false, body?.get("fields") as? JsonObject ?: JsonObject(emptyMap()), mask, null, emptyList())))
             }
             request.method == HttpMethod.Delete -> writing { apply(listOf(Write(path, true, JsonObject(emptyMap()), null, null, emptyList()))) }
-            else -> read(path)
+            else -> read(path, request.url.parameters["pageSize"]?.toIntOrNull(), request.url.parameters["pageToken"])
         }
     }
 
@@ -228,12 +228,18 @@ class FakeFirestore(projectId: String = "keel-test", token: String? = "token") {
         return JsonObject(fields + (key to FirestoreValue.map(inner)))
     }
 
-    private fun MockRequestHandleScope.read(path: String): HttpResponseData {
+    private fun MockRequestHandleScope.read(path: String, pageSize: Int?, pageToken: String?): HttpResponseData {
         documents[path]?.let { return json(document(path)) }
         // A collection: its direct documents.
         val children = documents.keys.filter { it.startsWith("$path/") && '/' !in it.removePrefix("$path/") }
         if (children.isEmpty() && path.count { it == '/' } % 2 == 1) return respond("{}", HttpStatusCode.NotFound)
-        return json(buildJsonObject { put("documents", buildJsonArray { children.sorted().forEach { add(document(it)) } }) })
+        // Page by page if asked that way: the token is the last document given.
+        val left = children.sorted().filter { pageToken == null || it > pageToken }
+        val page = if (pageSize == null) left else left.take(pageSize)
+        return json(buildJsonObject {
+            put("documents", buildJsonArray { page.forEach { add(document(it)) } })
+            if (page.size < left.size) put("nextPageToken", page.last())
+        })
     }
 
     private fun runQuery(parent: String, body: JsonObject): JsonArray =

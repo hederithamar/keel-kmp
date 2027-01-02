@@ -1,5 +1,14 @@
 package dev.keel.feature.roles.impl
 
+import dev.keel.feature.roles.api.RoleAsk
+import dev.keel.foundation.common.AppTime
+import dev.keel.foundation.common.CivilDate
+import dev.keel.foundation.domain.RoleRequest
+import dev.keel.foundation.domain.RoleRequestState
+import dev.keel.foundation.model.BranchRef
+import dev.keel.foundation.testing.FakeMyBranch
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import dev.keel.feature.roles.api.MyRole
 import dev.keel.foundation.domain.MemoryActiveRole
@@ -24,6 +33,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -50,7 +60,14 @@ class RolesViewModelTest {
         var redeemResult: Outcome<RoleHolding> = Outcome.Success(staff)
         val redeemed = mutableListOf<String>()
 
+        /** What a fresh read would bring, if it is not the same as [held]. */
+        var onServer: List<RoleHolding>? = null
+
         override suspend fun roles() = Roles(held = held, unreachable = unreachable)
+        override suspend fun refresh(): Roles {
+            onServer?.let { held = it }
+            return roles()
+        }
         var leaveResult: Outcome<Unit> = Outcome.Success(Unit)
         var offered = listOf(GrantOption(RoleKinds.STAFF, centro))
 
@@ -72,8 +89,30 @@ class RolesViewModelTest {
             if (leaveResult is Outcome.Success) held = held - holding
             return leaveResult
         }
-        override suspend fun members(place: RolePlace) = people.filter { it.place == place }
+        var beforeMembers: suspend () -> Unit = {}
+        override suspend fun members(place: RolePlace): List<RoleMember> = people.filter { it.place == place }.also { beforeMembers() }
         var changeable = mapOf<RoleMember, List<String>>()
+
+        var requestable = emptyList<GrantOption>()
+        var mine = emptyList<RoleRequest>()
+        var waiting = emptyList<RoleRequest>()
+        var answerResult: Outcome<Unit> = Outcome.Success(Unit)
+        val sent = mutableListOf<Pair<GrantOption, String>>()
+
+        override suspend fun requestable() = requestable
+        override suspend fun requests() = mine
+        override suspend fun request(option: GrantOption, note: String): Outcome<Unit> {
+            sent += option to note
+            if (answerResult is Outcome.Success) mine = mine + RoleRequest("ana", "Ana", option.kind, option.place, createdAt = Clock.System.now())
+            return answerResult
+        }
+        override suspend fun withdraw(request: RoleRequest): Outcome<Unit> {
+            if (answerResult is Outcome.Success) mine = mine.map { if (it == request) it.copy(state = RoleRequestState.WITHDRAWN) else it }
+            return answerResult
+        }
+        override suspend fun toReview(options: List<GrantOption>) = waiting
+        override suspend fun approve(request: RoleRequest) = answerResult
+        override suspend fun reject(request: RoleRequest) = answerResult
         var changeResult: Outcome<RoleMember>? = null
 
         override suspend fun changes(member: RoleMember) = changeable[member].orEmpty()
@@ -86,8 +125,9 @@ class RolesViewModelTest {
     }
 
     private val active = MemoryActiveRole()
+    private val branch = FakeMyBranch()
 
-    private fun viewModel() = RolesViewModel(backend, backend, active)
+    private fun viewModel() = RolesViewModel(backend, backend, active, branch)
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -301,5 +341,142 @@ class RolesViewModelTest {
         assertEquals(listOf(cleo), vm.state.value.members)
         assertEquals(mapOf(cleo to listOf(RoleKinds.OWNER)), vm.state.value.changes)
         assertEquals("No se pudo cambiar la función: no tienes permiso o ya no estaba vigente.", vm.state.value.message)
+    }
+
+    private val asksStaff = GrantOption(RoleKinds.STAFF, centro)
+
+    private fun ritas() = RoleRequest("rita", "Rita", RoleKinds.STAFF, centro, createdAt = Clock.System.now(), note = "Atiendo los sábados")
+
+    @Test
+    fun aRoleIsRequestedSeenWaitingAndWithdrawn() {
+        backend.held = emptyList()
+        branch.selected.value = BranchRef("centro", "Centro", "acme")
+        backend.requestable = listOf(asksStaff)
+        val vm = viewModel()
+        val ask = vm.state.value.asks.single()
+        assertTrue(ask.open && !ask.pending)
+        assertEquals("Centro", askDetail(ask))
+
+        vm.request(ask, "Hola")
+        assertEquals(listOf(asksStaff to "Hola"), backend.sent)
+        val waiting = vm.state.value.asks.single()
+        assertTrue(waiting.pending && !waiting.open)
+        assertEquals("Centro · esperando respuesta", askDetail(waiting))
+        assertEquals("Solicitud enviada.", vm.state.value.message)
+
+        vm.withdraw(waiting)
+        val withdrawn = vm.state.value.asks.single()
+        assertFalse(withdrawn.open || withdrawn.pending)
+        assertTrue(askDetail(withdrawn).startsWith("Centro · la retiraste · puedes volver a solicitarla desde el "))
+    }
+
+    @Test
+    fun afterTheWaitItCanBeRequestedAgain() {
+        backend.held = emptyList()
+        backend.requestable = listOf(asksStaff)
+        val before = ritas().copy(uid = "ana", createdAt = Clock.System.now() - 40.days, state = RoleRequestState.REJECTED)
+        backend.mine = listOf(before.copy(decidedAt = Clock.System.now() - 2.days))
+        val waits = viewModel().state.value.asks.single()
+        assertFalse(waits.open)
+        assertTrue("por ahora no se aprobó" in askDetail(waits))
+
+        backend.mine = listOf(before.copy(decidedAt = Clock.System.now() - 31.days))
+        val again = viewModel().state.value.asks.single()
+        assertTrue(again.open)
+        assertEquals("Centro", askDetail(again))
+    }
+
+    @Test
+    fun theWaitIsSaidWithItsDayAndTime() {
+        val until = Instant.fromEpochSeconds(AppTime.startOfDay(CivilDate.epochDay(2027, 2, 3)) + 15 * 3600 + 29 * 60 + 30)
+        val ask = RoleAsk(RoleKinds.STAFF, centro, ritas().copy(state = RoleRequestState.REJECTED), againAt = until)
+        // The next whole minute: at the time it says, it is already possible.
+        assertEquals("Centro · por ahora no se aprobó · puedes volver a solicitarla desde el 3 de febrero, 3:30 p. m.", askDetail(ask))
+    }
+
+    @Test
+    fun withoutABranchItSaysToChooseOneAndChoosingItBringsWhatCanBeRequested() {
+        backend.held = emptyList()
+        val vm = viewModel()
+        assertTrue(vm.state.value.branchMissing)
+        backend.requestable = listOf(asksStaff)
+        branch.selected.value = BranchRef("centro", "Centro", "acme")
+        assertFalse(vm.state.value.branchMissing)
+        assertEquals(listOf(centro), vm.state.value.asks.map { it.place })
+    }
+
+    @Test
+    fun whoCanGiveTheRoleIsNotSentToChooseABranch() = assertFalse(viewModel().state.value.branchMissing)
+
+    @Test
+    fun oneThatWaitsStaysInSightAfterChangingBranches() {
+        backend.held = emptyList()
+        backend.mine = listOf(ritas().copy(uid = "ana"))
+        assertTrue(viewModel().state.value.asks.single().pending)
+    }
+
+    @Test
+    fun whenItIsApprovedTheRolesAreReadAgain() {
+        backend.held = emptyList()
+        backend.mine = listOf(ritas().copy(uid = "ana", state = RoleRequestState.APPROVED))
+        // The phone still remembers the old ones; the server already has the new one.
+        val granted = RoleHolding(RoleKinds.STAFF, organization = "acme", branch = BranchRef("centro", "Centro", "acme"))
+        backend.onServer = listOf(granted)
+        assertEquals(listOf(granted), viewModel().state.value.held.map { it.holding })
+    }
+
+    @Test
+    fun approvingARequestMovesThePersonToWhoHasRoles() {
+        backend.waiting = listOf(ritas())
+        val vm = viewModel()
+        vm.approve(vm.state.value.toReview.single())
+        assertTrue(vm.state.value.toReview.isEmpty())
+        assertEquals(listOf("Zoe", "Rita"), vm.state.value.members.map { it.name })
+        assertEquals("Rita ahora es Personal.", vm.state.value.message)
+    }
+
+    @Test
+    fun rejectingARequestTakesItOffTheListAndGivesNothing() {
+        backend.waiting = listOf(ritas())
+        val vm = viewModel()
+        vm.reject(vm.state.value.toReview.single())
+        assertTrue(vm.state.value.toReview.isEmpty())
+        assertEquals(listOf(zoe), vm.state.value.members)
+        assertEquals("Rechazaste la solicitud de Rita.", vm.state.value.message)
+    }
+
+    @Test
+    fun anAnswerThatFailsSaysWhyAndAsksForTheListAgain() {
+        backend.waiting = listOf(ritas())
+        val vm = viewModel()
+        backend.answerResult = Outcome.Failure(AppError.Unknown(IllegalStateException("Ya la respondieron.")))
+        backend.waiting = emptyList()
+        vm.approve(vm.state.value.toReview.single())
+        assertEquals("Ya la respondieron.", vm.state.value.message)
+        assertTrue(vm.state.value.toReview.isEmpty())
+        assertEquals(listOf(zoe), vm.state.value.members)
+    }
+
+    @Test
+    fun withoutANetworkWhatWasThereStays() {
+        backend.waiting = listOf(ritas())
+        val vm = viewModel()
+        backend.answerResult = Outcome.Failure(AppError.Network)
+        backend.waiting = emptyList()
+        vm.reject(vm.state.value.toReview.single())
+        assertEquals(1, vm.state.value.toReview.size)
+    }
+
+    @Test
+    fun whatIsAnsweredWhileTheRestLoadsIsNotLost() {
+        backend.waiting = listOf(ritas())
+        val answer = CompletableDeferred<Unit>()
+        backend.beforeMembers = { answer.await() }
+        val vm = viewModel()
+        // The request is already there; who has roles is still on its way.
+        vm.approve(vm.state.value.toReview.single())
+        answer.complete(Unit)
+        assertEquals(listOf("Zoe", "Rita"), vm.state.value.members.map { it.name })
+        assertFalse(vm.state.value.busy)
     }
 }

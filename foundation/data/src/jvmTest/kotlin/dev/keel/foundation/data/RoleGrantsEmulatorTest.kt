@@ -19,6 +19,8 @@ import dev.keel.foundation.domain.RolePlace
 import dev.keel.foundation.domain.RoleScope
 import dev.keel.foundation.model.BranchRef
 import dev.keel.foundation.model.User
+import dev.keel.foundation.domain.RoleRequestState
+import dev.keel.foundation.testing.FakeMyBranch
 import dev.keel.foundation.testing.FakeSession
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -33,6 +35,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -69,7 +72,8 @@ class RoleGrantsEmulatorTest {
             override suspend fun accessToken() = token(uid)
         })
         val roles = FirestoreRolesRepository(rest, session, MapSettings())
-        val grants = FirestoreRoleGrants(rest, session, roles)
+        val branch = FakeMyBranch()
+        val grants = FirestoreRoleGrants(rest, session, roles, myBranch = branch)
     }
 
     /** An unsigned token, which the emulator accepts: with the email confirmed, like someone who already signed in to the app. */
@@ -82,8 +86,12 @@ class RoleGrantsEmulatorTest {
     }
 
     /** With the emulator's owner permissions (bypassing the rules): what the console does in production. */
-    private fun seed(path: String, vararg fields: Pair<String, String>) {
-        val body = fields.joinToString(",", """{"fields":{""", "}}") { (k, v) -> """"$k":{"stringValue":"$v"}""" }
+    private fun seed(path: String, vararg fields: Pair<String, String>) =
+        seedFields(path, fields.joinToString(",") { (k, v) -> """"$k":{"stringValue":"$v"}""" })
+
+    /** The same, with the [fields] already in Firestore's format. */
+    private fun seedFields(path: String, fields: String) {
+        val body = """{"fields":{$fields}}"""
         val request = HttpRequest.newBuilder(URI("http://$host/v1/projects/$PROJECT/databases/(default)/documents/$path"))
             .header("Authorization", "Bearer owner").header("Content-Type", "application/json")
             .method("PATCH", HttpRequest.BodyPublishers.ofString(body)).build()
@@ -215,6 +223,73 @@ class RoleGrantsEmulatorTest {
             assertTrue(admin.grants.changes(changed).isEmpty())
             admin.grants.change(changed, RoleKinds.CLIENT).value()
             assertEquals(listOf(RoleHolding(RoleKinds.CLIENT, organization = "emu2-acme")), cleo.roles.refresh().held)
+        }
+    }
+
+    /** Chooses [branch] as theirs: in the app and in their profile, which is where the rules look. */
+    private suspend fun Person.choose(branch: BranchRef) {
+        this.branch.select(branch)
+        val organization = branch.organization?.let { ""","organization":{"stringValue":"$it"}""" }.orEmpty()
+        seedFields("users/$uid", """"branch":{"mapValue":{"fields":{"id":{"stringValue":"${branch.id}"},"name":{"stringValue":"${branch.name}"}$organization}}}""")
+    }
+
+    @Test
+    fun requestingARoleAndAnsweringAgainstTheRealRules() {
+        if (host == null) return
+        runBlocking {
+            val admin = Person("emu3-admin", "Admin")
+            val olga = Person("emu3-olga", "Olga")
+            val rita = Person("emu3-rita", "Rita")
+            val leo = Person("emu3-leo", "Leo")
+            listOf(admin, olga, rita, leo).forEach { seed("betaTesters/${it.uid}", "uid" to it.uid) }
+            seed("admins/${admin.uid}", "uid" to admin.uid)
+            seed("organizations/emu3-acme", "name" to "Acme")
+            seed("branches/emu3-centro", "name" to "Centro", "organization" to "emu3-acme")
+            seed("branches/emu3-suelta", "name" to "Suelta")
+            val acme = RolePlace(RoleScope.ORGANIZATION, "emu3-acme", "Acme")
+            val centro = BranchRef("emu3-centro", "Centro", "emu3-acme")
+            olga.grants.redeem(admin.grants.invite(GrantOption(RoleKinds.OWNER, acme)).value().code).value()
+
+            // Rita chooses her branch and requests to be staff there; before choosing, there is nothing to request.
+            assertTrue(rita.grants.requestable().isEmpty())
+            rita.choose(centro)
+            val option = rita.grants.requestable().single()
+            assertEquals(RoleKinds.STAFF to "Centro", option.kind to option.place.name)
+            rita.grants.request(option, "Atiendo los sábados").value()
+            assertEquals(RoleRequestState.PENDING, rita.grants.requests().single().state)
+            assertTrue("esperar" in rita.grants.request(option).message().orEmpty(), "twice in a row is not possible")
+
+            // The owner sees it, with its note; Leo, who gives nothing, does not, and cannot approve it either.
+            val toOlga = olga.grants.toReview(olga.grants.options()).single()
+            assertEquals(listOf("Rita", "Centro", "Atiendo los sábados"), listOf(toOlga.name, toOlga.place.name, toOlga.note))
+            assertTrue(leo.grants.toReview(listOf(option)).isEmpty())
+            assertTrue("no tienes permiso" in leo.grants.approve(toOlga).message().orEmpty())
+            assertTrue("no tienes permiso" in rita.grants.approve(toOlga).message().orEmpty(), "nor does she approve her own")
+
+            // She approves it: Rita has the role and there is nothing left to answer.
+            olga.grants.approve(toOlga).value()
+            val staff = RoleHolding(RoleKinds.STAFF, organization = "emu3-acme", branch = centro)
+            assertEquals(listOf(staff), rita.roles.refresh().held)
+            assertEquals(RoleRequestState.APPROVED, rita.grants.requests().single().state)
+            assertTrue(rita.grants.requestable().isEmpty())
+            assertTrue(olga.grants.toReview(olga.grants.options()).isEmpty())
+            assertTrue("ya la respondieron" in olga.grants.reject(toOlga).message().orEmpty())
+
+            // Leo requests it in a branch of no organization: only whoever operates the app can answer. He withdraws his first one.
+            leo.choose(centro)
+            leo.grants.request(leo.grants.requestable().single()).value()
+            leo.grants.withdraw(leo.grants.requests().single()).value()
+            assertTrue(olga.grants.toReview(olga.grants.options()).isEmpty())
+            leo.choose(BranchRef("emu3-suelta", "Suelta"))
+            leo.grants.request(leo.grants.requestable().single()).value()
+            assertTrue(olga.grants.toReview(olga.grants.options()).isEmpty())
+            val toAdmin = admin.grants.toReview(admin.grants.options()).single { it.uid == leo.uid }
+            assertEquals("Suelta" to null, toAdmin.place.name to toAdmin.place.organization)
+            admin.grants.reject(toAdmin).value()
+            assertTrue(leo.roles.refresh().isEmpty)
+            val rejected = leo.grants.requests().single { it.place.id == "emu3-suelta" }
+            assertEquals(RoleRequestState.REJECTED, rejected.state)
+            assertEquals(rejected.decidedAt!! + 30.days, rejected.againAt)
         }
     }
 }

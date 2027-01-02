@@ -67,7 +67,8 @@ invites/{code}                       single-use codes (for app access and for a 
   - with a **code** created by whoever can grant it (`granted_by`) and redeemed by the person;
   - **by themselves**, the roles that say `granted_by = ["self"]` (e.g. customer);
   - **by requesting it** from the app (`requestable = true`) so whoever grants it approves it. Only someone who chose
-    that branch (or a branch of that organization) in their profile can request it.
+    that branch (or a branch of that organization) in their profile can request it. Approving it grants the role and
+    closes the request in a single commit. Requesting again has a wait (`[requests]` in the catalog).
   - **by changing it**: for someone who already has a role in a place, whoever can grant the new one (`granted_by`) and
     remove the old one (`revoked_by`) changes it for another one **in that same place**, in a single commit that grants
     one and removes the other (`grantedVia: change`, `replaces`). It is the only way a role reaches someone without the
@@ -83,6 +84,9 @@ invites/{code}                       single-use codes (for app access and for a 
   (`FirestoreRolesRepository`) and caches them for 12 h; if the server rejects something, it reads them again.
 - The "My roles" screen creates and redeems codes, and changes and removes roles with `FirestoreRoleGrants`. To know
   which places to offer, it queries `branches` by `organization` and `groups` by `organization` or `branch`.
+- It lists the requests to answer place by place, by `kind` and `state`: the rules need the `kind` in the query to know who
+  grants it, and reject whole a query they cannot prove. Whoever operates the app asks for all of them at once, by `state`;
+  that one needs the index in `firestore.indexes.json` (`firebase deploy --only firestore`).
 
 ## Cloud Functions
 

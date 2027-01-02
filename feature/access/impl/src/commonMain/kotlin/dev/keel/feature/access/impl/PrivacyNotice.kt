@@ -16,10 +16,10 @@ import dev.keel.foundation.common.AppIdentity
  */
 object PrivacyNotice {
     /** Today's text (date `YYYY-MM-DD`; if there are two on the same day, `.2` … `.9`). */
-    const val VERSION = "2026-12-16"
+    const val VERSION = "2027-01-01"
 
     /** The minimum accepted to continue without being asked again. */
-    const val REQUIRED = "2026-12-16"
+    const val REQUIRED = "2027-01-01"
 
     /** Whether whoever accepted [accepted] can continue without accepting again (versions are compared as dates). */
     fun accepted(accepted: String?): Boolean = accepted != null && accepted >= REQUIRED
@@ -42,6 +42,7 @@ object PrivacyNotice {
             Texts.Access.Privacy.summaryActivity,
             Texts.Access.Privacy.summaryAnnouncements,
             Texts.Access.Privacy.summaryAnalytics,
+            Texts.Access.Privacy.summaryRequests,
             Texts.Access.Privacy.summaryNoSale,
             Texts.Access.Privacy.summaryDelete,
         )

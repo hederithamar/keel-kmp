@@ -165,8 +165,8 @@ you forget). One per screen, and each is separate: replace only the ones you wan
    `AppleSignInButton`). Keep the link to the privacy notice in view too (`PrivacyLink`, or yours to `PrivacyPolicy.URL`).
 4. A screen takes the whole window, behind the system bars and the keyboard: leave them room (`safeDrawingPadding()`), and
    `LightStatusBarIcons` if the top is dark. A step goes inside what `OnboardingDesign` draws: call `step(modifier)` once.
-5. What cannot be undone happens when you call its action: in My roles, leaving, removing and cancelling ask first in the base's
-   screen, and yours has to do it too.
+5. What cannot be undone happens when you call its action: in My roles, leaving, removing, cancelling, withdrawing a request and
+   rejecting someone's ask first in the base's screen, and yours has to do it too.
 6. With a `ProfileDesign`, Profile is no longer assembled by the server (`screens/perfil.json`): the order is yours, and the options
    are the same ones. The sign-in campaigns (`config/auth.json`) are drawn by the base's sign-in only.
 7. A step of yours that wants the progress and "skip" inside its own page reads them from `LocalStepControls`.

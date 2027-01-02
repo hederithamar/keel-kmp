@@ -245,7 +245,11 @@ own (the ones the catalog allows) or by requesting it for approval: the details 
 **Profile › My roles** (`feature/roles`) is the screen: what you have and what it allows, redeeming a code and, if
 one of your roles lets you grant others, creating a code for someone (shared through the share sheet), changing
 someone's role and removing whoever no longer belongs. The places it offers come from what exists: the branches of
-your organization, the groups of your branch. Everything goes through `RoleGrants` (`foundation/domain`):
+your organization, the groups of your branch. It also works the other way around: whoever chose a branch requests there
+the roles the catalog marks as `requestable` (today, staff), with a note, sees how it goes and can withdraw it; whoever can
+give that role sees the request in the same screen and approves or rejects it. To request again there is a wait
+(`[requests]` in `config/roles.toml`). Choosing a branch comes with the optional module
+[`branches`](extras/branches/README.md). Everything goes through `RoleGrants` (`foundation/domain`):
 `FirestoreRoleGrants` with a backend, and with the fake backend an in-memory demo (`DemoRoles`: the demo account owns
 a sample organization) to try the screen without connecting anything. An app that does not grant roles removes
 `rolesScreen` and `onOpenRoles` from `KeelApp.kt` and the row disappears from Profile.
@@ -383,10 +387,8 @@ also `python3 -I tools/test_setup.py --thorough` and the end-to-end flows (`tool
 
 ## What's missing
 
-- **Roles, next**: in the app, **requesting** a role and **approving** requests (the rules already enforce it, but
-  requesting one requires having chosen a branch, which the optional module `branches` brings), opening
-  organizations, branches and groups (today they are created in the Firebase console) and renewing roles that
-  expire.
+- **Roles, next**: opening organizations, branches and groups from the app (today they are created in the Firebase
+  console) and renewing roles that expire.
 - **Backend, next**: testing the rules and functions exactly as Keel ships them against a real Firebase project (ID7
   deploys its own version of them; these, emulator only), what Hosting publishes (screens, configuration, branch
   directory) and a guard for deploying per environment.

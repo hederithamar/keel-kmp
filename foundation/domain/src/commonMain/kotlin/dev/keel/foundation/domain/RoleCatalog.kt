@@ -171,5 +171,9 @@ object RoleCatalog {
     /** The permissions no role carries: admin only (`admin_only` in the catalog). */
     val adminOnly: List<String> = listOf("content.purge", "sections.manage", "access.invite", "account.delete")
 
+    /** Days before requesting a role again (`[requests]` in the catalog): after any request, and after a rejection. */
+    const val REQUEST_WAIT_DAYS: Int = 1
+    const val REJECTED_WAIT_DAYS: Int = 30
+
     fun of(kind: String): RoleSpec? = all.firstOrNull { it.kind == kind }
 }

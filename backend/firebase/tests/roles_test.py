@@ -155,6 +155,26 @@ allowed("Rita requests to be staff of her branch", commit(rita_t, write(request_
 allowed("sees her request", read(rita_t, request_path))
 allowed("whoever can grant it sees it", read(olga_t, request_path))
 denied("whoever cannot grant it does not see it", read(saul_t, request_path))
+
+# The list the app shows to whoever reviews: by place and kind (the rules need the kind to know who grants it); whoever
+# operates the app asks for all of them at once. A query the rules cannot prove is rejected whole, it does not filter.
+waiting = [("kind", "EQUAL", s("staff")), ("state", "EQUAL", s("pending"))]
+def pending_at(token, branch="centro", where=waiting):
+    return query(token, "roleRequests", where, parent=f"branches/{branch}")
+def who(docs): return [d["fields"]["name"]["stringValue"] for d in docs]
+status, docs = pending_at(olga_t)
+allowed("the owner lists what is pending in her branch", status)
+check("and Rita is there", who(docs), ["Rita"])
+denied("staff do not list it: they do not grant that role", pending_at(saul_t)[0])
+denied("nor does whoever asked: they only see their own", pending_at(rita_t)[0])
+denied("nor the owner in a branch of another organization", pending_at(olga_t, "lejos")[0])
+status, docs = query(admin_t, "roleRequests", ("state", "EQUAL", s("pending")), all_descendants=True)
+allowed("whoever operates the app lists what is pending everywhere", status)
+check("and Rita is there too", who(docs), ["Rita"])
+denied("the owner does not list everyone's", query(olga_t, "roleRequests", ("state", "EQUAL", s("pending")), all_descendants=True)[0])
+status, docs = query(rita_t, "roleRequests", ("uid", "EQUAL", s(rita)), all_descendants=True)
+allowed("each person lists their own", status)
+check("only theirs", who(docs), ["Rita"])
 decide = lambda by, state: write(request_path, {"state": s(state), "decidedBy": s(by)}, mask=["state", "decidedBy"], stamps=["decidedAt"])
 grant = lambda by: write(f"branches/centro/roles/{rita}_staff", role_fields(rita, "staff", CENTRO, "request", by, name="Rita"), stamps=["grantedAt"])
 denied("whoever cannot grant it does not approve it", commit(saul_t, decide(saul, "approved"), grant(saul)))

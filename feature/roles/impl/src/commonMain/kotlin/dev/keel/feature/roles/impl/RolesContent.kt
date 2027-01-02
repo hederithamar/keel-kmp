@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.keel.feature.roles.api.MyRole
+import dev.keel.feature.roles.api.RoleAsk
 import dev.keel.feature.roles.api.RolesActions
 import dev.keel.feature.roles.api.RolesState
 import dev.keel.feature.roles.api.RolesTags
@@ -56,6 +57,10 @@ import dev.keel.foundation.domain.RoleCatalog
 import dev.keel.foundation.domain.RoleGrants
 import dev.keel.foundation.domain.RoleInvite
 import dev.keel.foundation.domain.RoleMember
+import dev.keel.foundation.domain.RoleRequest
+import dev.keel.foundation.domain.RoleRequestState
+import dev.keel.foundation.common.AppTime
+import dev.keel.foundation.common.SpanishCalendar
 
 /** The base's My roles. A project can bring its own (`RolesDesign`). */
 @Composable
@@ -65,6 +70,9 @@ internal fun RolesContent(state: RolesState, actions: RolesActions) {
     var removing by remember { mutableStateOf<RoleMember?>(null) }
     var changing by remember { mutableStateOf<RoleMember?>(null) }
     var cancelling by remember { mutableStateOf<RoleInvite?>(null) }
+    var asking by remember { mutableStateOf<RoleAsk?>(null) }
+    var withdrawing by remember { mutableStateOf<RoleAsk?>(null) }
+    var rejecting by remember { mutableStateOf<RoleRequest?>(null) }
     val currentActions by rememberUpdatedState(actions)
 
     LaunchedEffect(state.message) {
@@ -91,6 +99,15 @@ internal fun RolesContent(state: RolesState, actions: RolesActions) {
         ) {
             item(key = "tuyas-titulo") { SectionTitle(Texts.Roles.yours) }
             item(key = "tuyas") { HeldRoles(state, onChoose = actions.onChoose, onLeave = { leaving = it }) }
+            if (state.toReview.isNotEmpty()) {
+                item(key = "revisar-titulo") { SectionTitle(Texts.Roles.Review.title) }
+                item(key = "revisar") { ToReview(state, actions.onApprove, onReject = { rejecting = it }) }
+            }
+            val chooseBranch = actions.onChooseBranch.takeIf { state.branchMissing }
+            if (state.asks.isNotEmpty() || chooseBranch != null) {
+                item(key = "pedir-titulo") { SectionTitle(Texts.Roles.Request.title) }
+                item(key = "pedir") { Asks(state, onRequest = { asking = it }, onWithdraw = { withdrawing = it }, onChooseBranch = chooseBranch) }
+            }
             item(key = "canjear-titulo") { SectionTitle(Texts.Roles.redeemTitle) }
             item(key = "canjear") { RedeemCode(state, actions.onCode, actions.onRedeem) }
             if (state.options.isNotEmpty()) {
@@ -161,7 +178,55 @@ internal fun RolesContent(state: RolesState, actions: RolesActions) {
             },
         )
     }
+    RequestDialogs(asking, withdrawing, rejecting, actions) {
+        asking = null
+        withdrawing = null
+        rejecting = null
+    }
     state.invite?.let { InviteDialog(it, onDismiss = actions.onInviteShown, onShare = actions.onShare) }
+}
+
+/** What is asked before sending a request, withdrawing it or rejecting someone's. */
+@Composable
+private fun RequestDialogs(asking: RoleAsk?, withdrawing: RoleAsk?, rejecting: RoleRequest?, actions: RolesActions, onClose: () -> Unit) {
+    asking?.let { ask ->
+        AskDialog(
+            ask = ask,
+            onDismiss = onClose,
+            onSend = { note ->
+                onClose()
+                actions.onRequest(ask, note)
+            },
+        )
+    }
+    withdrawing?.let { ask ->
+        KeelDialog(
+            onDismiss = onClose,
+            title = Texts.Roles.Request.withdrawTitle,
+            text = Texts.Roles.Request.withdrawText,
+            confirmLabel = Texts.Roles.Request.withdraw,
+            dismissLabel = Texts.Common.cancel,
+            destructive = true,
+            onConfirm = {
+                onClose()
+                actions.onWithdraw(ask)
+            },
+        )
+    }
+    rejecting?.let { request ->
+        KeelDialog(
+            onDismiss = onClose,
+            title = Texts.Roles.Review.rejectTitle(request.name),
+            text = Texts.Roles.Review.rejectText(request.kind.roleName(), request.place.name),
+            confirmLabel = Texts.Roles.Review.reject,
+            dismissLabel = Texts.Common.cancel,
+            destructive = true,
+            onConfirm = {
+                onClose()
+                actions.onReject(request)
+            },
+        )
+    }
 }
 
 /** What the person holds, or why nothing is shown. */
@@ -196,6 +261,96 @@ private fun HeldRoles(state: RolesState, onChoose: (MyRole) -> Unit, onLeave: (M
 /** What the role allows and, if it is the one they are in, it says so first. */
 internal fun heldSubtitle(role: MyRole): String? =
     (listOfNotNull(Texts.Roles.youAreHere.takeIf { role.here }) + role.abilities).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+/** What others requested: who, what and their note, with the two answers below (the note needs the whole width). */
+@Composable
+private fun ToReview(state: RolesState, onApprove: (RoleRequest) -> Unit, onReject: (RoleRequest) -> Unit) {
+    KeelPanel {
+        state.toReview.forEachIndexed { i, request ->
+            if (i > 0) KeelDivider()
+            KeelListRow(
+                title = request.name,
+                subtitle = listOfNotNull(
+                    Texts.Roles.pendingRow(request.kind.roleName(), request.place.name),
+                    request.note?.let { Texts.Roles.Review.quoted(it) },
+                ).joinToString("\n"),
+            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { onReject(request) }, enabled = !state.busy, modifier = Modifier.testTag(RolesTags.REJECT)) { Text(Texts.Roles.Review.reject) }
+                TextButton(onClick = { onApprove(request) }, enabled = !state.busy, modifier = Modifier.testTag(RolesTags.APPROVE)) { Text(Texts.Roles.Review.approve) }
+            }
+        }
+    }
+}
+
+/** What the person can request and how what they requested stands; without a branch, the way to choose it ([onChooseBranch]). */
+@Composable
+private fun Asks(state: RolesState, onRequest: (RoleAsk) -> Unit, onWithdraw: (RoleAsk) -> Unit, onChooseBranch: (() -> Unit)?) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Note(if (onChooseBranch != null) Texts.Roles.Request.branchFirst else Texts.Roles.Request.help)
+        if (onChooseBranch != null) {
+            KeelButton(ButtonModel(Texts.Roles.Request.chooseBranch), onClick = onChooseBranch, modifier = Modifier.testTag(RolesTags.CHOOSE_BRANCH))
+        }
+        if (state.asks.isNotEmpty()) {
+            KeelPanel {
+                state.asks.forEachIndexed { i, ask ->
+                    if (i > 0) KeelDivider()
+                    KeelListRow(
+                        title = ask.kind.roleName(),
+                        subtitle = askDetail(ask),
+                        trailing = {
+                            when {
+                                ask.pending -> TextButton(onClick = { onWithdraw(ask) }, enabled = !state.busy, modifier = Modifier.testTag(RolesTags.WITHDRAW)) {
+                                    Text(Texts.Roles.Request.withdraw)
+                                }
+                                ask.open -> TextButton(onClick = { onRequest(ask) }, enabled = !state.busy, modifier = Modifier.testTag(RolesTags.REQUEST)) {
+                                    Text(Texts.Roles.Request.action)
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** "Downtown · not approved for now · you can request it again from February 1, 9:00 AM": only what applies. */
+internal fun askDetail(ask: RoleAsk): String = listOfNotNull(
+    ask.place.name,
+    when {
+        ask.pending -> Texts.Roles.Request.waiting
+        ask.open -> null
+        ask.request?.state == RoleRequestState.REJECTED -> Texts.Roles.Request.rejected
+        ask.request?.state == RoleRequestState.WITHDRAWN -> Texts.Roles.Request.withdrawn
+        else -> null
+    },
+    ask.againAt?.let {
+        // The next whole minute: at the one it says, it can already be requested.
+        val at = it.epochSeconds + SECONDS_PER_MINUTE
+        Texts.Roles.Request.again(SpanishCalendar.dayAndMonth(AppTime.day(at)), SpanishCalendar.time((AppTime.secondOfDay(at) / SECONDS_PER_MINUTE).toInt()))
+    },
+).joinToString(" · ")
+
+/** Request a role, with a note for whoever reviews it. */
+@Composable
+private fun AskDialog(ask: RoleAsk, onDismiss: () -> Unit, onSend: (String) -> Unit) {
+    var note by remember(ask) { mutableStateOf("") }
+    KeelDialog(
+        onDismiss = onDismiss,
+        title = Texts.Roles.Request.askTitle(ask.kind.roleName(), ask.place.name),
+        confirmLabel = Texts.Roles.Request.send,
+        dismissLabel = Texts.Common.cancel,
+        onConfirm = { onSend(note) },
+    ) {
+        KeelTextField(
+            TextFieldModel(label = Texts.Roles.Request.note, value = note, multiline = true),
+            onValueChange = { note = it.take(RoleRequest.NOTE_MAX) },
+            modifier = Modifier.fillMaxWidth().testTag("roles.request-note"),
+        )
+        Note(Texts.Roles.Request.noteLeft(note.length, RoleRequest.NOTE_MAX))
+    }
+}
 
 /** The codes the person gave and nobody has redeemed: to remember who is still missing, or to cancel one. */
 @Composable
@@ -246,8 +401,9 @@ private fun RedeemCode(state: RolesState, onCode: (String) -> Unit, onRedeem: ()
 private fun GrantOptions(state: RolesState, onInvite: (GrantOption) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Note(Texts.Roles.giveHelp(RoleGrants.INVITE_DAYS))
+        var shown by remember { mutableStateOf(ROWS) }
         KeelPanel {
-            state.options.forEachIndexed { i, option ->
+            state.options.take(shown).forEachIndexed { i, option ->
                 if (i > 0) KeelDivider()
                 KeelListRow(
                     title = option.kind.roleName(),
@@ -259,14 +415,16 @@ private fun GrantOptions(state: RolesState, onInvite: (GrantOption) -> Unit) {
                     },
                 )
             }
+            if (state.options.size > shown) SeeMore { shown += ROWS }
         }
     }
 }
 
 @Composable
 private fun Members(state: RolesState, onRemove: (RoleMember) -> Unit, onChange: (RoleMember) -> Unit) {
+    var shown by remember { mutableStateOf(ROWS) }
     KeelPanel {
-        state.members.forEachIndexed { i, member ->
+        state.members.take(shown).forEachIndexed { i, member ->
             if (i > 0) KeelDivider()
             KeelListRow(
                 title = member.name,
@@ -284,6 +442,7 @@ private fun Members(state: RolesState, onRemove: (RoleMember) -> Unit, onChange:
                 },
             )
         }
+        if (state.members.size > shown) SeeMore { shown += ROWS }
     }
 }
 
@@ -367,9 +526,16 @@ private fun InviteDialog(invite: RoleInvite, onDismiss: () -> Unit, onShare: (Ro
 internal fun String.roleName(): String = RoleCatalog.of(this)?.name ?: this
 
 @Composable
+private fun SeeMore(onClick: () -> Unit) = TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(Texts.Common.seeMore) }
+
+@Composable
 private fun SectionTitle(text: String) = Text(text, style = KeelTheme.text.sectionTitle, color = KeelTheme.colors.textPrimary.color)
 
 @Composable
 private fun Note(text: String) = Text(text, style = KeelTheme.typography.bodyMedium, color = KeelTheme.colors.textSecondary.color)
 
 private const val HOURS_PER_DAY = 24
+private const val SECONDS_PER_MINUTE = 60L
+
+/** How many rows of a long list show at first, and how many more each time. */
+private const val ROWS = 50

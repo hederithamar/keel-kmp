@@ -145,7 +145,7 @@ def permissions_kt(table) -> str:
     return "\n".join(lines) + "\n"
 
 
-def catalog_kt(admin_only, roles) -> str:
+def catalog_kt(admin_only, roles, waits) -> str:
     langs = languages(roles)
     out = [
         HEADER, "package dev.keel.foundation.domain\n", "import dev.keel.foundation.common.AppLanguage\n", "object RoleCatalog {",
@@ -183,6 +183,10 @@ def catalog_kt(admin_only, roles) -> str:
         "",
         "    /** The permissions no role carries: admin only (`admin_only` in the catalog). */",
         f"    val adminOnly: List<String> = {kt_list(admin_only)}",
+        "",
+        "    /** Days before requesting a role again (`[requests]` in the catalog): after any request, and after a rejection. */",
+        f"    const val REQUEST_WAIT_DAYS: Int = {waits['again']}",
+        f"    const val REJECTED_WAIT_DAYS: Int = {waits['rejected']}",
         "",
         "    fun of(kind: String): RoleSpec? = all.firstOrNull { it.kind == kind }",
         "}",
@@ -296,7 +300,7 @@ def main() -> None:
     table, admin_only, roles, waits = load()
     files = {
         OUT / "Permissions.kt": permissions_kt(table),
-        OUT / "RoleCatalog.kt": catalog_kt(admin_only, roles),
+        OUT / "RoleCatalog.kt": catalog_kt(admin_only, roles, waits),
         RULES: rules(roles, waits),
         FUNCTIONS: functions_json(roles),
     }
