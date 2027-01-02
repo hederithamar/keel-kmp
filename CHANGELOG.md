@@ -23,6 +23,10 @@ you have to do** (if anything). A version that asks for nothing says so.
   steps, Profile and what hangs from it, notices, My roles and the branch step of `extras/branches`. Each design gets what there is to show and what the person can do;
   everything else stays in the base. The ones you don't bring stay the same
   ([how](docs/recipes.md#a-screen-of-your-own), [why](docs/decisions/014-screens-can-be-replaced.md)).
+- My roles: a person requests a role in the branch they chose (the ones marked `requestable` in `config/roles.toml`), with a note, sees
+  how it goes and can withdraw it; whoever can give it approves or rejects it right there. Approving grants the role and closes the
+  request in one step. Without a branch, and with `extras/branches` on, it offers to choose one.
+- My roles offers every branch of a large organization (up to 500 of each kind of place): it stopped at 50.
 - "Retry" on the startup screen follows the app's theme: it always had the base's colors.
 - A screen reader says what each search field is for: `KeelSearchField` had no name.
 - The floating search bar's shadow is no longer cut into a rectangle, and the end of onboarding no longer sends people to a
@@ -37,6 +41,13 @@ you have to do** (if anything). A version that asks for nothing says so.
 **What you have to do**
 
 - If your project has its own "branch" step or `BranchDirectory`, leave `extras/branches` off: it is off unless you name it.
+- To review requests, publish the new index: `firebase deploy --only firestore`. Without it, whoever operates the app sees no
+  requests (an owner does).
+- The privacy notice now says what a role request shares, and with whom, so **everyone is asked to accept it again** (`VERSION` and
+  `REQUIRED` in `PrivacyNotice.kt`). If your app has its own notice, or publishes it on its site, add the same there. If your
+  catalog has no `requestable` role, you can leave yours as it was.
+- If your `KeelApp.kt` is your own, pass `onChooseBranch` to `rolesScreen` as the base does; without it, My roles does not offer to
+  choose a branch. After updating, run `python3 -I tools/roles.py`: the catalog now carries the waits.
 - Nothing else: without an `AppLook` the app looks the same. If you edited those files, you can move it to yours.
 - If you have another Android app (`tools/new_app.py`) or your own `MainActivity`: call `window.restoreBarIcons()` after the
   `edgeToEdge()` of the startup screen's listener (it asks for `implementation(projects.foundation.designsystem)` in that app's

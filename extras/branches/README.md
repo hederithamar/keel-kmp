@@ -29,6 +29,9 @@ The person picks their branch. Optional: for an app whose organizations have bra
 
 Without a server it shows two sample branches, the same as the demo roles.
 
+With a branch chosen, Profile › My roles lets the person request a role there (the ones `config/roles.toml` marks as
+`requestable`); without one, it offers to choose it.
+
 ## What to know
 
 - **Who can read them.** The rules only let in whoever has access to the app (`hasAccess()`). While `accessIsOpen()` in

@@ -15,6 +15,7 @@ import dev.keel.foundation.data.remote.FakeAuthRemoteDataSource
 import dev.keel.foundation.data.repository.DemoRoles
 import dev.keel.foundation.data.repository.FirestoreRoleGrants
 import dev.keel.foundation.domain.NoRoleGrants
+import dev.keel.foundation.domain.MyBranchRepository
 import dev.keel.foundation.domain.NoRemoteFlags
 import dev.keel.foundation.domain.RemoteFlags
 import dev.keel.foundation.data.repository.FirestoreRemoteFlags
@@ -149,7 +150,7 @@ interface DataBindings {
         /** Roles with the fake backend: just one, because what is granted and what is held live together in memory. */
         @Provides
         @SingleIn(AppScope::class)
-        internal fun provideDemoRoles(): DemoRoles = DemoRoles()
+        internal fun provideDemoRoles(myBranch: MyBranchRepository): DemoRoles = DemoRoles(myBranch = myBranch)
 
         /** The person's roles (see [RolesRepository]): from Firestore, demo, or, with neither, none. */
         @Provides
@@ -173,10 +174,11 @@ interface DataBindings {
             config: AppConfig,
             session: SessionRepository,
             roles: RolesRepository,
+            myBranch: MyBranchRepository,
             firestore: Provider<FirestoreRest>,
             demo: Provider<DemoRoles>,
         ): RoleGrants = when {
-            config.firebaseProjectId != null -> FirestoreRoleGrants(firestore(), session, roles)
+            config.firebaseProjectId != null -> FirestoreRoleGrants(firestore(), session, roles, myBranch = myBranch)
             config.useFakeBackend -> demo()
             else -> NoRoleGrants
         }

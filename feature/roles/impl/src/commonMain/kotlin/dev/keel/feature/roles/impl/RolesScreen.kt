@@ -17,7 +17,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 /** What Profile › My roles does, without drawing it: it hands it all to the project's [RolesDesign] or, without one, to [RolesContent]. */
 @Composable
-internal fun RolesScreen(onBack: () -> Unit, viewModel: RolesViewModel = metroViewModel()) {
+internal fun RolesScreen(onBack: () -> Unit, onChooseBranch: (() -> Unit)? = null, viewModel: RolesViewModel = metroViewModel()) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val sharer = rememberSharer()
     val state = uiState.toRolesState()
@@ -31,6 +31,11 @@ internal fun RolesScreen(onBack: () -> Unit, viewModel: RolesViewModel = metroVi
         onRemove = viewModel::remove,
         onChange = viewModel::change,
         onCancel = viewModel::cancel,
+        onRequest = viewModel::request,
+        onWithdraw = viewModel::withdraw,
+        onChooseBranch = onChooseBranch,
+        onApprove = viewModel::approve,
+        onReject = viewModel::reject,
         onShare = { invite -> sharer.shareText(inviteMessage(invite), Texts.Roles.shareCode) },
         onInviteShown = viewModel::inviteShown,
         onMessageShown = viewModel::messageShown,
@@ -48,6 +53,9 @@ internal fun RolesUiState.toRolesState() = RolesState(
     options = options,
     members = members,
     changes = changes,
+    asks = asks,
+    branchMissing = branchMissing,
+    toReview = toReview,
     code = code,
     codeError = codeError,
     busy = busy,

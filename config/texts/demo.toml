@@ -5,4 +5,6 @@ branchNorth = { en = "North branch", es = "Sucursal Norte" }
 group = { en = "Morning shift", es = "Turno de la mañana" }
 person = { en = "Sample person", es = "Persona de ejemplo" }
 otherPerson = { en = "Another person", es = "Otra persona" }
+applicant = { en = "Someone new", es = "Alguien nuevo" }
+requestNote = { en = "I start on Monday", es = "Empiezo el lunes" }
 customer = { en = "Sample customer", es = "Cliente de ejemplo" }

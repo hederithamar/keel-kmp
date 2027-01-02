@@ -20,13 +20,20 @@ import dev.keel.foundation.domain.changesFor
 import dev.keel.foundation.domain.RoleHolding
 import dev.keel.foundation.domain.RoleInvite
 import dev.keel.foundation.domain.RoleMember
+import dev.keel.foundation.domain.RoleRequest
+import dev.keel.foundation.domain.RoleRequestState
+import dev.keel.foundation.domain.MyBranchRepository
 import dev.keel.foundation.domain.RolePlace
 import dev.keel.foundation.domain.RoleScope
 import dev.keel.foundation.domain.RolesRepository
 import dev.keel.foundation.domain.SessionRepository
 import dev.keel.foundation.domain.describe
 import dev.keel.foundation.domain.grantableBy
+import dev.keel.foundation.domain.mapAtOnce
+import dev.keel.foundation.domain.requestableAt
 import dev.keel.foundation.model.BranchRef
+import dev.keel.foundation.model.User
+import io.ktor.http.encodeURLParameter
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
 import kotlin.time.Clock
@@ -37,6 +44,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -46,8 +55,12 @@ import kotlinx.serialization.json.putJsonObject
  * a code is `invites/{code}` with its role and its place; redeeming it writes the person's role
  * (`{scope}/roles/{uid}_{kind}`) and marks the code **in the same commit**; revoking does not delete, it marks `revoked`.
  *
+ * Requesting a role writes `{scope}/roleRequests/{uid}_{kind}`; approving it grants the role and closes the request, also in
+ * the same commit.
+ *
  * The places offered by [options] come from what exists: for whoever operates the app, all of them; for everyone else, the ones
- * that hang from their roles (the branches of their organization, the groups of their branch).
+ * that hang from their roles (the branches of their organization, the groups of their branch), up to [PLACES_MAX] of each.
+ * Where a role can be requested comes from [myBranch]: the rules only accept it in a branch the person chose, or its organization.
  */
 internal class FirestoreRoleGrants(
     private val firestore: FirestoreRest,
@@ -55,6 +68,7 @@ internal class FirestoreRoleGrants(
     private val roles: RolesRepository,
     private val now: () -> Instant = { Clock.System.now() },
     private val random: Random = Random.Default,
+    private val myBranch: MyBranchRepository? = null,
 ) : RoleGrants {
     private val placeNames = mutableMapOf("app/${RoleScope.APP_ID}" to AppIdentity.NAME)
 
@@ -310,12 +324,204 @@ internal class FirestoreRoleGrants(
         }
     }
 
+    override suspend fun requestable(): List<GrantOption> {
+        val mine = roles.roles()
+        val main = myBranch?.current()
+        if (mine.unreachable || main == null) return emptyList()
+        val token = firestore.token() ?: return emptyList()
+        val organization = main.organization?.takeIf { it.isNotEmpty() && RoleCatalog.all.any { spec -> spec.requestable && spec.scope == RoleScope.ORGANIZATION } }
+        val where = (listOf(main) + myBranch.otherBranchesNow()).map { RoleScope.BRANCH to it.id } + listOfNotNull(organization?.let { RoleScope.ORGANIZATION to it })
+        return where.mapAtOnce { (scope, id) ->
+            // The place as it is on the server: the rules compare the request with it, not with what the phone remembers.
+            val place = quietly { place(scope, firestore.json("${scope.collection}/$id", token)) }
+            place?.let { RoleCatalog.requestableAt(mine, it).map { spec -> GrantOption(spec.kind, it) } }.orEmpty()
+        }.flatten()
+    }
+
+    override suspend fun requests(): List<RoleRequest> {
+        val user = session.currentUser.value ?: return emptyList()
+        val token = firestore.token() ?: return emptyList()
+        return quietly { requestsWhere(mapOf("uid" to user.id), token) }.orEmpty().sortedByDescending { it.createdAt }
+    }
+
+    override suspend fun request(option: GrantOption, note: String): Outcome<Unit> {
+        val user = session.currentUser.value ?: return failure(Texts.Common.Errors.signInFirst)
+        val token = firestore.token() ?: return failure(Texts.Common.Errors.signInFirst)
+        // Written whole: of a previous request that was already answered, nothing remains.
+        val write = buildJsonObject {
+            putJsonObject("update") {
+                put("name", firestore.names + requestPath(option.place, user.id, option.kind))
+                putJsonObject("fields") {
+                    put("uid", str(user.id))
+                    put("kind", str(option.kind))
+                    put("name", str(user.name.take(NAME_MAX).ifBlank { Texts.Common.noName }))
+                    note.trim().take(RoleRequest.NOTE_MAX).takeIf { it.isNotEmpty() }?.let { put("note", str(it)) }
+                    put("state", str(PENDING))
+                    // The rules do not admit the branch's name here: whoever reviews it reads it from the branch.
+                    option.place.fields().filterNot { (k, _) -> k == "branchName" }.forEach { (k, v) -> put(k, str(v)) }
+                }
+            }
+            putJsonArray("updateTransforms") { add(serverTime("createdAt")) }
+        }
+        return guarded {
+            when (val status = firestore.tryCommit(listOf(write), token, signalDenied = false)) {
+                null -> Outcome.Success(Unit)
+                FORBIDDEN -> failure(Texts.Roles.Errors.requestForbidden)
+                else -> failure(Texts.Roles.Errors.becauseStatus(Texts.Roles.Errors.requestFailed, status))
+            }
+        }
+    }
+
+    override suspend fun withdraw(request: RoleRequest): Outcome<Unit> =
+        answer(listOf(closing(request, WITHDRAWN)), Texts.Roles.Errors.withdrawFailed)
+
+    override suspend fun toReview(options: List<GrantOption>): List<RoleRequest> {
+        val mine = roles.roles()
+        val me = session.currentUser.value?.id ?: return emptyList()
+        val token = firestore.token() ?: return emptyList()
+        val givable = options.filter { RoleCatalog.of(it.kind)?.requestable == true }
+        if (givable.isEmpty()) return emptyList()
+        val waiting = if (mine.admin) {
+            // Whoever operates the app asks once for all of them; the others, place by place and role by role: that is how the rules
+            // can tell they may see them.
+            quietly { requestsWhere(mapOf("state" to PENDING), token) }.orEmpty()
+        } else {
+            givable.mapAtOnce { quietly { requestsWhere(mapOf("kind" to it.kind, "state" to PENDING), token, it.place) }.orEmpty() }.flatten()
+        }
+        return waiting.filter { it.uid != me && it.state == RoleRequestState.PENDING }.sortedBy { it.createdAt }
+    }
+
+    override suspend fun approve(request: RoleRequest): Outcome<Unit> {
+        val user = session.currentUser.value ?: return failure(Texts.Common.Errors.signInFirst)
+        val spec = RoleCatalog.of(request.kind) ?: return failure(Texts.Roles.Errors.roleGone)
+        // A single commit: the role granted and the request closed. The rules do not accept one without the other.
+        val role = buildJsonObject {
+            putJsonObject("update") {
+                put("name", firestore.names + "${request.place.scope.collection}/${request.place.id}/roles/${request.uid}_${request.kind}")
+                putJsonObject("fields") {
+                    put("uid", str(request.uid))
+                    put("kind", str(request.kind))
+                    put("name", str(request.name.take(NAME_MAX).ifBlank { Texts.Common.noName }))
+                    put("state", str("active"))
+                    put("grantedBy", str(user.id))
+                    user.name.take(NAME_MAX).takeIf { it.isNotBlank() }?.let { put("grantedByName", str(it)) }
+                    put("grantedVia", str("request"))
+                    request.place.fields().forEach { (k, v) -> put(k, str(v)) }
+                    if (spec.months > 0) put("expiresAt", time(now() + (spec.months * DAYS_PER_MONTH).days))
+                }
+            }
+            putJsonArray("updateTransforms") { add(serverTime("grantedAt")) }
+        }
+        return answer(listOf(role, closing(request, APPROVED, user)), Texts.Roles.Errors.approveFailed)
+    }
+
+    override suspend fun reject(request: RoleRequest): Outcome<Unit> {
+        val user = session.currentUser.value ?: return failure(Texts.Common.Errors.signInFirst)
+        return answer(listOf(closing(request, REJECTED, user)), Texts.Roles.Errors.rejectFailed)
+    }
+
     override suspend fun describe(holding: RoleHolding): String {
         val spec = RoleCatalog.of(holding.kind) ?: return holding.kind
         val token = firestore.token()
         val organization = holding.organizationId?.takeIf { spec.scope == RoleScope.ORGANIZATION }?.let { nameOf("organizations", it, token) }
         val group = holding.group?.takeIf { spec.scope == RoleScope.GROUP }?.let { nameOf("groups", it, token) }
         return spec.describe(organization = organization ?: holding.organizationId, branch = holding.branch?.name, group = group ?: holding.group)
+    }
+
+    private fun requestPath(place: RolePlace, uid: String, kind: String) = "${place.scope.collection}/${place.id}/roleRequests/${uid}_$kind"
+
+    /** The write that leaves [request] in [state], decided by [by] (nobody: the person withdrew it). */
+    private fun closing(request: RoleRequest, state: String, by: User? = null): JsonObject = buildJsonObject {
+        val fields = buildJsonObject {
+            put("state", str(state))
+            by?.let { put("decidedBy", str(it.id)) }
+            by?.name?.take(NAME_MAX)?.takeIf { it.isNotBlank() }?.let { put("decidedByName", str(it)) }
+        }
+        putJsonObject("update") {
+            put("name", firestore.names + requestPath(request.place, request.uid, request.kind))
+            put("fields", fields)
+        }
+        putJsonObject("updateMask") { put("fieldPaths", JsonArray(fields.keys.map(::JsonPrimitive))) }
+        putJsonObject("currentDocument") { put("exists", true) }
+        if (by != null) putJsonArray("updateTransforms") { add(serverTime("decidedAt")) }
+    }
+
+    /** Sends what answers a request ([writes], all or none). */
+    private suspend fun answer(writes: List<JsonObject>, problem: String): Outcome<Unit> {
+        val token = firestore.token() ?: return failure(Texts.Common.Errors.signInFirst)
+        return guarded {
+            when (val status = firestore.tryCommit(writes, token)) {
+                null -> Outcome.Success(Unit)
+                FORBIDDEN, NOT_FOUND -> failure(Texts.Roles.Errors.requestGone(problem))
+                else -> failure(Texts.Roles.Errors.becauseStatus(problem, status))
+            }
+        }
+    }
+
+    /** The requests whose fields are [equal]: those of [place], or of every place (collection group indexes on `uid` and `state`). */
+    private suspend fun requestsWhere(equal: Map<String, String>, token: String, place: RolePlace? = null): List<RoleRequest> {
+        val query = buildJsonObject {
+            putJsonObject("structuredQuery") {
+                putJsonArray("from") {
+                    add(buildJsonObject {
+                        put("collectionId", "roleRequests")
+                        if (place == null) put("allDescendants", true)
+                    })
+                }
+                putJsonObject("where") {
+                    putJsonObject("compositeFilter") {
+                        put("op", "AND")
+                        putJsonArray("filters") {
+                            equal.forEach { (field, value) ->
+                                add(buildJsonObject {
+                                    putJsonObject("fieldFilter") {
+                                        putJsonObject("field") { put("fieldPath", field) }
+                                        put("op", "EQUAL")
+                                        put("value", str(value))
+                                    }
+                                })
+                            }
+                        }
+                    }
+                }
+                put("limit", PLACES_MAX)
+            }
+        }
+        return firestore.documents(query, token, parent = place?.let { "${it.scope.collection}/${it.id}" }.orEmpty())
+            .mapAtOnce { request(it, token, place) }.filterNotNull()
+    }
+
+    /** The request in [doc]; null if it is not one this version understands. Without a known [place], it is built from what the request says. */
+    private suspend fun request(doc: JsonObject, token: String, place: RolePlace?): RoleRequest? {
+        val f = doc["fields"] as? JsonObject ?: return null
+        val uid = f.string("uid") ?: return null
+        val spec = f.string("kind")?.let { RoleCatalog.of(it) } ?: return null
+        val state = when (f.string("state")) {
+            PENDING -> RoleRequestState.PENDING
+            APPROVED -> RoleRequestState.APPROVED
+            REJECTED -> RoleRequestState.REJECTED
+            WITHDRAWN -> RoleRequestState.WITHDRAWN
+            else -> return null
+        }
+        val where = place ?: run {
+            val organization = f.string("organization")?.takeIf { it.isNotEmpty() }
+            val id = when (spec.scope) {
+                RoleScope.ORGANIZATION -> organization
+                RoleScope.BRANCH -> f.string("branch")?.takeIf { it.isNotEmpty() }
+                else -> null
+            } ?: return null
+            RolePlace(spec.scope, id, nameOf(spec.scope.collection, id, token) ?: id, organization.takeIf { spec.scope != RoleScope.ORGANIZATION })
+        }
+        return RoleRequest(
+            uid = uid,
+            name = f.string("name")?.takeIf { it.isNotBlank() } ?: Texts.Common.noName,
+            kind = spec.kind,
+            place = where,
+            createdAt = f.instant("createdAt") ?: return null,
+            note = f.string("note")?.takeIf { it.isNotBlank() },
+            state = state,
+            decidedAt = f.instant("decidedAt"),
+        )
     }
 
     /** Marks the role at [path] as revoked by whoever holds the session (it is not deleted: who and when remain). */
@@ -349,10 +555,18 @@ internal class FirestoreRoleGrants(
         putJsonArray("updateTransforms") { add(serverTime("revokedAt")) }
     }
 
-    /** All the places of [scope] (for whoever operates the app), up to [PAGE]. */
-    private suspend fun every(scope: RoleScope, token: String): List<RolePlace> =
-        if (scope == RoleScope.APP) listOf(appPlace) else (firestore.json("${scope.collection}?pageSize=$PAGE", token)["documents"] as? JsonArray).orEmpty()
-            .mapNotNull { (it as? JsonObject)?.let { doc -> place(scope, doc) } }
+    /** All the places of [scope] (for whoever operates the app), page by page up to [PLACES_MAX]. */
+    private suspend fun every(scope: RoleScope, token: String): List<RolePlace> {
+        if (scope == RoleScope.APP) return listOf(appPlace)
+        val found = mutableListOf<RolePlace>()
+        var next: String? = null
+        do {
+            val page = firestore.json("${scope.collection}?pageSize=$PLACES_PAGE" + next?.let { "&pageToken=${it.encodeURLParameter()}" }.orEmpty(), token)
+            (page["documents"] as? JsonArray).orEmpty().mapNotNullTo(found) { (it as? JsonObject)?.let { doc -> place(scope, doc) } }
+            next = page["nextPageToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { null }
+        } while (next != null && found.size < PLACES_MAX)
+        return found.take(PLACES_MAX)
+    }
 
     /** The places of [scope] that hang from the role [holding] (itself if it is of that scope). */
     private suspend fun within(holding: RoleHolding, scope: RoleScope, token: String): List<RolePlace> {
@@ -383,7 +597,7 @@ internal class FirestoreRoleGrants(
                         put("value", str(value))
                     }
                 }
-                put("limit", PAGE)
+                put("limit", PLACES_MAX)
             }
         }
         return firestore.documents(query, token).mapNotNull { place(scope, it) }.sortedBy { it.name.lowercase() }
@@ -433,6 +647,16 @@ internal class FirestoreRoleGrants(
         const val BETA = "beta"
         const val NAME_MAX = 100
         const val PAGE = 50
+
+        /** The places of each kind that are offered at most, and how many are read at a time. */
+        const val PLACES_MAX = 500
+        const val PLACES_PAGE = 250
+
+        // How a request stands, as the rules write it.
+        const val PENDING = "pending"
+        const val APPROVED = "approved"
+        const val REJECTED = "rejected"
+        const val WITHDRAWN = "cancelled"
         const val DAYS_PER_MONTH = 30
         const val FORBIDDEN = 403
         const val NOT_FOUND = 404

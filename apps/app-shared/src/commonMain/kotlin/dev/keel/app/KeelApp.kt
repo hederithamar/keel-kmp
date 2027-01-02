@@ -21,6 +21,7 @@ import dev.keel.foundation.model.ActionUri
 import dev.keel.foundation.notifications.NotificationLinks
 import dev.keel.foundation.onboarding.tips.TipsHost
 import dev.keel.feature.access.api.AccessRoute
+import dev.keel.feature.access.api.ExperienceRoute
 import dev.keel.feature.home.api.AllRoute
 import dev.keel.feature.home.api.HomeRoute
 import dev.keel.feature.home.impl.navigation.homeScreen
@@ -113,12 +114,19 @@ fun KeelApp(graph: AppGraph) {
         whatsNewScreen(onBack = back, onAction = { action -> open(action) })
         // Profile › Saved: each item opens as in the rest of the app; a saved link, in the system.
         savedScreen(onBack = back) { item -> openOrLink(item.action) }
-        // Profile › My roles: remove these two lines (and `onOpenRoles`) if your app does not give roles.
-        rolesScreen(onBack = back)
+        // Profile › My roles: remove this screen (and `onOpenRoles`) if your app does not give roles.
+        // Whoever has not chosen a branch is taken to it, if the app asks for one (`extras/branches`, or a step of yours with that id).
+        rolesScreen(
+            onBack = back,
+            onChooseBranch = if (graph.onboardingSteps.any { it.id == BRANCH_STEP }) ({ navigator.go(ExperienceRoute(BRANCH_STEP)); Unit }) else null,
+        )
         // The project's own (ProjectScreens.kt): whoever starts from this base adds them there, not here.
         projectScreens(navigator)
     }
 }
+
+/** The onboarding step that chooses the person's branch; Profile knows it by this id too. */
+private const val BRANCH_STEP = "branch"
 
 /** Startup and access: a notification link waits for the person to leave them, and they carry no side bar. */
 internal fun outside(route: NavKey): Boolean = route is StartupRoute || route is LoginRoute || route is RegisterRoute || route is AccessRoute

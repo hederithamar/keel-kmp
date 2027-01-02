@@ -11,6 +11,9 @@ import dev.keel.foundation.domain.RoleInvite
 import dev.keel.foundation.domain.RoleKinds
 import dev.keel.foundation.domain.RoleMember
 import dev.keel.foundation.domain.RolePlace
+import dev.keel.foundation.domain.RoleRequest
+import dev.keel.foundation.domain.RoleRequestState
+import dev.keel.foundation.domain.MyBranchRepository
 import dev.keel.foundation.domain.RoleScope
 import dev.keel.foundation.domain.Roles
 import dev.keel.foundation.domain.RolesRepository
@@ -18,18 +21,21 @@ import dev.keel.foundation.domain.changesFor
 import dev.keel.foundation.domain.covers
 import dev.keel.foundation.domain.describe
 import dev.keel.foundation.domain.grantableBy
+import dev.keel.foundation.domain.requestableAt
 import dev.keel.foundation.model.BranchRef
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 
 /**
  * Roles with the fake backend (without `local.properties`): everything lives in memory and is lost when the app closes. The
  * demo account owns a sample organization with two branches and a group, so the
  * "My roles" screen can be tried without a server: create a code, redeem it, remove someone, change their role (the
- * sample customer can be made an owner) and leave a role.
+ * sample customer can be made an owner), answer the request of someone who wants to join, and leave a role. Someone who is
+ * no longer the owner can request one in the branch they chose ([myBranch]); nobody answers it here.
  */
-internal class DemoRoles(private val random: Random = Random.Default) : RolesRepository, RoleGrants {
+internal class DemoRoles(private val random: Random = Random.Default, private val myBranch: MyBranchRepository? = null) : RolesRepository, RoleGrants {
     private val organization = RolePlace(RoleScope.ORGANIZATION, "ejemplo", Texts.Demo.organization)
     private val downtown = RolePlace(RoleScope.BRANCH, "centro", Texts.Demo.branchCenter, organization.id)
     private val north = RolePlace(RoleScope.BRANCH, "norte", Texts.Demo.branchNorth, organization.id)
@@ -43,6 +49,9 @@ internal class DemoRoles(private val random: Random = Random.Default) : RolesRep
         RoleMember("demo-4", Texts.Demo.customer, RoleKinds.CLIENT, organization),
     )
     private val invites = mutableMapOf<String, RoleInvite>()
+    private var asked = listOf(
+        RoleRequest("demo-5", Texts.Demo.applicant, RoleKinds.STAFF, north, createdAt = Clock.System.now() - 3.hours, note = Texts.Demo.requestNote),
+    )
 
     override suspend fun roles(): Roles = Roles(held = held)
 
@@ -93,6 +102,40 @@ internal class DemoRoles(private val random: Random = Random.Default) : RolesRep
         return Outcome.Success(changed)
     }
 
+    override suspend fun requestable(): List<GrantOption> {
+        val mine = listOfNotNull(myBranch?.current()) + myBranch?.otherBranchesNow().orEmpty()
+        return places.filter { place -> mine.any { it.id == place.id || it.organization == place.id } }
+            .flatMap { place -> RoleCatalog.requestableAt(roles(), place).map { GrantOption(it.kind, place) } }
+    }
+
+    override suspend fun requests(): List<RoleRequest> = asked.filter { it.uid == ME }
+
+    override suspend fun request(option: GrantOption, note: String): Outcome<Unit> {
+        val before = asked.firstOrNull { it.uid == ME && it.kind == option.kind && it.place == option.place }
+        val now = Clock.System.now()
+        if (before != null && (before.againAt ?: return failure(Texts.Roles.Errors.requestForbidden)) >= now) return failure(Texts.Roles.Errors.requestForbidden)
+        val text = note.trim().take(RoleRequest.NOTE_MAX).ifEmpty { null }
+        asked = asked - listOfNotNull(before).toSet() + RoleRequest(ME, Texts.Common.you, option.kind, option.place, createdAt = now, note = text)
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun withdraw(request: RoleRequest): Outcome<Unit> = close(request, RoleRequestState.WITHDRAWN)
+
+    override suspend fun toReview(options: List<GrantOption>): List<RoleRequest> =
+        asked.filter { it.uid != ME && it.state == RoleRequestState.PENDING && GrantOption(it.kind, it.place) in options }.sortedBy { it.createdAt }
+
+    override suspend fun approve(request: RoleRequest): Outcome<Unit> = close(request, RoleRequestState.APPROVED).also {
+        if (it is Outcome.Success) people = people + RoleMember(request.uid, request.name, request.kind, request.place)
+    }
+
+    override suspend fun reject(request: RoleRequest): Outcome<Unit> = close(request, RoleRequestState.REJECTED)
+
+    private fun close(request: RoleRequest, state: RoleRequestState): Outcome<Unit> {
+        if (request !in asked || request.state != RoleRequestState.PENDING) return failure(Texts.Roles.Errors.requestGone(Texts.Roles.Errors.requestFailed))
+        asked = asked.map { if (it == request) it.copy(state = state, decidedAt = Clock.System.now()) else it }
+        return Outcome.Success(Unit)
+    }
+
     override suspend fun describe(holding: RoleHolding): String = RoleCatalog.of(holding.kind)?.describe(
         organization = places.firstOrNull { it.scope == RoleScope.ORGANIZATION && it.id == holding.organizationId }?.name,
         branch = holding.branch?.name,
@@ -107,4 +150,9 @@ internal class DemoRoles(private val random: Random = Random.Default) : RolesRep
     }
 
     private fun failure(message: String) = Outcome.Failure(AppError.Unknown(IllegalStateException(message)))
+
+    private companion object {
+        /** Whoever is trying the demo. */
+        const val ME = "me"
+    }
 }

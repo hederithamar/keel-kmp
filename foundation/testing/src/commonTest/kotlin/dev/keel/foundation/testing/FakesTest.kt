@@ -1,5 +1,9 @@
 package dev.keel.foundation.testing
 
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.JsonObject
+import dev.keel.foundation.model.BranchRef
 import dev.keel.foundation.common.AppError
 import dev.keel.foundation.common.Outcome
 import dev.keel.foundation.domain.FeatureFlag
@@ -42,6 +46,29 @@ class FakesTest {
         roles.roles = Roles(held = listOf(RoleHolding(RoleKinds.OWNER, organization = "acme")))
         assertEquals("acme", roles.refresh().held.single().organization)
         assertEquals(1, roles.refreshed)
+    }
+
+    @Test
+    fun theFakeBranchKeepsWhatIsChosenUnlessItFails() = runTest {
+        val branch = BranchRef("centro", "Centro", "acme")
+        val mine = FakeMyBranch().apply { fails = true }
+        assertIs<Outcome.Failure>(mine.select(branch))
+        assertEquals(null, mine.current())
+        mine.fails = false
+        assertIs<Outcome.Success<*>>(mine.select(branch))
+        assertEquals(branch, mine.current())
+    }
+
+    @Test
+    fun aCollectionIsReadPageByPage() = runTest {
+        val firestore = FakeFirestore()
+        listOf("a", "b", "c").forEach { firestore.put("branches/$it", JsonObject(emptyMap())) }
+        val first = firestore.rest.json("branches?pageSize=2", "token")
+        assertEquals(2, first.getValue("documents").jsonArray.size)
+        val token = first.getValue("nextPageToken").jsonPrimitive.content
+        val last = firestore.rest.json("branches?pageSize=2&pageToken=$token", "token")
+        assertEquals(1, last.getValue("documents").jsonArray.size)
+        assertFalse("nextPageToken" in last)
     }
 
     @Test

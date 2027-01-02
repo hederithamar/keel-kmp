@@ -38,6 +38,36 @@ anOrganization = { en = "the organization", es = "la organización" }
 aBranch = { en = "a branch", es = "una sucursal" }
 aGroup = { en = "a group", es = "un grupo" }
 
+# --- Requesting a role, and answering whoever requests one ---
+[request]
+title = { en = "Request a role", es = "Solicitar una función" }
+help = { en = "Whoever can give it will see your name and your note, and will answer.", es = "Quien puede darla verá tu nombre y tu nota, y te responderá." }
+action = { en = "Request", es = "Solicitar" }
+askTitle = { en = "Request {role} at {place}?", es = "¿Solicitar {role} en {place}?" }
+note = { en = "Note (optional)", es = "Nota (opcional)" }
+noteLeft = { en = "{used} of {max}", es = "{used} de {max}" }
+send = { en = "Send request", es = "Enviar solicitud" }
+sent = { en = "Request sent.", es = "Solicitud enviada." }
+waiting = { en = "waiting for an answer", es = "esperando respuesta" }
+rejected = { en = "not approved for now", es = "por ahora no se aprobó" }
+withdrawn = { en = "you withdrew it", es = "la retiraste" }
+again = { en = "you can request it again from {date}, {time}", es = "puedes volver a solicitarla desde el {date}, {time}" }
+withdraw = { en = "Withdraw", es = "Retirar" }
+withdrawTitle = { en = "Withdraw your request?", es = "¿Retirar tu solicitud?" }
+withdrawText = { en = "Nobody will answer it, and you won't be able to request it again right away.", es = "Ya nadie la responderá, y no podrás volver a solicitarla enseguida." }
+withdrawDone = { en = "You withdrew your request.", es = "Retiraste tu solicitud." }
+branchFirst = { en = "To request a role, first choose your branch.", es = "Para solicitar una función, primero elige tu sucursal." }
+chooseBranch = { en = "Choose my branch", es = "Elegir mi sucursal" }
+
+[review]
+title = { en = "Requests to answer", es = "Solicitudes por responder" }
+approve = { en = "Approve", es = "Aprobar" }
+reject = { en = "Reject", es = "Rechazar" }
+quoted = { en = "“{note}”", es = "“{note}”" }
+rejectTitle = { en = "Reject {name}'s request?", es = "¿Rechazar la solicitud de {name}?" }
+rejectText = { en = "They won't be {role} at {place}, and will have to wait before requesting it again.", es = "No será {role} en {place} y tendrá que esperar para volver a solicitarla." }
+rejectDone = { en = "You rejected {name}'s request.", es = "Rechazaste la solicitud de {name}." }
+
 [leave]
 title = { en = "Leave this role?", es = "¿Dejar esta función?" }
 text = { en = "You will no longer be {role}. To have it again, someone will need to give you a new code.", es = "Dejarás de ser {role}. Para volver a serlo, alguien tendrá que darte un código nuevo." }
@@ -86,3 +116,9 @@ becauseForbidden = { en = "{problem}: you don't have permission, or it was no lo
 becauseGone = { en = "{problem}: it no longer exists.", es = "{problem}: ya no existe." }
 becauseStatus = { en = "{problem} ({status}).", es = "{problem} ({status})." }
 demoCodeNotFound = { en = "We couldn't find that code. In the demo, only the codes you create here work.", es = "No encontramos ese código. En la demostración solo sirven los que creas aquí mismo." }
+requestFailed = { en = "We couldn't send your request", es = "No se pudo enviar tu solicitud" }
+requestForbidden = { en = "We couldn't send your request. You may have to wait before requesting it again, or your account doesn't have access yet.", es = "No se pudo enviar tu solicitud. Puede que tengas que esperar para volver a pedirla o que tu cuenta todavía no tenga acceso." }
+withdrawFailed = { en = "We couldn't withdraw your request", es = "No se pudo retirar tu solicitud" }
+approveFailed = { en = "We couldn't approve the request", es = "No se pudo aprobar la solicitud" }
+rejectFailed = { en = "We couldn't reject the request", es = "No se pudo rechazar la solicitud" }
+requestGone = { en = "{problem}: it was already answered or withdrawn, or you don't have permission.", es = "{problem}: ya la respondieron o la retiraron, o no tienes permiso." }

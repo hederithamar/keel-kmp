@@ -32,6 +32,9 @@ data class RoleMember(val uid: String, val name: String, val kind: String, val p
  *
  * A role is given with a **code**: whoever gives it creates it ([invite]) and passes it to the person, who redeems it
  * ([redeem]). That way nobody has to be looked up by email.
+ *
+ * The roles the catalog marks as `requestable` also work the other way around: the person asks for one in their branch or
+ * organization ([request]) and whoever can give it approves it ([approve]) or not ([reject]).
  */
 interface RoleGrants {
     /** What the person can give and where, according to their roles; empty if nothing. */
@@ -74,6 +77,31 @@ interface RoleGrants {
      * someone who already has one there. Returns [member] with their new role.
      */
     suspend fun change(member: RoleMember, kind: String): Outcome<RoleMember> =
+        Outcome.Failure(dev.keel.foundation.common.AppError.Unknown(IllegalStateException(Texts.Roles.Errors.needServer)))
+
+    /** The roles the person can request and where: in their branches and their organization. Empty if none, or if they have not chosen a branch. */
+    suspend fun requestable(): List<GrantOption> = emptyList()
+
+    /** What the person has requested, whatever came of it. */
+    suspend fun requests(): List<RoleRequest> = emptyList()
+
+    /** Requests [option], with a [note] for whoever reviews it (up to [RoleRequest.NOTE_MAX] characters). */
+    suspend fun request(option: GrantOption, note: String = ""): Outcome<Unit> =
+        Outcome.Failure(dev.keel.foundation.common.AppError.Unknown(IllegalStateException(Texts.Roles.Errors.needServer)))
+
+    /** The person withdraws a request of theirs that nobody has answered. */
+    suspend fun withdraw(request: RoleRequest): Outcome<Unit> =
+        Outcome.Failure(dev.keel.foundation.common.AppError.Unknown(IllegalStateException(Texts.Roles.Errors.needServer)))
+
+    /** What others requested and waits for an answer, the oldest first, among what the person can give ([options]). */
+    suspend fun toReview(options: List<GrantOption>): List<RoleRequest> = emptyList()
+
+    /** Approves [request]: the person who asked ends up with the role, in one step with closing the request. */
+    suspend fun approve(request: RoleRequest): Outcome<Unit> =
+        Outcome.Failure(dev.keel.foundation.common.AppError.Unknown(IllegalStateException(Texts.Roles.Errors.needServer)))
+
+    /** Rejects [request]: whoever asked cannot do it again for [RoleCatalog.REJECTED_WAIT_DAYS] days. */
+    suspend fun reject(request: RoleRequest): Outcome<Unit> =
         Outcome.Failure(dev.keel.foundation.common.AppError.Unknown(IllegalStateException(Texts.Roles.Errors.needServer)))
 
     /** The role with its place, for reading: "Owner of Acme", "Staff at Downtown". Whoever knows the names supplies them. */
